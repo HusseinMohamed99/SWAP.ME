@@ -814,6 +814,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wants:'**
   String get wantsToSwapWith;
+
+  /// No description provided for @swapRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap requests'**
+  String get swapRequests;
+
+  /// No description provided for @incomingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get incomingRequests;
+
+  /// No description provided for @outgoingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing'**
+  String get outgoingRequests;
+
+  /// No description provided for @noIncomingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No incoming requests yet'**
+  String get noIncomingRequests;
+
+  /// No description provided for @noIncomingRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone offers a swap for one of your ads, it will show up here.'**
+  String get noIncomingRequestsBody;
+
+  /// No description provided for @noOutgoingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No outgoing requests yet'**
+  String get noOutgoingRequests;
+
+  /// No description provided for @noOutgoingRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests you send from an ad page will show up here.'**
+  String get noOutgoingRequestsBody;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusPending;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get statusAccepted;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @adAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get adAvailable;
+
+  /// No description provided for @adSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped'**
+  String get adSwapped;
+
+  /// No description provided for @yourAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad'**
+  String get yourAd;
+
+  /// No description provided for @alreadySwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Already swapped'**
+  String get alreadySwapped;
+
+  /// No description provided for @chooseYourAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your ad to offer'**
+  String get chooseYourAd;
+
+  /// No description provided for @swapMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get swapMessageHint;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap request sent'**
+  String get requestSent;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request, try again'**
+  String get requestFailed;
+
+  /// No description provided for @noAdsToOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no available ads to offer yet. Post an ad first.'**
+  String get noAdsToOffer;
+
+  /// No description provided for @offeredInExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'offered in exchange for'**
+  String get offeredInExchange;
+
+  /// No description provided for @swapRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request accepted, both ads are now swapped'**
+  String get swapRequestAccepted;
+
+  /// No description provided for @swapRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get swapRequestRejected;
+
+  /// No description provided for @swapRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get swapRequestCancelled;
+
+  /// No description provided for @editAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ad'**
+  String get editAd;
+
+  /// No description provided for @deleteAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ad'**
+  String get deleteAd;
+
+  /// No description provided for @deleteAdConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this ad?'**
+  String get deleteAdConfirmTitle;
+
+  /// No description provided for @deleteAdConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ad will be removed permanently and cannot be restored.'**
+  String get deleteAdConfirmBody;
+
+  /// No description provided for @adUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad updated'**
+  String get adUpdated;
+
+  /// No description provided for @adDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad deleted'**
+  String get adDeleted;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @imageUnchangedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays as it is for now.'**
+  String get imageUnchangedNote;
 }
 
 class _AppLocalizationsDelegate

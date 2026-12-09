@@ -44,6 +44,39 @@ class FavoriteButton extends StatelessWidget {
   }
 }
 
+/// Availability chip shown on ad cards and details: violet "swapped"
+/// once a swap request was accepted, soft blue "available" otherwise.
+class AdStatusChip extends StatelessWidget {
+  const AdStatusChip({super.key, required this.ad});
+
+  final AdsModel ad;
+
+  @override
+  Widget build(BuildContext context) {
+    final swapped = ad.isSwapped;
+    final color = swapped ? context.colors.accent : context.colors.secondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIcon(AppAssets.iconSwap, size: 14, color: color),
+          Gaps.w4,
+          Text(
+            swapped ? context.l10n.adSwapped : context.l10n.adAvailable,
+            style: context.textStyles.caption
+                .copyWith(color: color, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One ad row used by search results and favorites, in the Baddilha
 /// identity. Tapping opens the ad details (category/product args are
 /// rebuilt from the ad's own names when the caller has none).
@@ -102,6 +135,8 @@ class AdCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.textStyles.title,
                     ),
+                    Gaps.h4,
+                    AdStatusChip(ad: ad),
                     Gaps.h4,
                     if (ad.categoryName.isNotEmpty || ad.productName.isNotEmpty)
                       Row(

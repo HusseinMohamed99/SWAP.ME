@@ -372,4 +372,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantsToSwapWith => 'Wants:';
+
+  @override
+  String get swapRequests => 'Swap requests';
+
+  @override
+  String get incomingRequests => 'Incoming';
+
+  @override
+  String get outgoingRequests => 'Outgoing';
+
+  @override
+  String get noIncomingRequests => 'No incoming requests yet';
+
+  @override
+  String get noIncomingRequestsBody =>
+      'When someone offers a swap for one of your ads, it will show up here.';
+
+  @override
+  String get noOutgoingRequests => 'No outgoing requests yet';
+
+  @override
+  String get noOutgoingRequestsBody =>
+      'Requests you send from an ad page will show up here.';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get adAvailable => 'Available';
+
+  @override
+  String get adSwapped => 'Swapped';
+
+  @override
+  String get yourAd => 'Your ad';
+
+  @override
+  String get alreadySwapped => 'Already swapped';
+
+  @override
+  String get chooseYourAd => 'Choose your ad to offer';
+
+  @override
+  String get swapMessageHint => 'Message (optional)';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get requestSent => 'Swap request sent';
+
+  @override
+  String get requestFailed => 'Could not send the request, try again';
+
+  @override
+  String get noAdsToOffer =>
+      'You have no available ads to offer yet. Post an ad first.';
+
+  @override
+  String get offeredInExchange => 'offered in exchange for';
+
+  @override
+  String get swapRequestAccepted =>
+      'Request accepted, both ads are now swapped';
+
+  @override
+  String get swapRequestRejected => 'Request rejected';
+
+  @override
+  String get swapRequestCancelled => 'Request cancelled';
+
+  @override
+  String get editAd => 'Edit ad';
+
+  @override
+  String get deleteAd => 'Delete ad';
+
+  @override
+  String get deleteAdConfirmTitle => 'Delete this ad?';
+
+  @override
+  String get deleteAdConfirmBody =>
+      'The ad will be removed permanently and cannot be restored.';
+
+  @override
+  String get adUpdated => 'Ad updated';
+
+  @override
+  String get adDeleted => 'Ad deleted';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get imageUnchangedNote => 'The photo stays as it is for now.';
 }

@@ -11,6 +11,7 @@ import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/auth/data/model/user_model.dart';
 import 'package:swap_me/features/ads/data/ads_filter.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
+import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/home_view.dart';
 import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
@@ -239,7 +240,8 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       adsNewModel = value.docs
-          .map((element) => AdsModel.fromFireStore(element.data()))
+          .map((element) =>
+              AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
           .toList();
       emit(GetAdsDataSuccessState());
     }).catchError((Object error) {
@@ -262,7 +264,8 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       userAds = value.docs
-          .map((element) => AdsModel.fromFireStore(element.data()))
+          .map((element) =>
+              AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
           .toList();
       emit(GetMyAdsDataSuccessState());
     }).catchError((Object error) {
@@ -579,6 +582,312 @@ class SwapCubit extends Cubit<SwapStates> {
   Future<void> markAllNotificationsRead() async {
     for (final item in notifications.where((n) => !n.isRead).toList()) {
       await markNotificationRead(item);
+    }
+  }
+
+  // ---- Phase 4: swap requests, ad status, edit/delete my ads ----
+
+  /// Swap requests addressed to me and sent by me, newest first
+  /// (sorted locally so no composite index is needed).
+  List<SwapRequestModel> incomingSwapRequests = [];
+  List<SwapRequestModel> outgoingSwapRequests = [];
+  bool swapRequestsLoading = false;
+  String? swapRequestsError;
+  bool swapRequestSending = false;
+  String? swapRequestRespondingId;
+
+  int get pendingIncomingSwapRequestsCount =>
+      incomingSwapRequests.where((item) => item.isPending).length;
+
+  Future<void> getSwapRequestsData() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      incomingSwapRequests = [];
+      outgoingSwapRequests = [];
+      emit(GetSwapRequestsSuccessState());
+      return;
+    }
+    swapRequestsLoading = true;
+    swapRequestsError = null;
+    emit(GetSwapRequestsLoadingState());
+    try {
+      final collection = FirebaseFirestore.instance
+          .collection(AppConstants.swapRequestsCollection);
+      final incoming =
+          await collection.where('receiverId', isEqualTo: id).get();
+      final outgoing = await collection.where('senderId', isEqualTo: id).get();
+      incomingSwapRequests = incoming.docs
+          .map((element) =>
+              SwapRequestModel.fromFireStore(element.id, element.data()))
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      outgoingSwapRequests = outgoing.docs
+          .map((element) =>
+              SwapRequestModel.fromFireStore(element.id, element.data()))
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      swapRequestsLoading = false;
+      emit(GetSwapRequestsSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      swapRequestsLoading = false;
+      swapRequestsError = error.toString();
+      emit(GetSwapRequestsErrorState(error.toString()));
+    }
+  }
+
+  /// Sends a swap request offering [offeredAd] (mine) for
+  /// [targetAd] (someone else's) and notifies the receiver in their
+  /// in-app inbox. Own ads and already-swapped ads are refused here
+  /// as well as in the UI and the Firestore rules.
+  Future<bool> sendSwapRequest({
+    required AdsModel targetAd,
+    required AdsModel offeredAd,
+    String message = '',
+  }) async {
+    final id = AppSession.userId;
+    if (id == null ||
+        id.isEmpty ||
+        targetAd.adId.isEmpty ||
+        offeredAd.adId.isEmpty ||
+        targetAd.iD == id ||
+        offeredAd.iD != id ||
+        targetAd.isSwapped ||
+        offeredAd.isSwapped) {
+      emit(SendSwapRequestErrorState('Invalid swap request'));
+      return false;
+    }
+    swapRequestSending = true;
+    emit(SendSwapRequestLoadingState());
+    try {
+      final now = DateTime.now().toIso8601String();
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.swapRequestsCollection)
+          .doc();
+      final request = SwapRequestModel(
+        id: ref.id,
+        senderId: id,
+        receiverId: targetAd.iD,
+        senderAdId: offeredAd.adId,
+        receiverAdId: targetAd.adId,
+        senderAdName: offeredAd.name,
+        receiverAdName: targetAd.name,
+        senderAdImage: offeredAd.image,
+        receiverAdImage: targetAd.image,
+        message: message.trim(),
+        createdAt: now,
+        updatedAt: now,
+      );
+      await ref.set(request.toFireStore());
+      await _notifyUser(
+        receiverId: targetAd.iD,
+        senderId: id,
+        type: 'swap_request',
+        adId: targetAd.adId,
+        title: 'طلب مقايضة جديد',
+        body: 'عرض مقايضة «${offeredAd.name}» مقابل «${targetAd.name}»',
+      );
+      outgoingSwapRequests = [request, ...outgoingSwapRequests];
+      swapRequestSending = false;
+      emit(SendSwapRequestSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      swapRequestSending = false;
+      emit(SendSwapRequestErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Accepts or rejects an incoming request, or cancels an outgoing
+  /// one. Accepting marks both ads `swapped` (after the request
+  /// itself is accepted, which is what the rules check) so no new
+  /// requests can target them; rejecting/cancelling leaves both ads
+  /// available. The other party is notified either way.
+  Future<bool> respondSwapRequest(
+    SwapRequestModel request,
+    SwapRequestStatus next,
+  ) async {
+    final id = AppSession.userId;
+    if (!request.canTransitionTo(next, id)) {
+      emit(RespondSwapRequestErrorState('Invalid transition'));
+      return false;
+    }
+    swapRequestRespondingId = request.id;
+    emit(RespondSwapRequestLoadingState());
+    try {
+      final now = DateTime.now().toIso8601String();
+      final firestore = FirebaseFirestore.instance;
+      await firestore
+          .collection(AppConstants.swapRequestsCollection)
+          .doc(request.id)
+          .update({'status': next.name, 'updatedAt': now});
+      if (next == SwapRequestStatus.accepted) {
+        final batch = firestore.batch();
+        for (final adId in [request.senderAdId, request.receiverAdId]) {
+          batch.update(
+            firestore.collection(AppConstants.adsCollection).doc(adId),
+            {'status': 'swapped', 'swapRequestId': request.id},
+          );
+        }
+        await batch.commit();
+        _markAdsSwappedLocally(request);
+      }
+      final otherId =
+          request.isIncomingFor(id) ? request.senderId : request.receiverId;
+      final (title, body) = switch (next) {
+        SwapRequestStatus.accepted => (
+            'تم قبول طلب المقايضة',
+            'مقايضة «${request.senderAdName}» مقابل '
+                '«${request.receiverAdName}» تمت بنجاح',
+          ),
+        SwapRequestStatus.rejected => (
+            'تم رفض طلب المقايضة',
+            'طلب مقايضة «${request.senderAdName}» مقابل '
+                '«${request.receiverAdName}» اترفض',
+          ),
+        SwapRequestStatus.cancelled => (
+            'تم إلغاء طلب المقايضة',
+            'طلب مقايضة «${request.senderAdName}» مقابل '
+                '«${request.receiverAdName}» اتلغى',
+          ),
+        SwapRequestStatus.pending => ('', ''),
+      };
+      if (title.isNotEmpty) {
+        await _notifyUser(
+          receiverId: otherId,
+          senderId: id!,
+          type: 'swap_request_${next.name}',
+          adId: request.receiverAdId,
+          title: title,
+          body: body,
+        );
+      }
+      final updated = request.copyWith(status: next, updatedAt: now);
+      incomingSwapRequests = incomingSwapRequests
+          .map((item) => item.id == request.id ? updated : item)
+          .toList();
+      outgoingSwapRequests = outgoingSwapRequests
+          .map((item) => item.id == request.id ? updated : item)
+          .toList();
+      swapRequestRespondingId = null;
+      emit(RespondSwapRequestSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      swapRequestRespondingId = null;
+      emit(RespondSwapRequestErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  void _markAdsSwappedLocally(SwapRequestModel request) {
+    for (final list in [ads, adsNewModel, userAds, favorites]) {
+      for (final ad in list) {
+        if (ad.adId == request.senderAdId || ad.adId == request.receiverAdId) {
+          ad.status = 'swapped';
+        }
+      }
+    }
+  }
+
+  Future<void> _notifyUser({
+    required String receiverId,
+    required String senderId,
+    required String type,
+    required String adId,
+    required String title,
+    required String body,
+  }) async {
+    final notification = NotificationModel(
+      id: '',
+      title: title,
+      body: body,
+      type: type,
+      adId: adId,
+      senderId: senderId,
+      createdAt: DateTime.now().toIso8601String(),
+    );
+    await FirebaseFirestore.instance
+        .collection(AppConstants.usersCollection)
+        .doc(receiverId)
+        .collection(AppConstants.notificationsSubcollection)
+        .add(notification.toFireStore());
+  }
+
+  bool adSaving = false;
+
+  /// Edits one of my ads (texts, category/product and swap target).
+  /// The image is untouched: image upload is pending the Cloudinary
+  /// account, so no new upload happens here.
+  Future<bool> updateAd({
+    required AdsModel ad,
+    required String name,
+    required String desc,
+    required String categoryName,
+    required String productName,
+    required String swapCategoryName,
+    required String swapProductName,
+  }) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || ad.adId.isEmpty || ad.iD != id) {
+      emit(UpdateAdErrorState('Not your ad'));
+      return false;
+    }
+    adSaving = true;
+    emit(UpdateAdLoadingState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(ad.adId)
+          .update({
+        'name': name.trim(),
+        'desc': desc.trim(),
+        'categoryName': categoryName,
+        'productName': productName,
+        'swapCategoryName': swapCategoryName,
+        'swapProductName': swapProductName,
+      });
+      ad
+        ..name = name.trim()
+        ..desc = desc.trim()
+        ..categoryName = categoryName
+        ..productName = productName
+        ..swapCategoryName = swapCategoryName
+        ..swapProductName = swapProductName;
+      adSaving = false;
+      emit(UpdateAdSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adSaving = false;
+      emit(UpdateAdErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Deletes one of my ads. The UI confirms first.
+  Future<bool> deleteAd(AdsModel ad) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || ad.adId.isEmpty || ad.iD != id) {
+      emit(DeleteAdErrorState('Not your ad'));
+      return false;
+    }
+    emit(DeleteAdLoadingState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(ad.adId)
+          .delete();
+      userAds.removeWhere((item) => item.adId == ad.adId);
+      ads.removeWhere((item) => item.adId == ad.adId);
+      adsNewModel.removeWhere((item) => item.adId == ad.adId);
+      emit(DeleteAdSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      emit(DeleteAdErrorState(error.toString()));
+      return false;
     }
   }
 

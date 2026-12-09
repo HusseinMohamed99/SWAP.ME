@@ -23,4 +23,6 @@ abstract final class AppPaths {
   static const String profile = 'profile';
   static const String adsSearch = 'ads-search';
   static const String favorites = 'favorites';
+  static const String swapRequests = 'swap-requests';
+  static const String editAd = 'edit-ad';
 }

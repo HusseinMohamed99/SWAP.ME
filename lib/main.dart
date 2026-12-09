@@ -14,6 +14,8 @@ import 'package:swap_me/features/shell/presentation/views/layout_view.dart';
 import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
 import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
+import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
+import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
@@ -61,7 +63,8 @@ class MyApp extends StatelessWidget {
             ..getAdsData()
             ..getMyAdsData(AppSession.userId)
             ..getFavoritesData()
-            ..getNotificationsData(),
+            ..getNotificationsData()
+            ..getSwapRequestsData(),
         ),
       ],
       child: BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
@@ -106,6 +109,8 @@ class MyApp extends StatelessWidget {
               AddAdView.routeName: (_) => const AddAdView(),
               AdsSearchView.routeName: (_) => const AdsSearchView(),
               FavoritesView.routeName: (_) => const FavoritesView(),
+              SwapRequestsView.routeName: (_) => const SwapRequestsView(),
+              EditAdView.routeName: (_) => const EditAdView(),
             },
             initialRoute: SplashView.routeName,
           );

@@ -9,9 +9,16 @@ rules_version = '2';
 // - An ad can be created/edited/deleted only by its owner (`iD`).
 // - A user document, its favorites and its notifications belong to
 //   that user only. Another signed-in user may *create* a
-//   notification in someone's inbox (swap requests, phase 4) as long
-//   as it honestly names themselves as `senderId` and starts unread;
-//   they can never read, edit or delete it afterwards.
+//   notification in someone's inbox (swap requests) as long as it
+//   honestly names themselves as `senderId` and starts unread; they
+//   can never read, edit or delete it afterwards.
+// - Swap requests (`swapRequests`): created by the sender for
+//   themselves, readable by the two parties only, and only the
+//   status may move: pending -> accepted/rejected by the receiver,
+//   pending -> cancelled by the sender. Never deleted by clients.
+//   Accepting marks both ads `swapped`; the ad update below allows
+//   exactly that (status + swapRequestId only) when the named
+//   request is really accepted and names this ad and this user.
 //
 // Deploy: Firebase console > Firestore Database > Rules > paste this
 // file > Publish. Or with the Firebase CLI: `firebase deploy
@@ -47,16 +54,58 @@ service cloud.firestore {
     }
 
     // Ads: signed-in read; only the owner writes, and ownership can
-    // never be transferred by an update.
+    // never be transferred by an update. The one exception is the
+    // accepted-swap marking: a party to an accepted swap request may
+    // flip an ad named by that request to `swapped`, touching only
+    // `status` and `swapRequestId`.
     match /ADS/{adId} {
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.iD == request.auth.uid;
       allow update: if signedIn()
-        && resource.data.iD == request.auth.uid
-        && request.resource.data.iD == resource.data.iD;
+        && (
+          (resource.data.iD == request.auth.uid
+            && request.resource.data.iD == resource.data.iD)
+          || marksSwappedByAcceptedRequest(adId)
+        );
       allow delete: if signedIn()
         && resource.data.iD == request.auth.uid;
+    }
+
+    function marksSwappedByAcceptedRequest(adId) {
+      let requestId = request.resource.data.get('swapRequestId', '');
+      return requestId != ''
+        && exists(/databases/$(database)/documents/swapRequests/$(requestId))
+        && request.resource.data.status == 'swapped'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'swapRequestId'])
+        && get(/databases/$(database)/documents/swapRequests/$(requestId)).data.status == 'accepted'
+        && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderAdId == adId
+            || get(/databases/$(database)/documents/swapRequests/$(requestId)).data.receiverAdId == adId)
+        && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderId == request.auth.uid
+            || get(/databases/$(database)/documents/swapRequests/$(requestId)).data.receiverId == request.auth.uid);
+    }
+
+    // Swap requests between two users.
+    match /swapRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.senderId == request.auth.uid
+            || resource.data.receiverId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.receiverId != request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && (
+          (resource.data.receiverId == request.auth.uid
+            && request.resource.data.status in ['accepted', 'rejected'])
+          || (resource.data.senderId == request.auth.uid
+            && request.resource.data.status == 'cancelled')
+        );
+      allow delete: if false;
     }
 
     // User profile and everything under it.
