@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "swap_me" "\0"
+            VALUE "CompanyName", "Hussein Mohamed" "\0"
+            VALUE "FileDescription", "Baddilha" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "swap_me" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2023 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "swap_me.exe" "\0"
-            VALUE "ProductName", "swap_me" "\0"
+            VALUE "InternalName", "Baddilha" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Hussein Mohamed. All rights reserved." "\0"
+            VALUE "OriginalFilename", "Baddilha.exe" "\0"
+            VALUE "ProductName", "Baddilha" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
