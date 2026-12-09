@@ -31,6 +31,21 @@ rules_version = '2';
 //   touch exactly one counter: viewsCount +1 (a detail-page open),
 //   or favoritesCount +/-1 (favorite added/removed, never below 0).
 //   Nothing else on someone else's ad is writable that way.
+// - Phase C reports/blocking/admin: `reports/{reporterId}_{type}_{id}`
+//   is create-once by the reporter (one report per user per target),
+//   readable/updatable only by the admin account (exact email in the
+//   auth token). `users/{uid}/blocked/{otherUid}` is owner-only, and
+//   a swap request (or a stranger notification) is refused when
+//   either side blocked the other. The admin may hide/unhide an ad
+//   (status + moderation stamps only) and write categories/products;
+//   nobody else can. Blocking and `hidden` are otherwise enforced in
+//   the client lists: Firestore list queries fail wholesale if any
+//   result is unreadable, so ads stay signed-in-readable and a hidden
+//   ad is filtered out of every public list/search in the app rather
+//   than made unreadable. Spam caps (20 active / 5 per day) are
+//   client-enforced before publishing — rules cannot count
+//   documents — while rules validate ad field shapes/lengths and pin
+//   new ads to `available` so nobody self-hides or fakes a status.
 // - Phase A completion: each party stamps only their own
 //   confirmation on an accepted request; the second confirmation
 //   completes it. `completedSwaps/{swapRequestId}` and
@@ -55,14 +70,39 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Categories and their products: signed-in read, console-only write.
+    // Phase C: the one admin account, matched on the auth token's
+    // email. The app shows the panel only for this email too, but
+    // this rule is the actual boundary.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email
+             == 'hussein.mohamed.software@gmail.com';
+    }
+
+    function validCategoryFields(data, idField, id) {
+      return data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.get('nameEn', '') is string
+        && data.get('nameEn', '').size() <= 80
+        && data.get('image', '') is string
+        && data.get('image', '').size() <= 1000
+        && data.get(idField, id) == id;
+    }
+
+    // Categories and their products: signed-in read; only the admin
+    // account writes them (phase C panel), with field validation.
     match /categoryMain/{categoryId} {
       allow read: if signedIn();
-      allow write: if false;
+      allow create, update: if isAdmin()
+        && validCategoryFields(request.resource.data, 'cId', categoryId);
+      allow delete: if isAdmin();
 
       match /product/{productId} {
         allow read: if signedIn();
-        allow write: if false;
+        allow create, update: if isAdmin()
+          && validCategoryFields(request.resource.data, 'pId', productId);
+        allow delete: if isAdmin();
       }
     }
 
@@ -84,6 +124,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.iD == request.auth.uid
+        && request.resource.data.get('status', 'available') == 'available'
+        && validAdFields(request.resource.data)
         && validAdMetadata(request.resource.data)
         && request.resource.data.get('viewsCount', 0) == 0
         && request.resource.data.get('favoritesCount', 0) == 0;
@@ -91,13 +133,39 @@ service cloud.firestore {
         && (
           (resource.data.iD == request.auth.uid
             && request.resource.data.iD == resource.data.iD
+            // The owner can never change their ad's status: no
+            // self-hiding, no unhiding an admin-hidden ad, no
+            // faking `swapped` (that path is marksSwapped...).
+            && request.resource.data.get('status', 'available')
+                 == resource.data.get('status', 'available')
             && validAdMetadata(request.resource.data)
             && countersUnchanged())
           || marksSwappedByAcceptedRequest(adId)
           || movesAdCounter()
+          || adminModeratesAd()
         );
       allow delete: if signedIn()
         && resource.data.iD == request.auth.uid;
+
+      // Phase C: the admin hides/unhides an ad, touching only the
+      // status and the moderation stamps — never the ad's content,
+      // owner or counters.
+      function adminModeratesAd() {
+        return isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'hiddenAt', 'hiddenBy'])
+          && (
+            (request.resource.data.status == 'hidden'
+              && resource.data.get('status', 'available') == 'available'
+              && request.resource.data.hiddenAt is string
+              && request.resource.data.hiddenAt != ''
+              && request.resource.data.hiddenBy == request.auth.uid)
+            || (request.resource.data.status == 'available'
+              && resource.data.get('status', 'available') == 'hidden'
+              && !('hiddenAt' in request.resource.data)
+              && !('hiddenBy' in request.resource.data))
+          );
+      }
 
       // The owner edits content, never their own stats.
       function countersUnchanged() {
@@ -126,6 +194,31 @@ service cloud.firestore {
                              == favorites - 1)))
           );
       }
+    }
+
+    // Phase C ad field shapes/lengths on create (anti-spam shape;
+    // the numeric publish caps live in the client because rules
+    // cannot count a user's ads).
+    function validAdFields(data) {
+      return data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 200
+        && data.get('desc', '') is string
+        && data.get('desc', '').size() <= 5000
+        && data.get('categoryName', '') is string
+        && data.get('categoryName', '').size() <= 80
+        && data.get('productName', '') is string
+        && data.get('productName', '').size() <= 80
+        && data.get('swapCategoryName', '') is string
+        && data.get('swapCategoryName', '').size() <= 80
+        && data.get('swapProductName', '') is string
+        && data.get('swapProductName', '').size() <= 80
+        && data.get('dateTime', '') is string
+        && data.get('dateTime', '').size() <= 40
+        && data.get('image', '') is string
+        && data.get('image', '').size() <= 1000
+        && data.get('images', []) is list
+        && data.get('images', []).size() <= 6;
     }
 
     // Phase B metadata validation. Empty/absent means a legacy ad
@@ -187,7 +280,13 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.senderId == request.auth.uid
         && request.resource.data.receiverId != request.auth.uid
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        // Phase C: no requests between users when either blocked
+        // the other, and none for/against an admin-hidden ad.
+        && !exists(/databases/$(database)/documents/users/$(request.resource.data.receiverId)/blocked/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(request.resource.data.receiverId))
+        && get(/databases/$(database)/documents/ADS/$(request.resource.data.receiverAdId)).data.get('status', 'available') != 'hidden'
+        && get(/databases/$(database)/documents/ADS/$(request.resource.data.senderAdId)).data.get('status', 'available') != 'hidden';
       allow update: if signedIn()
         && (
           // Pending decisions: receiver accepts/rejects, sender cancels.
@@ -409,6 +508,21 @@ service cloud.firestore {
         allow read, create, update, delete: if isOwner(uid);
       }
 
+      // Phase C blocked users: owner only, in every direction. The
+      // swap-request/notification rules above `exists()`-check this
+      // subcollection without any client being able to read it.
+      match /blocked/{blockedId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && blockedId != uid
+          && request.resource.data.get('name', '') is string
+          && request.resource.data.get('name', '').size() <= 120
+          && request.resource.data.get('image', '') is string
+          && request.resource.data.get('image', '').size() <= 1000
+          && request.resource.data.blockedAt is string
+          && request.resource.data.blockedAt != '';
+      }
+
       // In-app notifications: the owner reads, marks read and deletes.
       // Another signed-in user may create one (a swap request) only
       // if it names them as sender and starts unread.
@@ -417,8 +531,51 @@ service cloud.firestore {
         allow create: if isOwner(uid)
           || (signedIn()
             && request.resource.data.senderId == request.auth.uid
-            && request.resource.data.isRead == false);
+            && request.resource.data.isRead == false
+            // Phase C: a user I blocked cannot drop notifications
+            // into my inbox either.
+            && !exists(/databases/$(database)/documents/users/$(uid)/blocked/$(request.auth.uid)));
       }
+    }
+
+    // Phase C reports: create-once by the reporter under a
+    // deterministic id (one report per user per target, enforced by
+    // the id + no reporter update/delete), readable and reviewable
+    // only by the admin account — not even the reporter can read
+    // their own report back.
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && reportId == request.resource.data.reporterId
+             + '_' + request.resource.data.targetType
+             + '_' + request.resource.data.targetId
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetType in ['ad', 'user']
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.size() > 0
+        && request.resource.data.targetId.size() <= 200
+        && request.resource.data.targetOwnerId is string
+        && request.resource.data.targetOwnerId.size() > 0
+        && request.resource.data.targetOwnerId != request.auth.uid
+        && request.resource.data.get('targetTitle', '') is string
+        && request.resource.data.get('targetTitle', '').size() <= 200
+        && request.resource.data.reason in [
+             'spam', 'fraud', 'inappropriate', 'wrong_info',
+             'harassment', 'other']
+        && request.resource.data.get('details', '') is string
+        && request.resource.data.get('details', '').size() <= 500
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt != '';
+      allow update: if isAdmin()
+        && resource.data.status == 'open'
+        && request.resource.data.status in ['reviewed', 'dismissed']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.reviewedAt is string
+        && request.resource.data.reviewedAt != ''
+        && request.resource.data.reviewedBy == request.auth.uid;
+      allow delete: if false;
     }
 
     // Everything else is denied.

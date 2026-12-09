@@ -38,13 +38,13 @@ class _FavoritesViewState extends State<FavoritesView> {
       body: BlocBuilder<SwapCubit, SwapStates>(
         builder: (context, state) {
           final cubit = SwapCubit.get(context);
-          if (cubit.favoritesLoading && cubit.favorites.isEmpty) {
+          if (cubit.favoritesLoading && cubit.visibleFavorites.isEmpty) {
             return const AppShimmerList();
           }
-          if (cubit.favoritesError != null && cubit.favorites.isEmpty) {
+          if (cubit.favoritesError != null && cubit.visibleFavorites.isEmpty) {
             return AppErrorView(onRetry: cubit.getFavoritesData);
           }
-          if (cubit.favorites.isEmpty) {
+          if (cubit.visibleFavorites.isEmpty) {
             return AppEmptyView(
               iconPath: AppAssets.iconHeart,
               title: l10n.noFavoritesYet,
@@ -55,10 +55,10 @@ class _FavoritesViewState extends State<FavoritesView> {
             onRefresh: cubit.getFavoritesData,
             child: ListView.separated(
               padding: const EdgeInsets.all(16),
-              itemCount: cubit.favorites.length,
+              itemCount: cubit.visibleFavorites.length,
               separatorBuilder: (_, __) => Gaps.h12,
               itemBuilder: (context, index) =>
-                  AdCard(ad: cubit.favorites[index]),
+                  AdCard(ad: cubit.visibleFavorites[index]),
             ),
           );
         },

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -764,4 +763,208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adCoordinates => 'إحداثيات الإعلان (يدوية)';
+
+  @override
+  String get reportAd => 'الإبلاغ عن هذا الإعلان';
+
+  @override
+  String get reportUser => 'الإبلاغ عن هذا المستخدم';
+
+  @override
+  String get reportTitle => 'إرسال بلاغ';
+
+  @override
+  String get reportReasonLabel => 'السبب';
+
+  @override
+  String get reportReasonSpam => 'سبام أو إعلانات مكررة';
+
+  @override
+  String get reportReasonFraud => 'نصب أو احتيال';
+
+  @override
+  String get reportReasonInappropriate => 'محتوى غير لائق';
+
+  @override
+  String get reportReasonWrongInfo => 'معلومات خاطئة أو مضللة';
+
+  @override
+  String get reportReasonHarassment => 'إساءة أو مضايقة';
+
+  @override
+  String get reportReasonOther => 'سبب آخر';
+
+  @override
+  String get reportDetailsOptional => 'تفاصيل (اختياري)';
+
+  @override
+  String get reportDetailsHint => 'احكيلنا حصل إيه…';
+
+  @override
+  String get sendReport => 'إرسال البلاغ';
+
+  @override
+  String get reportSent => 'تم إرسال البلاغ. شكرًا — هيتم مراجعته.';
+
+  @override
+  String get reportAlreadySent =>
+      'أنت أبلغت عن ده قبل كده، أو الإبلاغ مش مسموح هنا.';
+
+  @override
+  String get reportFailed => 'تعذر إرسال البلاغ. اتأكد من الاتصال وحاول تاني.';
+
+  @override
+  String get chooseReportReason => 'اختار سبب الأول';
+
+  @override
+  String get blockUser => 'حظر هذا المستخدم';
+
+  @override
+  String get unblockUser => 'فك الحظر';
+
+  @override
+  String get blockConfirmTitle => 'تحظر المستخدم ده؟';
+
+  @override
+  String get blockConfirmBody =>
+      'إعلاناته وطلبات المقايضة منه هتختفي من عندك، ومحدش فيكم هيقدر يبعت للتاني طلب مقايضة. هو لسه يقدر يشوف إعلاناتك العامة.';
+
+  @override
+  String get userBlocked => 'تم حظر المستخدم';
+
+  @override
+  String get userUnblocked => 'تم فك الحظر';
+
+  @override
+  String get blockedUsers => 'المستخدمون المحظورون';
+
+  @override
+  String get noBlockedUsers => 'لا يوجد محظورون';
+
+  @override
+  String get noBlockedUsersBody =>
+      'المستخدمون اللي تحظرهم هيظهروا هنا عشان تقدر تفك حظرهم في أي وقت.';
+
+  @override
+  String get blockedNote =>
+      'الحظر بيخفي إعلاناته وطلباته من عندك وبيوقف طلبات المقايضة بينكم.';
+
+  @override
+  String get adHiddenByAdmin => 'مخفي من الإدارة';
+
+  @override
+  String get adHiddenNote =>
+      'الإعلان ده الإدارة أخفته ومبقاش يظهر في القوائم أو البحث. أنت والإدارة بس اللي شايفينه.';
+
+  @override
+  String get spamActiveLimit =>
+      'وصلت لحد ٢٠ إعلان نشط. بدّل أو احذف إعلان قبل ما تنشر جديد.';
+
+  @override
+  String get spamDailyLimit =>
+      'وصلت لحد النهارده ٥ إعلانات جديدة. تقدر تنشر تاني بكرة.';
+
+  @override
+  String get adminPanel => 'لوحة الإدارة';
+
+  @override
+  String get adminOnlyNote => 'اللوحة دي لحساب الإدارة فقط.';
+
+  @override
+  String get adminReports => 'البلاغات';
+
+  @override
+  String get adminHiddenAds => 'إعلانات مخفية';
+
+  @override
+  String get adminCategories => 'الأقسام';
+
+  @override
+  String get noReports => 'لا توجد بلاغات';
+
+  @override
+  String get noReportsBody => 'البلاغات الجديدة هتظهر هنا للمراجعة.';
+
+  @override
+  String get reportOpen => 'مفتوح';
+
+  @override
+  String get reportReviewed => 'تمت مراجعته';
+
+  @override
+  String get reportDismissed => 'مرفوض';
+
+  @override
+  String get markReviewed => 'تعليم كتمت مراجعته';
+
+  @override
+  String get dismissReport => 'رفض البلاغ';
+
+  @override
+  String get hideAd => 'إخفاء الإعلان';
+
+  @override
+  String get unhideAd => 'إظهار الإعلان';
+
+  @override
+  String get adHiddenDone => 'تم إخفاء الإعلان';
+
+  @override
+  String get adUnhiddenDone => 'الإعلان بقى ظاهر تاني';
+
+  @override
+  String get noHiddenAds => 'لا توجد إعلانات مخفية';
+
+  @override
+  String get reportOnAd => 'بلاغ عن إعلان';
+
+  @override
+  String get reportOnUser => 'بلاغ عن مستخدم';
+
+  @override
+  String get addCategory => 'إضافة قسم';
+
+  @override
+  String get addSubCategory => 'إضافة قسم فرعي';
+
+  @override
+  String get categoryNameAr => 'الاسم (عربي)';
+
+  @override
+  String get categoryNameEn => 'الاسم (إنجليزي، اختياري)';
+
+  @override
+  String get renameCategory => 'تعديل الاسم';
+
+  @override
+  String get deleteCategoryConfirmTitle => 'تحذف القسم ده؟';
+
+  @override
+  String get deleteCategoryConfirmBody =>
+      'القسم وأقسامه الفرعية هيتحذفوا. الإعلانات الموجودة هتفضل بأسماء الأقسام المتخزنة عليها.';
+
+  @override
+  String get deleteSubCategoryConfirmTitle => 'تحذف القسم الفرعي ده؟';
+
+  @override
+  String get categorySaved => 'تم الحفظ';
+
+  @override
+  String get categoryDeleted => 'تم الحذف';
+
+  @override
+  String get adminCategoriesNote =>
+      'تعديل اسم القسم مش بيغيّره على الإعلانات الموجودة؛ هتفضل بالاسم المتخزن وقت النشر.';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get blockedUserFallback => 'مستخدم محظور';
+
+  @override
+  String get swapBlockedNote => 'أنت حاظر المستخدم ده، فطلبات المقايضة متوقفة.';
+
+  @override
+  String get moreActions => 'إجراءات إضافية';
 }

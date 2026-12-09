@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -14,6 +15,7 @@ import 'package:swap_me/features/notifications/data/model/notification_model.dar
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
 import 'package:swap_me/features/chat/data/model/chat_models.dart';
 import 'package:swap_me/features/ratings/data/model/rating_models.dart';
+import 'package:swap_me/features/moderation/data/model/moderation_models.dart';
 import 'package:swap_me/features/catalog/presentation/views/home_view.dart';
 import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
@@ -62,6 +64,7 @@ class SwapCubit extends Cubit<SwapStates> {
     if (index == 3) {
       getUserData();
       getFavoritesData();
+      getBlockedData();
       getChatsData();
       loadUserStats(AppSession.userId);
     }
@@ -253,10 +256,28 @@ class SwapCubit extends Cubit<SwapStates> {
   /// City filter for the product ads list (null = all cities).
   String? adsListCityFilter;
 
-  List<AdsModel> get filteredAdsNewModel =>
-      AdsFilter.filter(adsNewModel, cityId: adsListCityFilter);
+  /// Ads allowed in public lists for me: hidden ads (unless mine or
+  /// I am the admin) and blocked owners' ads are filtered out here,
+  /// at read time, so blocking/unblocking applies instantly.
+  List<AdsModel> get visibleAds => AdVisibility.visibleAds(
+        ads,
+        viewerId: AppSession.userId,
+        blockedIds: blockedIds,
+        viewerIsAdmin: isAdmin,
+      );
 
-  List<String> get adsListFilterCities => AdsFilter.citiesOf(adsNewModel);
+  List<AdsModel> get visibleAdsNewModel => AdVisibility.visibleAds(
+        adsNewModel,
+        viewerId: AppSession.userId,
+        blockedIds: blockedIds,
+        viewerIsAdmin: isAdmin,
+      );
+
+  List<AdsModel> get filteredAdsNewModel =>
+      AdsFilter.filter(visibleAdsNewModel, cityId: adsListCityFilter);
+
+  List<String> get adsListFilterCities =>
+      AdsFilter.citiesOf(visibleAdsNewModel);
 
   void setAdsListCityFilter(String? cityId) {
     adsListCityFilter = cityId;
@@ -392,6 +413,9 @@ class SwapCubit extends Cubit<SwapStates> {
   }) async {
     final owner = userModel;
     if (owner == null ||
+        name.trim().isEmpty ||
+        name.trim().length > 200 ||
+        desc.trim().length > 5000 ||
         imageItems.isEmpty ||
         imageItems.length > CloudinaryImageService.maxImagesPerAd ||
         !AdOptions.isValidCityId(cityId) ||
@@ -405,6 +429,30 @@ class SwapCubit extends Cubit<SwapStates> {
     }
     emit(CreateAdsLoadingState());
     try {
+      // Phase C spam caps, checked against a fresh read of my ads
+      // before any photo uploads. The error codes are mapped to
+      // clear localized messages by the add-ad screen.
+      final mine = await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .where('iD', isEqualTo: owner.uId)
+          .get();
+      final myAds = mine.docs
+          .map(
+            (element) =>
+                AdsModel.fromFireStore({...element.data(), 'adId': element.id}),
+          )
+          .toList();
+      userAds = myAds;
+      switch (SpamLimits.evaluate(myAds, DateTime.now())) {
+        case SpamLimitResult.activeLimitReached:
+          emit(CreateAdsErrorState('spam_active_limit'));
+          return false;
+        case SpamLimitResult.dailyLimitReached:
+          emit(CreateAdsErrorState('spam_daily_limit'));
+          return false;
+        case SpamLimitResult.ok:
+          break;
+      }
       final urls = await _resolveImageUrls(imageItems);
       final docRef = FirebaseFirestore.instance
           .collection(AppConstants.adsCollection)
@@ -526,7 +574,7 @@ class SwapCubit extends Cubit<SwapStates> {
   String? adsCashFilter;
 
   List<AdsModel> get filteredAds => AdsFilter.filter(
-        ads,
+        visibleAds,
         query: adsSearchQuery,
         categoryName: adsCategoryFilter,
         cityId: adsCityFilter,
@@ -534,11 +582,11 @@ class SwapCubit extends Cubit<SwapStates> {
         cashDifferenceMode: adsCashFilter,
       );
 
-  List<String> get adsFilterCategories => AdsFilter.categoriesOf(ads);
+  List<String> get adsFilterCategories => AdsFilter.categoriesOf(visibleAds);
 
-  List<String> get adsFilterCities => AdsFilter.citiesOf(ads);
+  List<String> get adsFilterCities => AdsFilter.citiesOf(visibleAds);
 
-  List<String> get adsFilterConditions => AdsFilter.conditionsOf(ads);
+  List<String> get adsFilterConditions => AdsFilter.conditionsOf(visibleAds);
 
   void setAdsSearchQuery(String query) {
     adsSearchQuery = query;
@@ -574,6 +622,16 @@ class SwapCubit extends Cubit<SwapStates> {
 
   bool isFavorite(AdsModel ad) =>
       ad.adId.isNotEmpty && favoriteIds.contains(ad.adId);
+
+  /// Favorites as shown: a blocked owner's (or admin-hidden) ad
+  /// disappears here too, while the stored snapshot stays untouched
+  /// so unblocking brings it back.
+  List<AdsModel> get visibleFavorites => AdVisibility.visibleAds(
+        favorites,
+        viewerId: AppSession.userId,
+        blockedIds: blockedIds,
+        viewerIsAdmin: isAdmin,
+      );
 
   Future<void> getFavoritesData() async {
     final id = AppSession.userId;
@@ -752,8 +810,18 @@ class SwapCubit extends Cubit<SwapStates> {
   bool swapRequestSending = false;
   String? swapRequestRespondingId;
 
+  /// Requests as shown: anything from/to a user I blocked is hidden
+  /// (the stored request itself is untouched).
+  List<SwapRequestModel> get visibleIncomingSwapRequests => incomingSwapRequests
+      .where((item) => !blockedIds.contains(item.senderId))
+      .toList();
+
+  List<SwapRequestModel> get visibleOutgoingSwapRequests => outgoingSwapRequests
+      .where((item) => !blockedIds.contains(item.receiverId))
+      .toList();
+
   int get pendingIncomingSwapRequestsCount =>
-      incomingSwapRequests.where((item) => item.isPending).length;
+      visibleIncomingSwapRequests.where((item) => item.isPending).length;
 
   Future<void> getSwapRequestsData() async {
     final id = AppSession.userId;
@@ -825,7 +893,10 @@ class SwapCubit extends Cubit<SwapStates> {
         targetAd.iD == id ||
         offeredAd.iD != id ||
         targetAd.isSwapped ||
-        offeredAd.isSwapped) {
+        offeredAd.isSwapped ||
+        targetAd.isHidden ||
+        offeredAd.isHidden ||
+        blockedIds.contains(targetAd.iD)) {
       emit(SendSwapRequestErrorState('Invalid swap request'));
       return false;
     }
@@ -1806,6 +1877,530 @@ class SwapCubit extends Cubit<SwapStates> {
       userStatsLoadingIds.remove(uid);
       userStatsErrorIds.add(uid);
       _emitIfOpen(GetUserStatsErrorState(error.toString()));
+    }
+  }
+
+  // ---- Phase C: reports, blocking, admin panel ----
+
+  /// True only for the admin account. Client-side gate for showing
+  /// the panel; `firestore.rules` independently require the same
+  /// email in the auth token for reports/admin writes.
+  bool get isAdmin =>
+      AdminAccess.isAdminEmail(userModel?.email) ||
+      AdminAccess.isAdminEmail(FirebaseAuth.instance.currentUser?.email);
+
+  /// Users I blocked (`users/{myUid}/blocked`), newest first.
+  List<BlockedUserModel> blockedUsers = [];
+  bool blockedLoading = false;
+  String? blockedError;
+
+  Set<String> get blockedIds => blockedUsers.map((user) => user.uid).toSet();
+
+  bool isBlocked(String? uid) =>
+      uid != null && uid.isNotEmpty && blockedIds.contains(uid);
+
+  Future<void> getBlockedData() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      blockedUsers = [];
+      emit(GetBlockedSuccessState());
+      return;
+    }
+    blockedLoading = true;
+    blockedError = null;
+    emit(GetBlockedLoadingState());
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.blockedSubcollection)
+          .get();
+      blockedUsers = value.docs
+          .map(
+            (element) =>
+                BlockedUserModel.fromFireStore(element.id, element.data()),
+          )
+          .toList()
+        ..sort((a, b) => b.blockedAt.compareTo(a.blockedAt));
+      blockedLoading = false;
+      emit(GetBlockedSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      blockedLoading = false;
+      blockedError = error.toString();
+      emit(GetBlockedErrorState(error.toString()));
+    }
+  }
+
+  /// Blocks [uid]: their ads/requests disappear from my lists at
+  /// once (visibility getters), and the rules refuse new swap
+  /// requests between us in either direction. Optimistic locally,
+  /// rolled back if Firestore rejects the write.
+  Future<bool> blockUser({
+    required String uid,
+    String name = '',
+    String image = '',
+  }) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || uid.isEmpty || uid == id) {
+      emit(BlockUserErrorState('Invalid block'));
+      return false;
+    }
+    if (isBlocked(uid)) return true;
+    final blocked = BlockedUserModel(
+      uid: uid,
+      name: name.trim(),
+      image: image,
+      blockedAt: DateTime.now().toIso8601String(),
+    );
+    blockedUsers = [blocked, ...blockedUsers];
+    emit(BlockUserSuccessState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.blockedSubcollection)
+          .doc(uid)
+          .set(blocked.toFireStore());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      blockedUsers = blockedUsers.where((user) => user.uid != uid).toList();
+      emit(BlockUserErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Removes a block; their ads/requests reappear in my lists.
+  Future<bool> unblockUser(String uid) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || uid.isEmpty) {
+      emit(BlockUserErrorState('Invalid unblock'));
+      return false;
+    }
+    final removed = blockedUsers.where((user) => user.uid == uid).toList();
+    blockedUsers = blockedUsers.where((user) => user.uid != uid).toList();
+    emit(BlockUserSuccessState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.blockedSubcollection)
+          .doc(uid)
+          .delete();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      blockedUsers = [...removed, ...blockedUsers];
+      emit(BlockUserErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  bool reportSubmitting = false;
+
+  /// Sends one report about an ad or a user. The deterministic
+  /// document id + create-once rules mean a second report about the
+  /// same target is refused server-side; that refusal is reported
+  /// as [ReportSubmitResult.alreadyReportedOrDenied], never as a
+  /// fresh success.
+  Future<ReportSubmitResult> submitReport({
+    required String targetType,
+    required String targetId,
+    required String targetOwnerId,
+    String targetTitle = '',
+    required String reason,
+    String details = '',
+  }) async {
+    final id = AppSession.userId;
+    if (id == null ||
+        id.isEmpty ||
+        targetId.isEmpty ||
+        targetOwnerId.isEmpty ||
+        targetOwnerId == id ||
+        !ReportReasons.isValid(reason) ||
+        details.trim().length > 500) {
+      emit(SubmitReportErrorState('Invalid report'));
+      return ReportSubmitResult.failed;
+    }
+    reportSubmitting = true;
+    emit(SubmitReportLoadingState());
+    final report = ReportModel(
+      id: ReportModel.documentId(
+        reporterId: id,
+        targetType: targetType,
+        targetId: targetId,
+      ),
+      reporterId: id,
+      targetType: targetType,
+      targetId: targetId,
+      targetOwnerId: targetOwnerId,
+      targetTitle: targetTitle.trim(),
+      reason: reason,
+      details: details.trim(),
+      createdAt: DateTime.now().toIso8601String(),
+    );
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.reportsCollection)
+          .doc(report.id)
+          .set(report.toFireStore());
+      reportSubmitting = false;
+      emit(SubmitReportSuccessState());
+      return ReportSubmitResult.sent;
+    } on FirebaseException catch (error) {
+      AppLogs.error('operation failed', error);
+      reportSubmitting = false;
+      emit(SubmitReportErrorState(error.toString()));
+      // Reports are admin-read-only, so the client cannot tell a
+      // duplicate apart from another permission refusal; both are
+      // surfaced with the same honest message.
+      return error.code == 'permission-denied'
+          ? ReportSubmitResult.alreadyReportedOrDenied
+          : ReportSubmitResult.failed;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      reportSubmitting = false;
+      emit(SubmitReportErrorState(error.toString()));
+      return ReportSubmitResult.failed;
+    }
+  }
+
+  // ---- Phase C admin panel (admin account only) ----
+
+  /// All reports, open first then newest. Admin-only read (rules).
+  List<ReportModel> reports = [];
+  bool reportsLoading = false;
+  String? reportsError;
+  String? reportActionId;
+  bool adminActionBusy = false;
+
+  int get openReportsCount => reports.where((report) => report.isOpen).length;
+
+  /// Ads the admin hid, from the loaded public list.
+  List<AdsModel> get hiddenAds => ads.where((ad) => ad.isHidden).toList();
+
+  Future<void> getReportsData() async {
+    if (!isAdmin) {
+      reports = [];
+      reportsError = 'Admin only';
+      emit(GetReportsErrorState('Admin only'));
+      return;
+    }
+    reportsLoading = true;
+    reportsError = null;
+    emit(GetReportsLoadingState());
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection(AppConstants.reportsCollection)
+          .get();
+      reports = value.docs
+          .map(
+            (element) => ReportModel.fromFireStore(element.id, element.data()),
+          )
+          .toList()
+        ..sort((a, b) {
+          if (a.isOpen != b.isOpen) return a.isOpen ? -1 : 1;
+          return b.createdAt.compareTo(a.createdAt);
+        });
+      reportsLoading = false;
+      emit(GetReportsSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      reportsLoading = false;
+      reportsError = error.toString();
+      emit(GetReportsErrorState(error.toString()));
+    }
+  }
+
+  /// Marks a report reviewed/dismissed (admin only, rules too).
+  Future<bool> reviewReport(ReportModel report, String status) async {
+    if (!isAdmin ||
+        (status != ReportStatus.reviewed && status != ReportStatus.dismissed)) {
+      emit(AdminActionErrorState('Admin only'));
+      return false;
+    }
+    reportActionId = report.id;
+    emit(GetReportsLoadingState());
+    try {
+      final now = DateTime.now().toIso8601String();
+      await FirebaseFirestore.instance
+          .collection(AppConstants.reportsCollection)
+          .doc(report.id)
+          .update({
+        'status': status,
+        'reviewedAt': now,
+        'reviewedBy': AppSession.userId ?? '',
+      });
+      reports = reports
+          .map(
+            (item) => item.id == report.id
+                ? item.copyWith(status: status, reviewedAt: now)
+                : item,
+          )
+          .toList();
+      reportActionId = null;
+      emit(AdminActionSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      reportActionId = null;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Hides or unhides an ad (admin only). A hidden ad vanishes from
+  /// every public list/search and stays visible to its owner (with
+  /// an honest banner) and to the admin. Only `status` and the
+  /// moderation stamps change — the rules allow the admin nothing
+  /// else on someone else's ad.
+  Future<bool> setAdHidden(String adId, {required bool hidden}) async {
+    if (!isAdmin || adId.isEmpty) {
+      emit(AdminActionErrorState('Admin only'));
+      return false;
+    }
+    adminActionBusy = true;
+    emit(GetReportsLoadingState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(adId)
+          .update({
+        'status': hidden ? 'hidden' : 'available',
+        'hiddenAt':
+            hidden ? DateTime.now().toIso8601String() : FieldValue.delete(),
+        'hiddenBy': hidden ? (AppSession.userId ?? '') : FieldValue.delete(),
+      });
+      for (final list in [ads, adsNewModel, userAds, favorites]) {
+        for (final ad in list) {
+          if (ad.adId == adId) {
+            ad.status = hidden ? 'hidden' : 'available';
+          }
+        }
+      }
+      adminActionBusy = false;
+      emit(AdminActionSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminActionBusy = false;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Category tree for the admin panel: each category with its
+  /// sub-categories, loaded fresh (the public lists only keep names).
+  List<CategoryMainModel> adminCategories = [];
+  Map<String, List<ProductModel>> adminProductsByCategory = {};
+  bool adminCategoriesLoading = false;
+  String? adminCategoriesError;
+
+  Future<void> getAdminCategoriesData() async {
+    if (!isAdmin) {
+      adminCategories = [];
+      adminProductsByCategory = {};
+      adminCategoriesError = 'Admin only';
+      emit(GetAdminCategoriesErrorState('Admin only'));
+      return;
+    }
+    adminCategoriesLoading = true;
+    adminCategoriesError = null;
+    emit(GetAdminCategoriesLoadingState());
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final categoriesValue =
+          await firestore.collection(AppConstants.categoriesCollection).get();
+      final loadedCategories = <CategoryMainModel>[];
+      final loadedProducts = <String, List<ProductModel>>{};
+      for (final doc in categoriesValue.docs) {
+        loadedCategories.add(
+          CategoryMainModel.fromFireStore({
+            ...doc.data(),
+            'cId': doc.data()['cId'] ?? doc.id,
+          }),
+        );
+        final productsValue = await firestore
+            .collection(AppConstants.categoriesCollection)
+            .doc(doc.id)
+            .collection(AppConstants.productsSubcollection)
+            .get();
+        loadedProducts[doc.id] = productsValue.docs
+            .map(
+              (element) => ProductModel.fromFireStore({
+                ...element.data(),
+                'pId': element.data()['pId'] ?? element.id,
+              }),
+            )
+            .toList();
+      }
+      adminCategories = loadedCategories;
+      adminProductsByCategory = loadedProducts;
+      adminCategoriesLoading = false;
+      emit(GetAdminCategoriesSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminCategoriesLoading = false;
+      adminCategoriesError = error.toString();
+      emit(GetAdminCategoriesErrorState(error.toString()));
+    }
+  }
+
+  /// Creates or renames a category (admin only). A new category
+  /// gets a fresh document id stored back as `cId`, matching the
+  /// seed shape. Existing ads keep their stored category name.
+  Future<bool> saveCategory({
+    String? categoryId,
+    required String name,
+    String nameEn = '',
+  }) async {
+    if (!isAdmin || name.trim().isEmpty || name.trim().length > 80) {
+      emit(AdminActionErrorState('Invalid category'));
+      return false;
+    }
+    adminActionBusy = true;
+    emit(GetAdminCategoriesLoadingState());
+    try {
+      final collection = FirebaseFirestore.instance
+          .collection(AppConstants.categoriesCollection);
+      if (categoryId == null || categoryId.isEmpty) {
+        final ref = collection.doc();
+        await ref.set({
+          'name': name.trim(),
+          'nameEn': nameEn.trim(),
+          'cId': ref.id,
+          'image': '',
+        });
+      } else {
+        await collection.doc(categoryId).update({
+          'name': name.trim(),
+          'nameEn': nameEn.trim(),
+        });
+      }
+      adminActionBusy = false;
+      emit(AdminActionSuccessState());
+      await getAdminCategoriesData();
+      getCategoryData();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminActionBusy = false;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Deletes a category and its sub-categories (admin only).
+  /// Sub-categories go first so no orphan products remain.
+  Future<bool> deleteCategory(String categoryId) async {
+    if (!isAdmin || categoryId.isEmpty) {
+      emit(AdminActionErrorState('Admin only'));
+      return false;
+    }
+    adminActionBusy = true;
+    emit(GetAdminCategoriesLoadingState());
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final categoryRef = firestore
+          .collection(AppConstants.categoriesCollection)
+          .doc(categoryId);
+      final products = await categoryRef
+          .collection(AppConstants.productsSubcollection)
+          .get();
+      final batch = firestore.batch();
+      for (final product in products.docs) {
+        batch.delete(product.reference);
+      }
+      batch.delete(categoryRef);
+      await batch.commit();
+      adminActionBusy = false;
+      emit(AdminActionSuccessState());
+      await getAdminCategoriesData();
+      getCategoryData();
+      getDataPro();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminActionBusy = false;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Creates or renames a sub-category inside [categoryId].
+  Future<bool> saveProduct({
+    required String categoryId,
+    String? productId,
+    required String name,
+    String nameEn = '',
+  }) async {
+    if (!isAdmin ||
+        categoryId.isEmpty ||
+        name.trim().isEmpty ||
+        name.trim().length > 80) {
+      emit(AdminActionErrorState('Invalid sub-category'));
+      return false;
+    }
+    adminActionBusy = true;
+    emit(GetAdminCategoriesLoadingState());
+    try {
+      final collection = FirebaseFirestore.instance
+          .collection(AppConstants.categoriesCollection)
+          .doc(categoryId)
+          .collection(AppConstants.productsSubcollection);
+      if (productId == null || productId.isEmpty) {
+        final ref = collection.doc();
+        await ref.set({
+          'name': name.trim(),
+          'nameEn': nameEn.trim(),
+          'pId': ref.id,
+          'image': '',
+        });
+      } else {
+        await collection.doc(productId).update({
+          'name': name.trim(),
+          'nameEn': nameEn.trim(),
+        });
+      }
+      adminActionBusy = false;
+      emit(AdminActionSuccessState());
+      await getAdminCategoriesData();
+      getDataPro();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminActionBusy = false;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Deletes one sub-category (admin only).
+  Future<bool> deleteProduct(String categoryId, String productId) async {
+    if (!isAdmin || categoryId.isEmpty || productId.isEmpty) {
+      emit(AdminActionErrorState('Admin only'));
+      return false;
+    }
+    adminActionBusy = true;
+    emit(GetAdminCategoriesLoadingState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.categoriesCollection)
+          .doc(categoryId)
+          .collection(AppConstants.productsSubcollection)
+          .doc(productId)
+          .delete();
+      adminActionBusy = false;
+      emit(AdminActionSuccessState());
+      await getAdminCategoriesData();
+      getDataPro();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      adminActionBusy = false;
+      emit(AdminActionErrorState(error.toString()));
+      return false;
     }
   }
 

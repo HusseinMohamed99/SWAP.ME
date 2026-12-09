@@ -55,7 +55,12 @@ class AdStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final swapped = ad.isSwapped;
-    final color = swapped ? context.colors.accent : context.colors.secondary;
+    final hidden = ad.isHidden;
+    final color = hidden
+        ? context.colors.error
+        : swapped
+            ? context.colors.accent
+            : context.colors.secondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -65,10 +70,18 @@ class AdStatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIcon(AppAssets.iconSwap, size: 14, color: color),
+          AppIcon(
+            hidden ? AppAssets.iconEyeOff : AppAssets.iconSwap,
+            size: 14,
+            color: color,
+          ),
           Gaps.w4,
           Text(
-            swapped ? context.l10n.adSwapped : context.l10n.adAvailable,
+            hidden
+                ? context.l10n.adHiddenByAdmin
+                : swapped
+                    ? context.l10n.adSwapped
+                    : context.l10n.adAvailable,
             style: context.textStyles.caption.copyWith(
               color: color,
               fontWeight: FontWeight.bold,

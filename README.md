@@ -227,6 +227,39 @@ Phase B (ad location, condition/cash terms, ad stats):
   then view/favorite counter writes fail silently (favorites and
   browsing keep working) and shown counts stay as stored.
 
+Phase C (reports, blocking, spam limits, admin panel):
+
+- Any ad or user can be reported from the ad page (reason from a
+  fixed list + optional details). Reports land in `reports` under a
+  deterministic id, so one user reports the same target at most
+  once; only the admin account can read or review them (rules, by
+  exact auth email), and a repeat attempt says so honestly.
+- Blocking a user hides their ads and swap requests from my lists,
+  search, favorites and requests, and the rules refuse new swap
+  requests (and stranger notifications) between us in either
+  direction. Manage blocks from the profile. Honest limit: blocking
+  is primarily client-side — a blocked user can still see my public
+  ads; they just cannot reach me with requests.
+- Anti-spam publish caps in the client: at most 20 active ads and
+  5 new ads per day, checked against a fresh read before any photo
+  uploads, with a clear message. Firestore rules cannot count
+  documents, so the numeric caps cannot live in rules alone; rules
+  validate ad field shapes/lengths and pin new ads to `available`.
+- Admin panel inside the app, visible only to
+  `hussein.mohamed.software@gmail.com` (client email check + the
+  same email required by the rules): review reports (mark reviewed
+  / dismiss), hide a violating ad (status `hidden` — gone from
+  every public list/search, still visible to its owner with a
+  banner and to the admin, unhide anytime), and basic category
+  management (add/rename/delete categories and sub-categories in
+  `categoryMain`/`product`; existing ads keep their stored names).
+  Honest limit: a hidden ad stays signed-in-readable by direct id
+  (Firestore list queries fail wholesale if any result is
+  unreadable), so hiding is enforced in every list/search surface
+  of the app rather than by read denial. **The updated
+  `firestore.rules` must be published in the Firebase console**
+  before reports/blocking/admin writes work live.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid

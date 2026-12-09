@@ -19,6 +19,8 @@ import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
 import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
 import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
+import 'package:swap_me/features/moderation/presentation/views/blocked_users_view.dart';
+import 'package:swap_me/features/admin/presentation/views/admin_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
@@ -110,7 +112,8 @@ class MyApp extends StatelessWidget {
             ..getFavoritesData()
             ..getNotificationsData()
             ..getSwapRequestsData()
-            ..getChatsData(),
+            ..getChatsData()
+            ..getBlockedData(),
         ),
       ],
       child: BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
@@ -165,6 +168,8 @@ class MyApp extends StatelessWidget {
               EditAdView.routeName: (_) => const EditAdView(),
               ChatsView.routeName: (_) => const ChatsView(),
               ChatView.routeName: (_) => const ChatView(),
+              BlockedUsersView.routeName: (_) => const BlockedUsersView(),
+              AdminView.routeName: (_) => const AdminView(),
             },
             initialRoute: SplashView.routeName,
           );

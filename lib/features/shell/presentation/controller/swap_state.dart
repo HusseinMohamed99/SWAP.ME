@@ -267,3 +267,61 @@ class GetUserStatsErrorState extends SwapStates {
 // ---- Phase B: ad location/condition/cash terms + stats ----
 
 class AdStatsChangedState extends SwapStates {}
+
+// ---- Phase C: reports, blocking, spam limits, admin panel ----
+
+class GetBlockedLoadingState extends SwapStates {}
+
+class GetBlockedSuccessState extends SwapStates {}
+
+class GetBlockedErrorState extends SwapStates {
+  final String error;
+
+  GetBlockedErrorState(this.error);
+}
+
+class BlockUserSuccessState extends SwapStates {}
+
+class BlockUserErrorState extends SwapStates {
+  final String error;
+
+  BlockUserErrorState(this.error);
+}
+
+class SubmitReportLoadingState extends SwapStates {}
+
+class SubmitReportSuccessState extends SwapStates {}
+
+class SubmitReportErrorState extends SwapStates {
+  final String error;
+
+  SubmitReportErrorState(this.error);
+}
+
+class GetReportsLoadingState extends SwapStates {}
+
+class GetReportsSuccessState extends SwapStates {}
+
+class GetReportsErrorState extends SwapStates {
+  final String error;
+
+  GetReportsErrorState(this.error);
+}
+
+class AdminActionSuccessState extends SwapStates {}
+
+class AdminActionErrorState extends SwapStates {
+  final String error;
+
+  AdminActionErrorState(this.error);
+}
+
+class GetAdminCategoriesLoadingState extends SwapStates {}
+
+class GetAdminCategoriesSuccessState extends SwapStates {}
+
+class GetAdminCategoriesErrorState extends SwapStates {
+  final String error;
+
+  GetAdminCategoriesErrorState(this.error);
+}

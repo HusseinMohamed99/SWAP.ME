@@ -60,8 +60,13 @@ class _AddAdViewState extends State<AddAdView> {
           Navigator.pop(context);
         }
         if (state is CreateAdsErrorState) {
+          // Phase C spam caps get their own clear message.
           showAppToast(
-            text: context.l10n.photoUploadFailed,
+            text: switch (state.error) {
+              'spam_active_limit' => context.l10n.spamActiveLimit,
+              'spam_daily_limit' => context.l10n.spamDailyLimit,
+              _ => context.l10n.photoUploadFailed,
+            },
             state: AppToastState.error,
           );
         }

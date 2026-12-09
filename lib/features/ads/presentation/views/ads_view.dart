@@ -76,7 +76,7 @@ class AdsList extends StatelessWidget {
     if (cubit.adsLoading && cubit.adsNewModel.isEmpty) {
       return const AppShimmerList();
     }
-    if (cubit.adsNewModel.isEmpty) {
+    if (cubit.visibleAdsNewModel.isEmpty) {
       return AppEmptyView(
         iconPath: AppAssets.iconAdsBox,
         title: context.l10n.noAdsYet,

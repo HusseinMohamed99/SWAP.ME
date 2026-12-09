@@ -24,6 +24,8 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
+import 'package:swap_me/features/moderation/data/model/moderation_models.dart';
+import 'package:swap_me/features/moderation/presentation/widgets/report_sheet.dart';
 
 class AdDetailsView extends StatefulWidget {
   const AdDetailsView({super.key});
@@ -301,18 +303,70 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                         AdMetaChips(ad: ads),
                         Gaps.h12,
                         AdStatusChip(ad: ads),
+                        if (ads.isHidden) ...[
+                          Gaps.h12,
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color:
+                                  context.colors.error.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                AppIcon(
+                                  AppAssets.iconEyeOff,
+                                  color: context.colors.error,
+                                ),
+                                Gaps.w8,
+                                Expanded(
+                                  child: Text(
+                                    context.l10n.adHiddenNote,
+                                    style: context.textStyles.body,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         Gaps.h12,
-                        AppButton.accent(
-                          iconPath: AppAssets.iconSwap,
-                          label: ads.isSwapped
-                              ? context.l10n.alreadySwapped
-                              : ads.iD == AppSession.userId
-                                  ? context.l10n.yourAd
-                                  : context.l10n.requestSwap,
-                          onPressed:
-                              (ads.isSwapped || ads.iD == AppSession.userId)
-                                  ? null
-                                  : () => _showSwapRequestSheet(context, ads),
+                        BlocBuilder<SwapCubit, SwapStates>(
+                          builder: (context, state) {
+                            final blockedOwner =
+                                SwapCubit.get(context).isBlocked(ads.iD);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (blockedOwner &&
+                                    ads.iD != AppSession.userId) ...[
+                                  Text(
+                                    context.l10n.swapBlockedNote,
+                                    style: context.textStyles.body.copyWith(
+                                      color: context.colors.muted,
+                                    ),
+                                  ),
+                                  Gaps.h8,
+                                ],
+                                AppButton.accent(
+                                  iconPath: AppAssets.iconSwap,
+                                  label: ads.isHidden
+                                      ? context.l10n.adHiddenByAdmin
+                                      : ads.isSwapped
+                                          ? context.l10n.alreadySwapped
+                                          : ads.iD == AppSession.userId
+                                              ? context.l10n.yourAd
+                                              : context.l10n.requestSwap,
+                                  onPressed: (ads.isSwapped ||
+                                          ads.isHidden ||
+                                          blockedOwner ||
+                                          ads.iD == AppSession.userId)
+                                      ? null
+                                      : () =>
+                                          _showSwapRequestSheet(context, ads),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -526,7 +580,9 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                 child: Column(
                   children: [
                     IconButton(
-                      onPressed: () {},
+                      onPressed: ads.iD == AppSession.userId
+                          ? null
+                          : () => _showAdActionsSheet(context, ads),
                       icon: Container(
                         decoration: BoxDecoration(
                           color: context.colors.surface,
@@ -728,4 +784,120 @@ void _showSwapRequestSheet(BuildContext context, AdsModel targetAd) {
       );
     },
   ).whenComplete(messageController.dispose);
+}
+
+/// Phase C actions for someone else's ad: report the ad, report
+/// its owner, or block/unblock the owner. Blocking hides their ads
+/// and requests from me and stops swap requests between us.
+void _showAdActionsSheet(BuildContext context, AdsModel ad) {
+  final cubit = SwapCubit.get(context);
+  // The owner's name is not readable (profiles are owner-only), so
+  // reports/blocks snapshot no invented name for them.
+  const ownerName = '';
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) {
+      final l10n = sheetContext.l10n;
+      final blocked = cubit.isBlocked(ad.iD);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.moreActions, style: sheetContext.textStyles.title),
+            Gaps.h12,
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: AppIcon(
+                AppAssets.iconFlag,
+                color: sheetContext.colors.error,
+              ),
+              title: Text(l10n.reportAd),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showReportSheet(
+                  context,
+                  targetType: ReportTargetType.ad,
+                  targetId: ad.adId,
+                  targetOwnerId: ad.iD,
+                  targetTitle: ad.name,
+                );
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: AppIcon(
+                AppAssets.iconFlag,
+                color: sheetContext.colors.error,
+              ),
+              title: Text(l10n.reportUser),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showReportSheet(
+                  context,
+                  targetType: ReportTargetType.user,
+                  targetId: ad.iD,
+                  targetOwnerId: ad.iD,
+                  targetTitle: ownerName,
+                );
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: AppIcon(
+                AppAssets.iconBan,
+                color: sheetContext.colors.accent,
+              ),
+              title: Text(blocked ? l10n.unblockUser : l10n.blockUser),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                if (blocked) {
+                  final done = await cubit.unblockUser(ad.iD);
+                  if (!context.mounted) return;
+                  showAppToast(
+                    text: done ? l10n.userUnblocked : l10n.somethingWentWrong,
+                    state: done ? AppToastState.success : AppToastState.error,
+                  );
+                  return;
+                }
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: Text(l10n.blockConfirmTitle),
+                    content: Text(l10n.blockConfirmBody),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: Text(l10n.cancel),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: Text(
+                          l10n.blockUser,
+                          style: TextStyle(
+                            color: dialogContext.colors.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true || !context.mounted) return;
+                final done = await cubit.blockUser(
+                  uid: ad.iD,
+                  name: ownerName,
+                );
+                if (!context.mounted) return;
+                showAppToast(
+                  text: done ? l10n.userBlocked : l10n.somethingWentWrong,
+                  state: done ? AppToastState.success : AppToastState.error,
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

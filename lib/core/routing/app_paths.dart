@@ -27,4 +27,6 @@ abstract final class AppPaths {
   static const String editAd = 'edit-ad';
   static const String chats = 'chats';
   static const String chat = 'chat';
+  static const String blockedUsers = 'blocked-users';
+  static const String admin = 'admin';
 }

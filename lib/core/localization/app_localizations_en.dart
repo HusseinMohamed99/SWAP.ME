@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -772,4 +771,210 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adCoordinates => 'Ad coordinates (hand-entered)';
+
+  @override
+  String get reportAd => 'Report this ad';
+
+  @override
+  String get reportUser => 'Report this user';
+
+  @override
+  String get reportTitle => 'Send a report';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportReasonSpam => 'Spam or repeated ads';
+
+  @override
+  String get reportReasonFraud => 'Fraud or scam';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get reportReasonWrongInfo => 'Wrong or misleading info';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or abuse';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportDetailsOptional => 'Details (optional)';
+
+  @override
+  String get reportDetailsHint => 'Tell us what happened…';
+
+  @override
+  String get sendReport => 'Send report';
+
+  @override
+  String get reportSent => 'Report sent. Thank you — it will be reviewed.';
+
+  @override
+  String get reportAlreadySent =>
+      'You already reported this, or reporting is not allowed here.';
+
+  @override
+  String get reportFailed =>
+      'Could not send the report. Check your connection and try again.';
+
+  @override
+  String get chooseReportReason => 'Choose a reason first';
+
+  @override
+  String get blockUser => 'Block this user';
+
+  @override
+  String get unblockUser => 'Unblock';
+
+  @override
+  String get blockConfirmTitle => 'Block this user?';
+
+  @override
+  String get blockConfirmBody =>
+      'Their ads and swap requests will be hidden from you, and neither of you can send the other a swap request. They can still see your public ads.';
+
+  @override
+  String get userBlocked => 'User blocked';
+
+  @override
+  String get userUnblocked => 'User unblocked';
+
+  @override
+  String get blockedUsers => 'Blocked users';
+
+  @override
+  String get noBlockedUsers => 'No blocked users';
+
+  @override
+  String get noBlockedUsersBody =>
+      'Users you block will appear here so you can unblock them anytime.';
+
+  @override
+  String get blockedNote =>
+      'Blocking hides their ads and requests from you and stops swap requests between you.';
+
+  @override
+  String get adHiddenByAdmin => 'Hidden by admin';
+
+  @override
+  String get adHiddenNote =>
+      'This ad was hidden by the admin and no longer appears in lists or search. Only you and the admin can see it.';
+
+  @override
+  String get spamActiveLimit =>
+      'You reached the limit of 20 active ads. Swap or delete an ad before publishing a new one.';
+
+  @override
+  String get spamDailyLimit =>
+      'You reached today\'s limit of 5 new ads. You can publish again tomorrow.';
+
+  @override
+  String get adminPanel => 'Admin panel';
+
+  @override
+  String get adminOnlyNote => 'This panel is only for the admin account.';
+
+  @override
+  String get adminReports => 'Reports';
+
+  @override
+  String get adminHiddenAds => 'Hidden ads';
+
+  @override
+  String get adminCategories => 'Categories';
+
+  @override
+  String get noReports => 'No reports';
+
+  @override
+  String get noReportsBody => 'New reports will appear here for review.';
+
+  @override
+  String get reportOpen => 'Open';
+
+  @override
+  String get reportReviewed => 'Reviewed';
+
+  @override
+  String get reportDismissed => 'Dismissed';
+
+  @override
+  String get markReviewed => 'Mark reviewed';
+
+  @override
+  String get dismissReport => 'Dismiss';
+
+  @override
+  String get hideAd => 'Hide ad';
+
+  @override
+  String get unhideAd => 'Unhide';
+
+  @override
+  String get adHiddenDone => 'Ad hidden';
+
+  @override
+  String get adUnhiddenDone => 'Ad is visible again';
+
+  @override
+  String get noHiddenAds => 'No hidden ads';
+
+  @override
+  String get reportOnAd => 'Report on an ad';
+
+  @override
+  String get reportOnUser => 'Report on a user';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get addSubCategory => 'Add sub-category';
+
+  @override
+  String get categoryNameAr => 'Name (Arabic)';
+
+  @override
+  String get categoryNameEn => 'Name (English, optional)';
+
+  @override
+  String get renameCategory => 'Rename';
+
+  @override
+  String get deleteCategoryConfirmTitle => 'Delete this category?';
+
+  @override
+  String get deleteCategoryConfirmBody =>
+      'The category and its sub-categories will be deleted. Existing ads keep their stored category names.';
+
+  @override
+  String get deleteSubCategoryConfirmTitle => 'Delete this sub-category?';
+
+  @override
+  String get categorySaved => 'Saved';
+
+  @override
+  String get categoryDeleted => 'Deleted';
+
+  @override
+  String get adminCategoriesNote =>
+      'Renaming a category does not rename it on existing ads; they keep the name stored when published.';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get blockedUserFallback => 'Blocked user';
+
+  @override
+  String get swapBlockedNote =>
+      'You blocked this user, so swap requests are disabled.';
+
+  @override
+  String get moreActions => 'More actions';
 }

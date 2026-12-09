@@ -14,8 +14,9 @@ category display; the app currently reads `name`.
 
 ## How to enter it (one time, from the Firebase console)
 
-The app cannot write categories — `firestore.rules` makes them
-console-only — so this seed is entered by the project owner:
+Only the admin account can write categories from the app (phase C
+panel; `firestore.rules` require its exact auth email) — this seed
+is still entered once by the project owner:
 
 1. Firebase console → project **Baddilha** → Firestore Database →
    Data → Start collection → Collection ID: `categoryMain`.
