@@ -1,16 +1,10 @@
 name: Release APK
 
-# Builds the release APK on a v* tag and attaches it to the GitHub
-# Release. NOTE: the APK is signed with the DEBUG key (see
-# android/app/build.gradle) until real release signing is configured
-# by the owner. It installs and runs, but it is not a store build.
-# The Sentry DSN, when the SENTRY_DSN secret exists, is injected via
-# --dart-define; without the secret Sentry stays disabled.
-
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,27 +28,49 @@ jobs:
         run: |
           flutter analyze --no-fatal-infos
           flutter test
-      - name: Build release APK (debug-signed for now)
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing; refusing to build an unsigned/debug release."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/baddilha-release.keystore"
+      - name: Build release APK (real release signing)
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          KEYSTORE_PATH: ${{ runner.temp }}/baddilha-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$SENTRY_DSN" ]; then
             flutter build apk --release --dart-define=SENTRY_DSN="$SENTRY_DSN"
           else
             flutter build apk --release
           fi
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
       - name: Name the APK after the tag
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            "baddilha-${GITHUB_REF_NAME}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "baddilha-${GITHUB_REF_NAME}.apk"
           ls -lh "baddilha-${GITHUB_REF_NAME}.apk"
       - name: Attach APK to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: baddilha-*.apk
           generate_release_notes: true
           body: |
             بدّلها | SWAP.ME ${{ github.ref_name }}
-
-            ⚠️ هذا الـAPK موقّع بمفتاح debug مؤقتًا (ليس بناء متجر) حتى يتم إعداد توقيع الإصدار الحقيقي.
-            This APK is debug-signed for now (not a store build) until real release signing is configured.
+            هذا الـAPK موقّع بمفتاح إصدار حقيقي. النشر على المتاجر مؤجل بقرار صاحب التطبيق.
+            This APK is signed with the real release key. Store publishing is deferred by the owner's decision.
+      - name: Upload APK artifact (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: baddilha-signed-apk
+          path: baddilha-*.apk
