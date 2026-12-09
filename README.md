@@ -1,6 +1,6 @@
-# بدّلها | SWAP.ME
+# بدّلها | Baddilha
 
-SWAP.ME is a product-swapping app: publish an ad for an item you own,
+Baddilha is a product-swapping app: publish an ad for an item you own,
 choose its category and product type, say what you want to swap it for,
 and browse other users' ads by category.
 
@@ -13,7 +13,7 @@ violet palette tokens in light and dark, the 3D hands logo (the only
 3D artwork, also the app icon/splash), flat custom creative icons
 under `assets/icons/` (chunky rounded strokes with a violet swap
 dot, never standard library icons), localized display name
-(بدّلها / SWAP.ME), and the preview design across splash,
+(بدّلها), and the preview design across splash,
 onboarding, auth, home, ads, ad details, add ad, my ads, profile
 and notifications.
 
@@ -352,7 +352,7 @@ Phase E (triple swaps, sharing and deep links):
   localized text + link through the system share sheet
   (`share_plus`, added by name for this phase) or copy the link.
   The share link is
-  `https://husseinmohamed99.github.io/SWAP.ME/?ad=<adId>`: it
+  `https://husseinmohamed99.github.io/Baddilha/?ad=<adId>`: it
   opens the landing page, whose shared-ad banner bridges into the
   app. A verified https App Link is not possible on github.io (no
   `/.well-known/assetlinks.json` at the domain root), and the

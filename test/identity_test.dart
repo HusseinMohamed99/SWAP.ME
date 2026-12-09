@@ -32,7 +32,7 @@ void main() {
       ) as Map<String, dynamic>;
       expect(ar.keys.toSet(), en.keys.toSet());
       expect(ar['appTitle'], 'بدّلها');
-      expect(en['appTitle'], 'SWAP.ME');
+      expect(en['appTitle'], 'Baddilha');
       expect(ar.length, greaterThan(100));
     });
   });

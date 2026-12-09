@@ -4,7 +4,7 @@ import 'package:swap_me/features/ads/data/model/ads_model.dart';
 ///
 /// Two link shapes, both carrying only the ad id:
 /// - Share link (what the share sheet sends):
-///   `https://husseinmohamed99.github.io/SWAP.ME/?ad=<adId>`
+///   `https://husseinmohamed99.github.io/Baddilha/?ad=<adId>`
 ///   It opens the landing page, which shows a shared-ad banner with
 ///   an «open in the app» button. A verified https App Link is not
 ///   possible on github.io (we cannot host `/.well-known/
@@ -22,7 +22,7 @@ import 'package:swap_me/features/ads/data/model/ads_model.dart';
 /// honest not-found state instead of guessing.
 abstract final class AdLink {
   static const String landingBase =
-      'https://husseinmohamed99.github.io/SWAP.ME/';
+      'https://husseinmohamed99.github.io/Baddilha/';
   static const String appScheme = 'baddilha';
 
   /// Firestore ids are alphanumerics; keep the accepted shape tight
@@ -94,7 +94,7 @@ abstract final class AdLink {
       ].join('\n');
     }
     return [
-      'Check out this swap ad on Baddilha (SWAP.ME):',
+      'Check out this swap ad on Baddilha:',
       '"${ad.name}"',
       if (wants.isNotEmpty) 'Its owner wants to swap it for: $wants',
       link,

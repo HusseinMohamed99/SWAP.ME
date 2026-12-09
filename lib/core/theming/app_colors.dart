@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:swap_me/core/theming/color_manager.dart';
 
-/// Semantic color tokens for SWAP.ME.
+/// Semantic color tokens for Baddilha.
 ///
 /// Widgets read colors through `context.colors` and never use raw
 /// `Color(0x...)` values; the raw values live only in [ColorManager].
