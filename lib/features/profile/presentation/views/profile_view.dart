@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/helpers/constants/app_constants.dart';
@@ -11,26 +12,82 @@ import 'package:swap_me/core/routing/app_router.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
+import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
+import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
+import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
-import 'package:swap_me/core/widgets/images/app_logo.dart';
 
-/// Profile tab: current user summary plus language/theme settings.
-/// (Full profile editing is a later phase; this is its designed shell
-/// with the existing data and the preference toggles.)
-class ProfileView extends StatelessWidget {
+/// Profile tab: the real signed-in profile from Firestore with
+/// editable name/phone (saved back to `users/{uid}`), a favorites
+/// entry, the language/theme settings and log out.
+class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
   static const String routeName = AppPaths.profile;
 
   @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  final _formKey = GlobalKey<FormState>();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  bool _prefilled = false;
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _prefill(SwapCubit cubit) {
+    final user = cubit.userModel;
+    if (_prefilled || user == null) return;
+    _firstNameController.text = user.firstName;
+    _lastNameController.text = user.lastName;
+    _phoneController.text = user.phone;
+    _prefilled = true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<SwapCubit, SwapStates>(
+    return BlocConsumer<SwapCubit, SwapStates>(
+      listener: (context, state) {
+        if (state is UpdateProfileSuccessState) {
+          showAppToast(
+            text: l10n.profileSaved,
+            state: AppToastState.success,
+          );
+        }
+        if (state is UpdateProfileErrorState) {
+          showAppToast(
+            text: l10n.somethingWentWrong,
+            state: AppToastState.error,
+          );
+        }
+      },
       builder: (context, state) {
-        final user = SwapCubit.get(context).userModel;
+        final cubit = SwapCubit.get(context);
+        final user = cubit.userModel;
+        _prefill(cubit);
+        if (user == null && state is GetUserDataLoadingState) {
+          return const AppShimmerList(itemCount: 3);
+        }
+        if (user == null && state is GetUserDataErrorState) {
+          return AppErrorView(onRetry: cubit.getUserData);
+        }
         final name = user == null
             ? l10n.profileGuest
             : '${user.firstName} ${user.lastName}'.trim();
@@ -57,17 +114,104 @@ class ProfileView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(name, style: context.textStyles.title),
-                          if (user != null)
+                          if (user != null) ...[
                             Text(
                               user.email,
                               style: context.textStyles.caption
                                   .copyWith(color: context.colors.muted),
                             ),
+                            if (user.phone.isNotEmpty)
+                              Text(
+                                user.phone,
+                                style: context.textStyles.caption
+                                    .copyWith(color: context.colors.muted),
+                              ),
+                          ],
                         ],
                       ),
                     ),
                   ],
                 ),
+              ),
+            ),
+            if (user != null) ...[
+              Gaps.h20,
+              Text(l10n.editProfile, style: context.textStyles.title),
+              Gaps.h12,
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        AppTextField(
+                          controller: _firstNameController,
+                          labelText: l10n.firstName,
+                          suffixIconPath: AppAssets.iconPerson,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                                  ? l10n.enterFirstName
+                                  : null,
+                        ),
+                        Gaps.h12,
+                        AppTextField(
+                          controller: _lastNameController,
+                          labelText: l10n.lastName,
+                          suffixIconPath: AppAssets.iconPerson,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                                  ? l10n.enterLastName
+                                  : null,
+                        ),
+                        Gaps.h12,
+                        AppTextField(
+                          controller: _phoneController,
+                          labelText: l10n.phone,
+                          keyboardType: TextInputType.phone,
+                          suffixIconPath: AppAssets.iconPhone,
+                          validator: (value) {
+                            final phone = value?.trim() ?? '';
+                            if (phone.isEmpty) return l10n.enterPhone;
+                            if (phone.length != 11) return l10n.phoneMustBe11;
+                            return null;
+                          },
+                        ),
+                        Gaps.h16,
+                        AppButton.primary(
+                          label: l10n.saveChanges,
+                          iconPath: AppAssets.iconCheck,
+                          isLoading: cubit.profileSaving,
+                          onPressed: () {
+                            if (_formKey.currentState?.validate() ?? false) {
+                              cubit.updateProfile(
+                                firstName: _firstNameController.text,
+                                lastName: _lastNameController.text,
+                                phone: _phoneController.text,
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            Gaps.h20,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconHeart,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.favorites),
+                trailing: AppIcon(
+                  AppAssets.iconChevronDown,
+                  color: context.colors.muted,
+                ),
+                onTap: () =>
+                    Navigator.pushNamed(context, FavoritesView.routeName),
               ),
             ),
             Gaps.h20,
@@ -154,6 +298,7 @@ class ProfileView extends StatelessWidget {
   void _logOut(BuildContext context) {
     CachingHelper.remove(AppConstants.userIdCacheKey).then((value) {
       if (value && context.mounted) {
+        AppSession.clear();
         navigateAndFinish(context, routeName: OnboardingView.routeName);
         FirebaseAuth.instance.signOut();
         SwapCubit.get(context).changeBottomNav(0);

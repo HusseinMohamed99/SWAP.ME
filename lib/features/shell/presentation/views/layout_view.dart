@@ -6,6 +6,7 @@ import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
+import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
@@ -43,6 +44,17 @@ class LayoutView extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 12),
               child: const AppLogo(size: 40, radius: 12),
             ),
+            actions: [
+              IconButton(
+                tooltip: l10n.searchAds,
+                onPressed: () =>
+                    Navigator.pushNamed(context, AdsSearchView.routeName),
+                icon: AppIcon(
+                  AppAssets.iconSearch,
+                  color: context.colors.primary,
+                ),
+              ),
+            ],
           ),
           floatingActionButton: FloatingActionButton(
             shape: const CircleBorder(),
@@ -73,8 +85,19 @@ class LayoutView extends StatelessWidget {
               items: [
                 _item(context, AppAssets.iconHome, l10n.home,
                     cubit.currentIndex == 0),
-                _item(context, AppAssets.iconBell, l10n.notifications,
-                    cubit.currentIndex == 1),
+                BottomNavigationBarItem(
+                  icon: Badge(
+                    isLabelVisible: cubit.unreadNotificationsCount > 0,
+                    label: Text('${cubit.unreadNotificationsCount}'),
+                    child: AppIcon(
+                      AppAssets.iconBell,
+                      color: cubit.currentIndex == 1
+                          ? context.colors.primary
+                          : context.colors.muted,
+                    ),
+                  ),
+                  label: l10n.notifications,
+                ),
                 _item(context, AppAssets.iconAdsBox, l10n.myAds,
                     cubit.currentIndex == 2),
                 _item(context, AppAssets.iconUser, l10n.profile,

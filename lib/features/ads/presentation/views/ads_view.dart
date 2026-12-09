@@ -17,6 +17,9 @@ import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 
 class AdsView extends StatelessWidget {
   const AdsView({super.key});
@@ -77,8 +80,14 @@ class AdsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = SwapCubit.get(context);
+    if (cubit.adsLoading && cubit.adsNewModel.isEmpty) {
+      return const AppShimmerList();
+    }
     if (cubit.adsNewModel.isEmpty) {
-      return Center(child: Text(context.l10n.noAdsYet));
+      return AppEmptyView(
+        iconPath: AppAssets.iconAdsBox,
+        title: context.l10n.noAdsYet,
+      );
     }
     return ListView.separated(
       itemBuilder: (context, index) {
@@ -202,12 +211,7 @@ class AdsItem extends StatelessWidget {
                                     ),
                                   ),
                                   Gaps.w20,
-                                  IconButton(
-                                    onPressed: () {},
-                                    icon: AppIcon(
-                                      AppAssets.iconHeart,
-                                    ),
-                                  ),
+                                  FavoriteButton(ad: adsModel),
                                 ],
                               )
                             ],

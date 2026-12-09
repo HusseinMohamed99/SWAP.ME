@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.swap_me"
+    namespace = "com.hsmsoftware.baddilha"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,9 +20,7 @@ android {
     }
 
     defaultConfig {
-        // Package id is unchanged in phase 1; the identity phase will
-        // rename it and register a fresh Firebase app for the new id.
-        applicationId = "com.example.swap_me"
+        applicationId = "com.hsmsoftware.baddilha"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

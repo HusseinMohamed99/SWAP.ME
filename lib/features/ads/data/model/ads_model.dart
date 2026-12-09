@@ -1,4 +1,7 @@
 class AdsModel {
+  /// Firestore document id of the ad ('' for a not-yet-saved ad).
+  /// Favorites key on this, so every read path fills it from the doc id.
+  String adId;
   String name;
   String iD;
   String image;
@@ -10,6 +13,7 @@ class AdsModel {
   String dateTime;
 
   AdsModel({
+    this.adId = '',
     this.iD = '',
     required this.name,
     required this.image,
@@ -23,6 +27,7 @@ class AdsModel {
 
   AdsModel.fromFireStore(Map<String, dynamic> data)
       : this(
+          adId: data['adId']?.toString() ?? '',
           iD: data['iD']?.toString() ?? '',
           name: data['name']?.toString() ?? '',
           image: data['image']?.toString() ?? '',
@@ -36,6 +41,7 @@ class AdsModel {
 
   Map<String, dynamic> toFireStore() {
     return {
+      'adId': adId,
       'name': name,
       'iD': iD,
       'image': image,
@@ -45,6 +51,15 @@ class AdsModel {
       'swapCategoryName': swapCategoryName,
       'swapProductName': swapProductName,
       'dateTime': dateTime,
+    };
+  }
+
+  /// Snapshot stored under `users/{uid}/favorites/{adId}` so the
+  /// favorites list renders without re-reading every ad document.
+  Map<String, dynamic> toFavoriteFireStore() {
+    return {
+      ...toFireStore(),
+      'savedAt': DateTime.now().toIso8601String(),
     };
   }
 }

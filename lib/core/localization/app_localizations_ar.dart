@@ -321,4 +321,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allCategories => 'الكل';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
+  String get searchAds => 'ابحث في الإعلانات';
+
+  @override
+  String get noSearchResults => 'مفيش إعلانات مطابقة';
+
+  @override
+  String get noSearchResultsBody => 'جرّب كلمة أو قسم تاني';
+
+  @override
+  String get favorites => 'المفضلة';
+
+  @override
+  String get noFavoritesYet => 'لسه مفيش مفضلة';
+
+  @override
+  String get noFavoritesBody => 'دوس على القلب في أي إعلان عشان يتحفظ هنا';
+
+  @override
+  String get addToFavorites => 'ضيف للمفضلة';
+
+  @override
+  String get removeFromFavorites => 'شيل من المفضلة';
+
+  @override
+  String get editProfile => 'تعديل البروفايل';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get profileSaved => 'اتحفظ البروفايل بنجاح';
+
+  @override
+  String get phone => 'رقم الهاتف';
+
+  @override
+  String get markAllRead => 'علّم الكل كمقروء';
+
+  @override
+  String get unreadNotifications => 'غير مقروء';
+
+  @override
+  String get wantsToSwapWith => 'عايز يبدّل بـ:';
 }

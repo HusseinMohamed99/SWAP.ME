@@ -1,0 +1,47 @@
+import 'package:swap_me/features/ads/data/model/ads_model.dart';
+
+/// Pure search/filter logic for ads, kept out of the cubit so it is
+/// unit-testable without Firebase.
+abstract final class AdsFilter {
+  /// Returns the ads matching [query] and [categoryName].
+  ///
+  /// - [query] matches (case-insensitively, trimmed) against the ad
+  ///   name, description, product name, category name and the wanted
+  ///   swap product/category. Empty query matches everything.
+  /// - [categoryName] null or empty means "all categories".
+  static List<AdsModel> filter(
+    List<AdsModel> ads, {
+    String query = '',
+    String? categoryName,
+  }) {
+    final needle = query.trim().toLowerCase();
+    final category = categoryName?.trim() ?? '';
+    return ads.where((ad) {
+      if (category.isNotEmpty && ad.categoryName != category) {
+        return false;
+      }
+      if (needle.isEmpty) return true;
+      final haystack = [
+        ad.name,
+        ad.desc,
+        ad.productName,
+        ad.categoryName,
+        ad.swapProductName,
+        ad.swapCategoryName,
+      ].join(' ').toLowerCase();
+      return haystack.contains(needle);
+    }).toList();
+  }
+
+  /// Distinct category names present in [ads], in first-seen order.
+  /// Used for the filter chips so chips never offer an empty category.
+  static List<String> categoriesOf(List<AdsModel> ads) {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final ad in ads) {
+      final name = ad.categoryName.trim();
+      if (name.isNotEmpty && seen.add(name)) result.add(name);
+    }
+    return result;
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "_comment": "Baddilha category seed for Firestore project baddilha-4073f. Structure mirrors the app models: categoryMain/{id} {name, nameEn, cId, image} with product/{id} {name, nameEn, pId, image} subcollection. image is intentionally empty (no fake URLs; the app shows its placeholder icon) until real category artwork exists. See README.md in this folder for how to enter it.",
+  "categoryMain": [
+    {
+      "id": "electronics",
+      "name": "إلكترونيات",
+      "nameEn": "Electronics",
+      "image": "",
+      "product": [
+        { "id": "phones", "name": "هواتف", "nameEn": "Phones", "image": "" },
+        { "id": "laptops", "name": "لابتوب وكمبيوتر", "nameEn": "Laptops & computers", "image": "" },
+        { "id": "tablets", "name": "أجهزة لوحية", "nameEn": "Tablets", "image": "" },
+        { "id": "accessories", "name": "إكسسوارات إلكترونية", "nameEn": "Electronic accessories", "image": "" }
+      ]
+    },
+    {
+      "id": "home-furniture",
+      "name": "أثاث ومنزل",
+      "nameEn": "Home & furniture",
+      "image": "",
+      "product": [
+        { "id": "furniture", "name": "أثاث", "nameEn": "Furniture", "image": "" },
+        { "id": "appliances", "name": "أجهزة منزلية", "nameEn": "Home appliances", "image": "" },
+        { "id": "kitchen", "name": "مطبخ", "nameEn": "Kitchen", "image": "" },
+        { "id": "decor", "name": "ديكور", "nameEn": "Decor", "image": "" }
+      ]
+    },
+    {
+      "id": "fashion",
+      "name": "ملابس وموضة",
+      "nameEn": "Fashion",
+      "image": "",
+      "product": [
+        { "id": "mens-clothing", "name": "ملابس رجالي", "nameEn": "Men's clothing", "image": "" },
+        { "id": "womens-clothing", "name": "ملابس حريمي", "nameEn": "Women's clothing", "image": "" },
+        { "id": "shoes", "name": "أحذية", "nameEn": "Shoes", "image": "" },
+        { "id": "bags-watches", "name": "شنط وساعات", "nameEn": "Bags & watches", "image": "" }
+      ]
+    },
+    {
+      "id": "books",
+      "name": "كتب",
+      "nameEn": "Books",
+      "image": "",
+      "product": [
+        { "id": "novels", "name": "روايات", "nameEn": "Novels", "image": "" },
+        { "id": "study-books", "name": "كتب دراسية", "nameEn": "Study books", "image": "" },
+        { "id": "children-books", "name": "كتب أطفال", "nameEn": "Children's books", "image": "" }
+      ]
+    },
+    {
+      "id": "games",
+      "name": "ألعاب",
+      "nameEn": "Games",
+      "image": "",
+      "product": [
+        { "id": "video-games", "name": "ألعاب فيديو", "nameEn": "Video games", "image": "" },
+        { "id": "consoles", "name": "أجهزة ألعاب", "nameEn": "Consoles", "image": "" },
+        { "id": "board-games", "name": "ألعاب طاولة", "nameEn": "Board games", "image": "" },
+        { "id": "toys", "name": "لعب أطفال", "nameEn": "Toys", "image": "" }
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "رياضة ولياقة",
+      "nameEn": "Sports & fitness",
+      "image": "",
+      "product": [
+        { "id": "fitness-equipment", "name": "أدوات رياضية", "nameEn": "Fitness equipment", "image": "" },
+        { "id": "bicycles", "name": "دراجات", "nameEn": "Bicycles", "image": "" },
+        { "id": "sports-clothing", "name": "ملابس رياضية", "nameEn": "Sportswear", "image": "" }
+      ]
+    },
+    {
+      "id": "kids-baby",
+      "name": "أطفال ورضّع",
+      "nameEn": "Kids & baby",
+      "image": "",
+      "product": [
+        { "id": "kids-clothing", "name": "ملابس أطفال", "nameEn": "Kids' clothing", "image": "" },
+        { "id": "strollers", "name": "عربيات أطفال", "nameEn": "Strollers", "image": "" },
+        { "id": "baby-gear", "name": "مستلزمات رضّع", "nameEn": "Baby gear", "image": "" }
+      ]
+    },
+    {
+      "id": "cars-accessories",
+      "name": "سيارات وإكسسواراتها",
+      "nameEn": "Cars & accessories",
+      "image": "",
+      "product": [
+        { "id": "car-accessories", "name": "إكسسوارات سيارات", "nameEn": "Car accessories", "image": "" },
+        { "id": "motorcycles", "name": "موتوسيكلات", "nameEn": "Motorcycles", "image": "" }
+      ]
+    }
+  ]
+}

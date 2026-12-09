@@ -102,5 +102,21 @@
   "daysUnit": "أيام",
   "requestSwap": "اطلب مقايضة",
   "searchHint": "بتدور على إيه؟",
-  "allCategories": "الكل"
+  "allCategories": "الكل",
+  "retry": "حاول تاني",
+  "searchAds": "ابحث في الإعلانات",
+  "noSearchResults": "مفيش إعلانات مطابقة",
+  "noSearchResultsBody": "جرّب كلمة أو قسم تاني",
+  "favorites": "المفضلة",
+  "noFavoritesYet": "لسه مفيش مفضلة",
+  "noFavoritesBody": "دوس على القلب في أي إعلان عشان يتحفظ هنا",
+  "addToFavorites": "ضيف للمفضلة",
+  "removeFromFavorites": "شيل من المفضلة",
+  "editProfile": "تعديل البروفايل",
+  "saveChanges": "حفظ التغييرات",
+  "profileSaved": "اتحفظ البروفايل بنجاح",
+  "phone": "رقم الهاتف",
+  "markAllRead": "علّم الكل كمقروء",
+  "unreadNotifications": "غير مقروء",
+  "wantsToSwapWith": "عايز يبدّل بـ:"
 }

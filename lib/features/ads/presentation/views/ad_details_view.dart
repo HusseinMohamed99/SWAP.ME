@@ -14,6 +14,7 @@ import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 
 class AdDetailsView extends StatelessWidget {
   const AdDetailsView({super.key});
@@ -374,18 +375,13 @@ class AdDetailsView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: Container(
-                          decoration: BoxDecoration(
-                            color: context.colors.surface,
-                            shape: BoxShape.rectangle,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: AppIcon(
-                            AppAssets.iconHeart,
-                          ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: context.colors.surface,
+                          shape: BoxShape.rectangle,
+                          borderRadius: BorderRadius.circular(8),
                         ),
+                        child: FavoriteButton(ad: ads),
                       ),
                       IconButton(
                         onPressed: () {},

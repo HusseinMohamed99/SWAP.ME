@@ -324,4 +324,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allCategories => 'All';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get searchAds => 'Search ads';
+
+  @override
+  String get noSearchResults => 'No matching ads';
+
+  @override
+  String get noSearchResultsBody => 'Try a different word or category';
+
+  @override
+  String get favorites => 'My favorites';
+
+  @override
+  String get noFavoritesYet => 'No favorites yet';
+
+  @override
+  String get noFavoritesBody => 'Tap the heart on any ad to keep it here';
+
+  @override
+  String get addToFavorites => 'Add to favorites';
+
+  @override
+  String get removeFromFavorites => 'Remove from favorites';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get profileSaved => 'Your profile was saved';
+
+  @override
+  String get phone => 'Phone number';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get unreadNotifications => 'unread';
+
+  @override
+  String get wantsToSwapWith => 'Wants:';
 }

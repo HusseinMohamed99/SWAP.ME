@@ -2,22 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t</string>
 	<key>API_KEY</key>
-	<string>AIzaSyBFdubcVQZ0ufa6z0oUG7OTEmAVZKFPwQ8</string>
+	<string>AIzaSyBGGl9BoSzbBvlnK35Zumt19jmfm1_mFqY</string>
 	<key>GCM_SENDER_ID</key>
-	<string>637455013229</string>
+	<string>27935882785</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.swapMe</string>
+	<string>com.hsmsoftware.baddilha</string>
 	<key>PROJECT_ID</key>
-	<string>swap-me-f4272</string>
+	<string>baddilha-4073f</string>
 	<key>STORAGE_BUCKET</key>
-	<string>swap-me-f4272.appspot.com</string>
+	<string>baddilha-4073f.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:637455013229:ios:db2b36219fbaf4b6d63664</string>
+	<string>1:27935882785:ios:187c8ced9b5bdef373ed60</string>
 </dict>
 </plist>
