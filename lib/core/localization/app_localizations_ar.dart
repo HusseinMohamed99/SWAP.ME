@@ -505,4 +505,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhotoUpdated => 'تم تحديث صورة البروفايل';
+
+  @override
+  String get forceUpdateTitle => 'وقت تحديث بدّلها';
+
+  @override
+  String forceUpdateBody(String latestVersion) {
+    return 'في نسخة أحدث ($latestVersion) لازم تنزّلها عشان تكمّل المقايضة بأمان. حدّث التطبيق عشان تكمّل.';
+  }
+
+  @override
+  String forceUpdateCurrentVersion(String currentVersion) {
+    return 'نسختك الحالية: $currentVersion';
+  }
+
+  @override
+  String get maintenanceTitle => 'تنبيه';
+
+  @override
+  String get maintenanceDismiss => 'تمام';
 }

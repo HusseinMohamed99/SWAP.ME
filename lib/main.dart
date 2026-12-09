@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,9 +35,37 @@ import 'package:swap_me/core/localization/app_localizations.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/preferences/app_preferences_cubit.dart';
 import 'package:swap_me/core/theming/theming_manager.dart';
+import 'package:swap_me/core/remote_config/app_version_gate.dart';
+import 'package:swap_me/core/remote_config/remote_config_service.dart';
+import 'package:swap_me/core/remote_config/startup_gate.dart';
 
-void main() async {
+/// Sentry DSN, injected at build time only:
+/// `flutter build apk --dart-define=SENTRY_DSN=...`.
+/// Empty (the default) disables Sentry quietly; no DSN ever lives
+/// in the repo.
+const String _sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_sentryDsn.isEmpty) {
+    await _bootstrap();
+    return;
+  }
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = _sentryDsn;
+      options.release =
+          'baddilha@${AppConstants.appVersion}+${AppConstants.appBuildNumber}';
+      options.tracesSampleRate = 0.2;
+      options.sendDefaultPii = false;
+    },
+    // SentryFlutter wraps appRunner in a guarded zone and hooks
+    // FlutterError, so framework and async errors are captured.
+    appRunner: _bootstrap,
+  );
+}
+
+Future<void> _bootstrap() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -45,11 +74,25 @@ void main() async {
   AppSession.userId = CachingHelper.getString(AppConstants.userIdCacheKey);
   Bloc.observer = AppBlocObserver();
 
-  runApp(const MyApp());
+  // Remote Config gate: short timeout, fail-open on any error, so
+  // startup is never blocked by the network or an unpublished
+  // console template.
+  final gateValues = await RemoteConfigService.fetchGateValues();
+  final decision = evaluateGate(
+    currentVersion: AppConstants.appVersion,
+    values: gateValues,
+  );
+
+  runApp(MyApp(gateDecision: decision));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.gateDecision});
+
+  final GateDecision gateDecision;
+
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +117,12 @@ class MyApp extends StatelessWidget {
             DeviceOrientation.portraitDown,
           ]);
           return MaterialApp(
+            navigatorKey: MyApp.navigatorKey,
+            builder: (context, child) => StartupGate(
+              decision: gateDecision,
+              navigatorKey: MyApp.navigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            ),
             debugShowCheckedModeBanner: false,
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)!.appTitle,

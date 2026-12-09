@@ -50,6 +50,14 @@ abstract final class AppConstants {
   /// Consumed by: AppPreferencesCubit.
   static const String themeCacheKey = 'theme_mode';
 
+  /// Current release version. Must match `version:` in pubspec.yaml
+  /// (2.0.0+2); consumed by the Remote Config version gate and the
+  /// Sentry release tag. No package_info dependency by design.
+  static const String appVersion = '2.0.0';
+
+  /// Current build number, the `+2` in pubspec's 2.0.0+2.
+  static const String appBuildNumber = '2';
+
   /// Default language: the app is Arabic-first.
   /// Consumed by: AppPreferencesCubit initial state.
   static const String defaultLanguageCode = 'ar';

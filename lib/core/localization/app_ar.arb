@@ -171,5 +171,24 @@
     }
   },
   "photoUploadFailed": "فشل رفع الصور ومفيش حاجة اتحفظت. اتأكد من النت وحاول تاني.",
-  "profilePhotoUpdated": "تم تحديث صورة البروفايل"
+  "profilePhotoUpdated": "تم تحديث صورة البروفايل",
+  "forceUpdateTitle": "وقت تحديث بدّلها",
+  "forceUpdateBody": "في نسخة أحدث ({latestVersion}) لازم تنزّلها عشان تكمّل المقايضة بأمان. حدّث التطبيق عشان تكمّل.",
+  "@forceUpdateBody": {
+    "placeholders": {
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "forceUpdateCurrentVersion": "نسختك الحالية: {currentVersion}",
+  "@forceUpdateCurrentVersion": {
+    "placeholders": {
+      "currentVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceTitle": "تنبيه",
+  "maintenanceDismiss": "تمام"
 }
