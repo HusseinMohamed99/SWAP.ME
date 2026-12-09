@@ -35,12 +35,21 @@ tasks.register("clean", Delete) {
 // require compiling against API 34+ (:fluttertoast:checkReleaseAarMetadata
 // failed on that mismatch). Raise every Android subproject to the app's
 // compileSdk (Flutter 3.50 default: 36) so plugin metadata checks pass.
-subprojects {
-    afterEvaluate { project ->
+subprojects { project ->
+    // evaluationDependsOn(":app") above means some subprojects are
+    // already evaluated by the time this block runs, and Gradle forbids
+    // afterEvaluate on an evaluated project. Apply immediately to those,
+    // and defer only for projects still awaiting evaluation.
+    def raiseCompileSdk = {
         if (project.hasProperty("android")) {
             project.android {
                 compileSdk = 36
             }
         }
+    }
+    if (project.state.executed) {
+        raiseCompileSdk()
+    } else {
+        project.afterEvaluate { raiseCompileSdk() }
     }
 }
