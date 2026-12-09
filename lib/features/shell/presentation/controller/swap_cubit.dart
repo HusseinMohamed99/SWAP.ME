@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +11,8 @@ import 'package:swap_me/features/auth/data/model/user_model.dart';
 import 'package:swap_me/features/ads/data/ads_filter.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
+import 'package:swap_me/features/chat/data/model/chat_models.dart';
+import 'package:swap_me/features/ratings/data/model/rating_models.dart';
 import 'package:swap_me/features/catalog/presentation/views/home_view.dart';
 import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
@@ -55,6 +59,8 @@ class SwapCubit extends Cubit<SwapStates> {
     if (index == 3) {
       getUserData();
       getFavoritesData();
+      getChatsData();
+      loadUserStats(AppSession.userId);
     }
     emit(ChangeBottomNavBarState());
   }
@@ -109,11 +115,13 @@ class SwapCubit extends Cubit<SwapStates> {
     result.when(
       success: (value) {
         category = value.docs
-            .map((element) => CategoryMainModel.fromFireStore({
-                  ...element.data(),
-                  // Fall back to the document id when stored cId is absent.
-                  'cId': element.data()['cId'] ?? element.id,
-                }))
+            .map(
+              (element) => CategoryMainModel.fromFireStore({
+                ...element.data(),
+                // Fall back to the document id when stored cId is absent.
+                'cId': element.data()['cId'] ?? element.id,
+              }),
+            )
             .toList();
         emit(GetCategoryDataSuccessState());
       },
@@ -133,10 +141,12 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       newProduct = value.docs
-          .map((element) => ProductModel.fromFireStore({
-                ...element.data(),
-                'pId': element.data()['pId'] ?? element.id,
-              }))
+          .map(
+            (element) => ProductModel.fromFireStore({
+              ...element.data(),
+              'pId': element.data()['pId'] ?? element.id,
+            }),
+          )
           .toList();
       emit(GetDataProSuccessState());
     }).catchError((Object error) {
@@ -162,10 +172,12 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       productModel = value.docs
-          .map((element) => ProductModel.fromFireStore({
-                ...element.data(),
-                'pId': element.data()['pId'] ?? element.id,
-              }))
+          .map(
+            (element) => ProductModel.fromFireStore({
+              ...element.data(),
+              'pId': element.data()['pId'] ?? element.id,
+            }),
+          )
           .toList();
       emit(GetProductDataSuccessState());
     }).catchError((Object error) {
@@ -216,8 +228,12 @@ class SwapCubit extends Cubit<SwapStates> {
     result.when(
       success: (value) {
         ads = value.docs
-            .map((element) =>
-                AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
+            .map(
+              (element) => AdsModel.fromFireStore({
+                ...element.data(),
+                'adId': element.id,
+              }),
+            )
             .toList();
         emit(GetAdsDataSuccessState());
       },
@@ -243,8 +259,12 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       adsNewModel = value.docs
-          .map((element) =>
-              AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
+          .map(
+            (element) => AdsModel.fromFireStore({
+              ...element.data(),
+              'adId': element.id,
+            }),
+          )
           .toList();
       emit(GetAdsDataSuccessState());
     }).catchError((Object error) {
@@ -267,8 +287,12 @@ class SwapCubit extends Cubit<SwapStates> {
         .get()
         .then((value) {
       userAds = value.docs
-          .map((element) =>
-              AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
+          .map(
+            (element) => AdsModel.fromFireStore({
+              ...element.data(),
+              'adId': element.id,
+            }),
+          )
           .toList();
       emit(GetMyAdsDataSuccessState());
     }).catchError((Object error) {
@@ -317,10 +341,9 @@ class SwapCubit extends Cubit<SwapStates> {
         } else {
           urls.add(await _imageService.upload(item.pickedFile!));
           imagesUploadedCount++;
-          emit(AdImagesUploadProgressState(
-            imagesUploadedCount,
-            imagesUploadTotal,
-          ));
+          emit(
+            AdImagesUploadProgressState(imagesUploadedCount, imagesUploadTotal),
+          );
         }
       }
       return urls;
@@ -506,8 +529,10 @@ class SwapCubit extends Cubit<SwapStates> {
           .collection(AppConstants.favoritesSubcollection)
           .get();
       favorites = value.docs
-          .map((element) =>
-              AdsModel.fromFireStore({...element.data(), 'adId': element.id}))
+          .map(
+            (element) =>
+                AdsModel.fromFireStore({...element.data(), 'adId': element.id}),
+          )
           .toList();
       favoriteIds = favorites.map((ad) => ad.adId).toSet();
       favoritesLoading = false;
@@ -587,8 +612,10 @@ class SwapCubit extends Cubit<SwapStates> {
           .collection(AppConstants.notificationsSubcollection)
           .get();
       notifications = value.docs
-          .map((element) =>
-              NotificationModel.fromFireStore(element.id, element.data()))
+          .map(
+            (element) =>
+                NotificationModel.fromFireStore(element.id, element.data()),
+          )
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       notificationsLoading = false;
@@ -656,23 +683,39 @@ class SwapCubit extends Cubit<SwapStates> {
     swapRequestsError = null;
     emit(GetSwapRequestsLoadingState());
     try {
-      final collection = FirebaseFirestore.instance
-          .collection(AppConstants.swapRequestsCollection);
+      final collection = FirebaseFirestore.instance.collection(
+        AppConstants.swapRequestsCollection,
+      );
       final incoming =
           await collection.where('receiverId', isEqualTo: id).get();
       final outgoing = await collection.where('senderId', isEqualTo: id).get();
       incomingSwapRequests = incoming.docs
-          .map((element) =>
-              SwapRequestModel.fromFireStore(element.id, element.data()))
+          .map(
+            (element) =>
+                SwapRequestModel.fromFireStore(element.id, element.data()),
+          )
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       outgoingSwapRequests = outgoing.docs
-          .map((element) =>
-              SwapRequestModel.fromFireStore(element.id, element.data()))
+          .map(
+            (element) =>
+                SwapRequestModel.fromFireStore(element.id, element.data()),
+          )
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       swapRequestsLoading = false;
       emit(GetSwapRequestsSuccessState());
+      await getMyRatingsData();
+      // Backfill the public record for any completed swap whose
+      // record write failed at completion time.
+      for (final request in [
+        ...incomingSwapRequests,
+        ...outgoingSwapRequests,
+      ]) {
+        if (request.isCompleted) {
+          await _ensureCompletedSwapRecord(request);
+        }
+      }
     } catch (error) {
       AppLogs.error('operation failed', error);
       swapRequestsLoading = false;
@@ -777,6 +820,14 @@ class SwapCubit extends Cubit<SwapStates> {
         }
         await batch.commit();
         _markAdsSwappedLocally(request);
+        try {
+          await ensureChatForRequest(
+            request.copyWith(status: SwapRequestStatus.accepted),
+          );
+        } catch (error) {
+          // The chat is created lazily when either party opens it.
+          AppLogs.error('operation failed', error);
+        }
       }
       final otherId =
           request.isIncomingFor(id) ? request.senderId : request.receiverId;
@@ -796,7 +847,7 @@ class SwapCubit extends Cubit<SwapStates> {
             'طلب مقايضة «${request.senderAdName}» مقابل '
                 '«${request.receiverAdName}» اتلغى',
           ),
-        SwapRequestStatus.pending => ('', ''),
+        SwapRequestStatus.pending || SwapRequestStatus.completed => ('', ''),
       };
       if (title.isNotEmpty) {
         await _notifyUser(
@@ -843,6 +894,8 @@ class SwapCubit extends Cubit<SwapStates> {
     required String adId,
     required String title,
     required String body,
+    String swapRequestId = '',
+    String chatId = '',
   }) async {
     final notification = NotificationModel(
       id: '',
@@ -851,6 +904,8 @@ class SwapCubit extends Cubit<SwapStates> {
       type: type,
       adId: adId,
       senderId: senderId,
+      swapRequestId: swapRequestId,
+      chatId: chatId,
       createdAt: DateTime.now().toIso8601String(),
     );
     await FirebaseFirestore.instance
@@ -945,5 +1000,649 @@ class SwapCubit extends Cubit<SwapStates> {
       emit(DeleteAdErrorState(error.toString()));
       return false;
     }
+  }
+
+  // ---- Phase A: chat, completion confirmation, ratings ----
+
+  /// Conversations for accepted/completed swaps, last activity
+  /// first, kept live by a Firestore subscription.
+  List<ChatModel> chats = [];
+  bool chatsLoading = false;
+  String? chatsError;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _chatsSubscription;
+
+  int get unreadChatsCount =>
+      chats.fold(0, (sum, chat) => sum + chat.unreadFor(AppSession.userId));
+
+  /// Messages of the currently open chat, oldest first.
+  List<ChatMessageModel> chatMessages = [];
+  bool chatMessagesLoading = false;
+  String? chatMessagesError;
+  String? openChatRequestId;
+  bool chatSending = false;
+  bool chatImageSending = false;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+      _messagesSubscription;
+
+  /// Swap request ids I already rated (one rating per party).
+  Set<String> ratedRequestIds = {};
+  String? confirmingRequestId;
+  bool ratingSubmitting = false;
+
+  /// Public rating/completion stats by uid (profile + ad owners).
+  final Map<String, UserRatingStats> userStatsById = {};
+  final Set<String> userStatsLoadingIds = {};
+  final Set<String> userStatsErrorIds = {};
+
+  UserRatingStats? get myStats => userStatsById[AppSession.userId];
+
+  void _emitIfOpen(SwapStates state) {
+    if (!isClosed) emit(state);
+  }
+
+  /// Subscribes to my conversations. Safe to call repeatedly; the
+  /// previous subscription is replaced.
+  void getChatsData() {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      chats = [];
+      _emitIfOpen(GetChatsSuccessState());
+      return;
+    }
+    chatsLoading = true;
+    chatsError = null;
+    _emitIfOpen(GetChatsLoadingState());
+    _chatsSubscription?.cancel();
+    _chatsSubscription = FirebaseFirestore.instance
+        .collection(AppConstants.chatsCollection)
+        .where('participantIds', arrayContains: id)
+        .snapshots()
+        .listen(
+      (value) {
+        chats = value.docs
+            .map(
+              (element) => ChatModel.fromFireStore(element.id, element.data()),
+            )
+            .toList()
+          ..sort((a, b) => b.sortKey.compareTo(a.sortKey));
+        chatsLoading = false;
+        chatsError = null;
+        _emitIfOpen(GetChatsSuccessState());
+        // A message arriving in the chat on screen is read at once.
+        final openId = openChatRequestId;
+        if (openId != null) {
+          for (final chat in chats) {
+            if (chat.id == openId && chat.unreadFor(id) > 0) {
+              markChatRead(chat.id);
+            }
+          }
+        }
+      },
+      onError: (Object error) {
+        AppLogs.error('operation failed', error);
+        chatsLoading = false;
+        chatsError = error.toString();
+        _emitIfOpen(GetChatsErrorState(error.toString()));
+      },
+    );
+  }
+
+  /// The chat document for [request], creating it on first use.
+  /// Chat id == swap request id, so both parties converge on the
+  /// same document; if the other party created it first, theirs is
+  /// used. Only accepted/completed requests between the two parties
+  /// may have a chat (the rules enforce the same).
+  Future<ChatModel?> ensureChatForRequest(SwapRequestModel request) async {
+    final id = AppSession.userId;
+    if (!request.canChatBy(id)) return null;
+    final ref = FirebaseFirestore.instance
+        .collection(AppConstants.chatsCollection)
+        .doc(request.id);
+    final existing = await ref.get();
+    final existingData = existing.data();
+    if (existingData != null) {
+      return ChatModel.fromFireStore(existing.id, existingData);
+    }
+    final now = DateTime.now().toIso8601String();
+    final chat = ChatModel(
+      id: request.id,
+      swapRequestId: request.id,
+      senderId: request.senderId,
+      receiverId: request.receiverId,
+      participantIds: [request.senderId, request.receiverId],
+      senderAdName: request.senderAdName,
+      receiverAdName: request.receiverAdName,
+      senderAdImage: request.senderAdImage,
+      receiverAdImage: request.receiverAdImage,
+      unreadCounts: {request.senderId: 0, request.receiverId: 0},
+      createdAt: now,
+      updatedAt: now,
+    );
+    try {
+      await ref.set(chat.toFireStore());
+      return chat;
+    } catch (error) {
+      // The other party may have created it in the same moment;
+      // a second create is denied by the rules, so re-read.
+      final retry = await ref.get();
+      final retryData = retry.data();
+      if (retryData != null) {
+        return ChatModel.fromFireStore(retry.id, retryData);
+      }
+      rethrow;
+    }
+  }
+
+  /// Opens the chat for [request]: ensures the chat document,
+  /// subscribes to its messages and marks it read.
+  Future<bool> openChat(SwapRequestModel request) async {
+    chatMessages = [];
+    chatMessagesLoading = true;
+    chatMessagesError = null;
+    openChatRequestId = request.id;
+    _emitIfOpen(GetChatMessagesLoadingState());
+    try {
+      final chat = await ensureChatForRequest(request);
+      if (chat == null) {
+        chatMessagesLoading = false;
+        chatMessagesError = 'Chat is not available for this request';
+        _emitIfOpen(GetChatMessagesErrorState(chatMessagesError!));
+        return false;
+      }
+      await _messagesSubscription?.cancel();
+      _messagesSubscription = FirebaseFirestore.instance
+          .collection(AppConstants.chatsCollection)
+          .doc(chat.id)
+          .collection(AppConstants.chatMessagesSubcollection)
+          .snapshots()
+          .listen(
+        (value) {
+          chatMessages = value.docs
+              .map(
+                (element) => ChatMessageModel.fromFireStore(
+                  element.id,
+                  element.data(),
+                ),
+              )
+              .toList()
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          chatMessagesLoading = false;
+          chatMessagesError = null;
+          _emitIfOpen(GetChatMessagesSuccessState());
+        },
+        onError: (Object error) {
+          AppLogs.error('operation failed', error);
+          chatMessagesLoading = false;
+          chatMessagesError = error.toString();
+          _emitIfOpen(GetChatMessagesErrorState(error.toString()));
+        },
+      );
+      await markChatRead(chat.id);
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      chatMessagesLoading = false;
+      chatMessagesError = error.toString();
+      _emitIfOpen(GetChatMessagesErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Leaves the open chat (screen disposed): stops the messages
+  /// subscription so unread counters work again for new messages.
+  void closeChat() {
+    _messagesSubscription?.cancel();
+    _messagesSubscription = null;
+    openChatRequestId = null;
+    chatMessages = [];
+  }
+
+  /// Zeroes my unread counter on [chatId] in a transaction, so the
+  /// other party's counter is never touched from stale local data.
+  Future<void> markChatRead(String chatId) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) return;
+    try {
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.chatsCollection)
+          .doc(chatId);
+      await FirebaseFirestore.instance.runTransaction((transaction) async {
+        final snapshot = await transaction.get(ref);
+        final data = snapshot.data();
+        if (data == null) return;
+        final chat = ChatModel.fromFireStore(snapshot.id, data);
+        if (!chat.isParty(id) || chat.unreadFor(id) == 0) return;
+        transaction.update(ref, {
+          'unreadCounts': {...chat.unreadCounts, id: 0},
+          'updatedAt': DateTime.now().toIso8601String(),
+        });
+      });
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+    }
+  }
+
+  Future<bool> sendChatText(SwapRequestModel request, String text) {
+    return _sendChatMessage(
+      request,
+      type: ChatMessageType.text,
+      text: text.trim(),
+    );
+  }
+
+  Future<bool> sendChatLocation(
+    SwapRequestModel request, {
+    required String locationText,
+    double? latitude,
+    double? longitude,
+  }) {
+    return _sendChatMessage(
+      request,
+      type: ChatMessageType.location,
+      locationText: locationText.trim(),
+      latitude: latitude,
+      longitude: longitude,
+    );
+  }
+
+  /// Picks one photo, uploads it through the existing Cloudinary
+  /// service and sends it as an image message. A cancelled pick is
+  /// a silent no-op; an upload failure sends nothing.
+  Future<bool> sendChatImage(SwapRequestModel request) async {
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null) return false;
+    chatImageSending = true;
+    _emitIfOpen(SendChatMessageLoadingState());
+    try {
+      final url = await _imageService.upload(picked);
+      chatImageSending = false;
+      return await _sendChatMessage(
+        request,
+        type: ChatMessageType.image,
+        imageUrl: url,
+      );
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      chatImageSending = false;
+      _emitIfOpen(SendChatMessageErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Writes the message and moves the chat summary (last message +
+  /// the other party's unread counter) in one transaction, then
+  /// notifies the other party in their in-app inbox.
+  Future<bool> _sendChatMessage(
+    SwapRequestModel request, {
+    required ChatMessageType type,
+    String text = '',
+    String imageUrl = '',
+    String locationText = '',
+    double? latitude,
+    double? longitude,
+  }) async {
+    final id = AppSession.userId;
+    if (id == null ||
+        !request.canChatBy(id) ||
+        !ChatMessageModel.isValidDraft(
+          type: type,
+          text: text,
+          imageUrl: imageUrl,
+          locationText: locationText,
+          latitude: latitude,
+          longitude: longitude,
+        )) {
+      _emitIfOpen(SendChatMessageErrorState('Invalid chat message'));
+      return false;
+    }
+    chatSending = true;
+    _emitIfOpen(SendChatMessageLoadingState());
+    try {
+      final chat = await ensureChatForRequest(request);
+      if (chat == null) {
+        throw StateError('Chat is not available for this request');
+      }
+      final now = DateTime.now().toIso8601String();
+      final firestore = FirebaseFirestore.instance;
+      final chatRef =
+          firestore.collection(AppConstants.chatsCollection).doc(chat.id);
+      final messageRef =
+          chatRef.collection(AppConstants.chatMessagesSubcollection).doc();
+      final message = ChatMessageModel(
+        id: messageRef.id,
+        senderId: id,
+        type: type,
+        text: text,
+        imageUrl: imageUrl,
+        locationText: locationText,
+        latitude: latitude,
+        longitude: longitude,
+        createdAt: now,
+      );
+      await firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(chatRef);
+        final data = snapshot.data();
+        if (data == null) {
+          throw StateError('Chat document is missing');
+        }
+        final current = ChatModel.fromFireStore(snapshot.id, data);
+        final otherId = current.otherPartyId(id);
+        transaction.set(messageRef, message.toFireStore());
+        transaction.update(chatRef, {
+          'lastMessageText': type == ChatMessageType.text ? text : '',
+          'lastMessageType': type.name,
+          'lastMessageSenderId': id,
+          'lastMessageAt': now,
+          'unreadCounts': {
+            ...current.unreadCounts,
+            id: current.unreadFor(id),
+            otherId: current.unreadFor(otherId) + 1,
+          },
+          'updatedAt': now,
+        });
+      });
+      chatSending = false;
+      _emitIfOpen(SendChatMessageSuccessState());
+      // The message is delivered; a failed inbox notification is
+      // logged, never reported as a failed message.
+      try {
+        await _notifyUser(
+          receiverId: request.otherPartyId(id),
+          senderId: id,
+          type: 'chat_message',
+          adId: request.receiverAdId,
+          swapRequestId: request.id,
+          chatId: chat.id,
+          title: 'رسالة جديدة',
+          body: switch (type) {
+            ChatMessageType.text => text,
+            ChatMessageType.image => 'بعتلك صورة في محادثة المقايضة',
+            ChatMessageType.location => 'شارك مكان لقاء: $locationText',
+          },
+        );
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      chatSending = false;
+      _emitIfOpen(SendChatMessageErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Confirms "the swap happened" for my side. The second party's
+  /// confirmation completes the request, writes the public
+  /// completed-swap record and opens ratings. Idempotent: confirming
+  /// an already-completed swap only backfills a missing record.
+  Future<bool> confirmSwapCompletion(SwapRequestModel request) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || !request.isParty(id)) {
+      _emitIfOpen(ConfirmSwapErrorState('Not a party to this swap'));
+      return false;
+    }
+    confirmingRequestId = request.id;
+    _emitIfOpen(ConfirmSwapLoadingState());
+    try {
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.swapRequestsCollection)
+          .doc(request.id);
+      final snapshot = await ref.get();
+      final data = snapshot.data();
+      if (data == null) {
+        throw StateError('Swap request not found');
+      }
+      var current = SwapRequestModel.fromFireStore(snapshot.id, data);
+      if (!current.isCompleted) {
+        final now = DateTime.now().toIso8601String();
+        final update = current.confirmationUpdate(id, now);
+        if (update.isEmpty) {
+          // Already confirmed by me, or no longer accepted.
+          confirmingRequestId = null;
+          _replaceSwapRequestLocally(current);
+          _emitIfOpen(ConfirmSwapSuccessState());
+          return current.confirmedBy(id);
+        }
+        await ref.update(update);
+        current = current.copyWith(
+          status: update.containsKey('status')
+              ? SwapRequestStatus.completed
+              : current.status,
+          senderConfirmedAt: update['senderConfirmedAt'] as String? ??
+              current.senderConfirmedAt,
+          receiverConfirmedAt: update['receiverConfirmedAt'] as String? ??
+              current.receiverConfirmedAt,
+          completedAt: update['completedAt'] as String? ?? current.completedAt,
+          updatedAt: now,
+        );
+      }
+      _replaceSwapRequestLocally(current);
+      if (current.isCompleted) {
+        await _ensureCompletedSwapRecord(current);
+        userStatsById.remove(id);
+        loadUserStats(id);
+      }
+      confirmingRequestId = null;
+      _emitIfOpen(ConfirmSwapSuccessState());
+      try {
+        await _notifyUser(
+          receiverId: current.otherPartyId(id),
+          senderId: id,
+          type: current.isCompleted ? 'swap_completed' : 'swap_confirmed',
+          adId: current.receiverAdId,
+          swapRequestId: current.id,
+          chatId: current.id,
+          title: current.isCompleted
+              ? 'اكتملت المقايضة'
+              : 'الطرف التاني أكد المقايضة',
+          body: current.isCompleted
+              ? 'مقايضة «${current.senderAdName}» مقابل '
+                  '«${current.receiverAdName}» اكتملت — قيّم الطرف التاني'
+              : 'أكد إن مقايضة «${current.senderAdName}» مقابل '
+                  '«${current.receiverAdName}» تمت — أكد أنت كمان',
+        );
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      confirmingRequestId = null;
+      _emitIfOpen(ConfirmSwapErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  void _replaceSwapRequestLocally(SwapRequestModel updated) {
+    incomingSwapRequests = incomingSwapRequests
+        .map((item) => item.id == updated.id ? updated : item)
+        .toList();
+    outgoingSwapRequests = outgoingSwapRequests
+        .map((item) => item.id == updated.id ? updated : item)
+        .toList();
+  }
+
+  /// Writes `completedSwaps/{requestId}` once. Best-effort backfill:
+  /// an existing record (written by the other party) is success.
+  Future<void> _ensureCompletedSwapRecord(SwapRequestModel request) async {
+    if (!request.isCompleted) return;
+    try {
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.completedSwapsCollection)
+          .doc(request.id);
+      final existing = await ref.get();
+      if (existing.data() != null) return;
+      final record = CompletedSwapModel(
+        id: request.id,
+        swapRequestId: request.id,
+        senderId: request.senderId,
+        receiverId: request.receiverId,
+        participantIds: [request.senderId, request.receiverId],
+        senderAdName: request.senderAdName,
+        receiverAdName: request.receiverAdName,
+        senderAdImage: request.senderAdImage,
+        receiverAdImage: request.receiverAdImage,
+        completedAt: request.completedAt.isNotEmpty
+            ? request.completedAt
+            : DateTime.now().toIso8601String(),
+      );
+      await ref.set(record.toFireStore());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+    }
+  }
+
+  /// Loads which swaps I already rated, so rating buttons hide.
+  Future<void> getMyRatingsData() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) return;
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection(AppConstants.ratingsCollection)
+          .where('raterId', isEqualTo: id)
+          .get();
+      ratedRequestIds = value.docs
+          .map(
+            (element) => RatingModel.fromFireStore(
+              element.id,
+              element.data(),
+            ).swapRequestId,
+          )
+          .where((requestId) => requestId.isNotEmpty)
+          .toSet();
+      _emitIfOpen(GetSwapRequestsSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+    }
+  }
+
+  /// Rates the other party of a completed swap, once. The
+  /// deterministic document id and the create-only rules reject a
+  /// second rating even if the local check is bypassed.
+  Future<bool> submitRating(
+    SwapRequestModel request, {
+    required int stars,
+    String comment = '',
+  }) async {
+    final id = AppSession.userId;
+    if (id == null ||
+        !request.canRateBy(
+          id,
+          alreadyRated: ratedRequestIds.contains(request.id),
+        ) ||
+        !RatingModel.isValidDraft(stars: stars, comment: comment)) {
+      _emitIfOpen(SubmitRatingErrorState('Invalid rating'));
+      return false;
+    }
+    ratingSubmitting = true;
+    _emitIfOpen(SubmitRatingLoadingState());
+    try {
+      final docId = RatingModel.documentId(request.id, id);
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.ratingsCollection)
+          .doc(docId);
+      final existing = await ref.get();
+      if (existing.data() != null) {
+        ratedRequestIds = {...ratedRequestIds, request.id};
+        ratingSubmitting = false;
+        _emitIfOpen(SubmitRatingErrorState('Already rated'));
+        return false;
+      }
+      final rating = RatingModel(
+        id: docId,
+        swapRequestId: request.id,
+        raterId: id,
+        rateeId: request.otherPartyId(id),
+        stars: stars,
+        comment: comment.trim(),
+        raterName: userModel?.fullName ?? '',
+        createdAt: DateTime.now().toIso8601String(),
+      );
+      await ref.set(rating.toFireStore());
+      ratedRequestIds = {...ratedRequestIds, request.id};
+      userStatsById.remove(rating.rateeId);
+      ratingSubmitting = false;
+      _emitIfOpen(SubmitRatingSuccessState());
+      try {
+        await _notifyUser(
+          receiverId: rating.rateeId,
+          senderId: id,
+          type: 'swap_rated',
+          adId: request.receiverAdId,
+          swapRequestId: request.id,
+          chatId: request.id,
+          title: 'وصلك تقييم جديد',
+          body: 'قيّمك بـ $stars من 5 في مقايضة '
+              '«${request.senderAdName}» مقابل «${request.receiverAdName}»',
+        );
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      ratingSubmitting = false;
+      _emitIfOpen(SubmitRatingErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Public stats (average stars, ratings, successful swaps and
+  /// history) for [uid], cached per user. Used by my profile and by
+  /// the ad-owner line on ad details.
+  Future<void> loadUserStats(String? uid, {bool force = false}) async {
+    if (uid == null || uid.isEmpty) return;
+    if (!force &&
+        (userStatsById.containsKey(uid) || userStatsLoadingIds.contains(uid))) {
+      return;
+    }
+    userStatsLoadingIds.add(uid);
+    userStatsErrorIds.remove(uid);
+    _emitIfOpen(GetUserStatsLoadingState());
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final ratingsValue = await firestore
+          .collection(AppConstants.ratingsCollection)
+          .where('rateeId', isEqualTo: uid)
+          .get();
+      final swapsValue = await firestore
+          .collection(AppConstants.completedSwapsCollection)
+          .where('participantIds', arrayContains: uid)
+          .get();
+      userStatsById[uid] = UserRatingStats.fromRecords(
+        uid: uid,
+        ratings: ratingsValue.docs
+            .map(
+              (element) =>
+                  RatingModel.fromFireStore(element.id, element.data()),
+            )
+            .toList(),
+        completedSwaps: swapsValue.docs
+            .map(
+              (element) =>
+                  CompletedSwapModel.fromFireStore(element.id, element.data()),
+            )
+            .toList(),
+      );
+      userStatsLoadingIds.remove(uid);
+      _emitIfOpen(GetUserStatsSuccessState());
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      userStatsLoadingIds.remove(uid);
+      userStatsErrorIds.add(uid);
+      _emitIfOpen(GetUserStatsErrorState(error.toString()));
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _chatsSubscription?.cancel();
+    await _messagesSubscription?.cancel();
+    return super.close();
   }
 }

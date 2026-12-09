@@ -16,6 +16,8 @@ import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
+import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
+import 'package:swap_me/features/ratings/presentation/widgets/swap_completion_actions.dart';
 
 /// Swap requests: incoming (accept/reject) and outgoing (cancel),
 /// in the Baddilha identity with honest loading/empty/error states.
@@ -243,6 +245,20 @@ class _RequestCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (request.isAccepted || request.isCompleted) ...[
+              Gaps.h12,
+              AppButton.accent(
+                iconPath: AppAssets.iconChat,
+                label: l10n.openChat,
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  ChatView.routeName,
+                  arguments: request,
+                ),
+              ),
+              Gaps.h12,
+              SwapCompletionActions(request: request),
+            ],
             if (request.isPending) ...[
               Gaps.h12,
               if (incoming)
@@ -331,6 +347,10 @@ class _StatusChip extends StatelessWidget {
       SwapRequestStatus.cancelled => (
           l10n.statusCancelled,
           context.colors.muted
+        ),
+      SwapRequestStatus.completed => (
+          l10n.statusCompleted,
+          context.colors.accent
         ),
     };
     return Container(

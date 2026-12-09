@@ -22,6 +22,8 @@ import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
 import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
+import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
+import 'package:swap_me/features/ratings/presentation/widgets/rate_swap_sheet.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
@@ -43,6 +45,14 @@ class _ProfileViewState extends State<ProfileView> {
   final _lastNameController = TextEditingController();
   final _phoneController = TextEditingController();
   bool _prefilled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = SwapCubit.get(context);
+    cubit.getChatsData();
+    cubit.loadUserStats(AppSession.userId);
+  }
 
   @override
   void dispose() {
@@ -185,6 +195,10 @@ class _ProfileViewState extends State<ProfileView> {
             ),
             if (user != null) ...[
               Gaps.h20,
+              _MyStatsCard(cubit: cubit),
+            ],
+            if (user != null) ...[
+              Gaps.h20,
               Text(l10n.editProfile, style: context.textStyles.title),
               Gaps.h12,
               Card(
@@ -279,6 +293,29 @@ class _ProfileViewState extends State<ProfileView> {
                     Navigator.pushNamed(context, SwapRequestsView.routeName),
               ),
             ),
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconChat,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.chats),
+                trailing: cubit.unreadChatsCount > 0
+                    ? Badge(
+                        label: Text('${cubit.unreadChatsCount}'),
+                        child: AppIcon(
+                          AppAssets.iconChevronDown,
+                          color: context.colors.muted,
+                        ),
+                      )
+                    : AppIcon(
+                        AppAssets.iconChevronDown,
+                        color: context.colors.muted,
+                      ),
+                onTap: () => Navigator.pushNamed(context, ChatsView.routeName),
+              ),
+            ),
             Gaps.h20,
             Text(l10n.settings, style: context.textStyles.title),
             Gaps.h12,
@@ -369,5 +406,189 @@ class _ProfileViewState extends State<ProfileView> {
         SwapCubit.get(context).changeBottomNav(0);
       }
     });
+  }
+}
+
+/// My public swap stats: average stars, ratings count, successful
+/// swaps, the successful-swap history and received ratings. All
+/// computed from the public `ratings`/`completedSwaps` records;
+/// honest shimmer/empty/error states, never invented numbers.
+class _MyStatsCard extends StatelessWidget {
+  const _MyStatsCard({required this.cubit});
+
+  final SwapCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final uid = AppSession.userId;
+    final stats = cubit.myStats;
+    if (stats == null) {
+      if (uid != null && cubit.userStatsErrorIds.contains(uid)) {
+        return AppErrorView(
+            onRetry: () => cubit.loadUserStats(uid, force: true));
+      }
+      return const AppShimmerList(itemCount: 2);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _StatValue(
+                      iconPath: AppAssets.iconStarFilled,
+                      value: stats.hasRatings ? stats.averageLabel : '—',
+                      label: l10n.averageRating,
+                    ),
+                    _StatValue(
+                      iconPath: AppAssets.iconStar,
+                      value: '${stats.ratingsCount}',
+                      label: l10n.ratingsCount,
+                    ),
+                    _StatValue(
+                      iconPath: AppAssets.iconSwap,
+                      value: '${stats.completedSwapsCount}',
+                      label: l10n.successfulSwaps,
+                    ),
+                  ],
+                ),
+                if (!stats.hasRatings) ...[
+                  Gaps.h12,
+                  Text(
+                    l10n.noRatingsYet,
+                    style: context.textStyles.body
+                        .copyWith(color: context.colors.muted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        Gaps.h20,
+        Text(l10n.successfulSwapsHistory, style: context.textStyles.title),
+        Gaps.h12,
+        if (stats.completedSwaps.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  AppIcon(
+                    AppAssets.iconSwap,
+                    size: 44,
+                    color: context.colors.secondary,
+                  ),
+                  Gaps.h8,
+                  Text(
+                    l10n.noSuccessfulSwapsYet,
+                    style: context.textStyles.title,
+                  ),
+                  Text(
+                    l10n.noSuccessfulSwapsBody,
+                    textAlign: TextAlign.center,
+                    style: context.textStyles.body
+                        .copyWith(color: context.colors.muted),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          for (final swap in stats.completedSwaps) ...[
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconCheck,
+                  color: context.colors.success,
+                ),
+                title: Text(
+                  '${swap.senderAdName} ⇄ ${swap.receiverAdName}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  swap.completedAt.split('T').first,
+                  style: context.textStyles.caption
+                      .copyWith(color: context.colors.muted),
+                ),
+              ),
+            ),
+            Gaps.h8,
+          ],
+        if (stats.ratings.isNotEmpty) ...[
+          Gaps.h12,
+          Text(l10n.receivedRatings, style: context.textStyles.title),
+          Gaps.h12,
+          for (final rating in stats.ratings) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        StarRatingRow(
+                          stars: rating.stars.toDouble(),
+                          size: 20,
+                        ),
+                        Gaps.w8,
+                        Expanded(
+                          child: Text(
+                            rating.raterName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.body,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (rating.comment.isNotEmpty) ...[
+                      Gaps.h8,
+                      Text(rating.comment, style: context.textStyles.body),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Gaps.h8,
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _StatValue extends StatelessWidget {
+  const _StatValue({
+    required this.iconPath,
+    required this.value,
+    required this.label,
+  });
+
+  final String iconPath;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        AppIcon(iconPath, size: 28, color: context.colors.accent),
+        Gaps.h4,
+        Text(value, style: context.textStyles.headline),
+        Text(
+          label,
+          style:
+              context.textStyles.caption.copyWith(color: context.colors.muted),
+        ),
+      ],
+    );
   }
 }

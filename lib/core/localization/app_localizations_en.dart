@@ -529,4 +529,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceDismiss => 'Got it';
+
+  @override
+  String get chats => 'Chats';
+
+  @override
+  String get noChatsYet => 'No chats yet';
+
+  @override
+  String get noChatsBody =>
+      'When a swap request is accepted, you can chat with the other party here to arrange the meetup.';
+
+  @override
+  String get openChat => 'Open chat';
+
+  @override
+  String get chatTitle => 'Swap chat';
+
+  @override
+  String get messageHint => 'Type a message…';
+
+  @override
+  String get sendMessage => 'Send message';
+
+  @override
+  String get sendPhoto => 'Send a photo';
+
+  @override
+  String get shareMeetingPlace => 'Share meeting place';
+
+  @override
+  String get meetingPlace => 'Meeting place';
+
+  @override
+  String get meetingPlaceHint => 'e.g. In front of Maadi metro station, 6 PM';
+
+  @override
+  String get coordinatesOptional => 'Coordinates (optional)';
+
+  @override
+  String get coordinatesHint => '30.0444, 31.2357';
+
+  @override
+  String get coordinatesInvalid =>
+      'Coordinates look wrong — write them like 30.0444, 31.2357 or leave empty';
+
+  @override
+  String get meetingPlaceRequired => 'Write the meeting place first';
+
+  @override
+  String get photoMessage => 'Photo';
+
+  @override
+  String get locationMessage => 'Meeting place';
+
+  @override
+  String get noMessagesYet => 'Start the conversation';
+
+  @override
+  String get noMessagesBody =>
+      'Agree on a place and time to meet, and send a photo of the item if you like.';
+
+  @override
+  String get messageFailed => 'Message not sent, try again';
+
+  @override
+  String get chatUnavailable =>
+      'Chat opens only after the swap request is accepted';
+
+  @override
+  String get unreadMessages => 'unread messages';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get confirmSwapDone => 'Swap done';
+
+  @override
+  String get confirmSwapDoneTitle => 'Confirm the swap happened?';
+
+  @override
+  String get confirmSwapDoneBody =>
+      'When both sides confirm, the swap counts as successful and rating opens.';
+
+  @override
+  String get youConfirmedWaiting =>
+      'You confirmed — waiting for the other side';
+
+  @override
+  String get otherConfirmedWaitingYou =>
+      'The other side confirmed — confirm too to complete it';
+
+  @override
+  String get swapCompleted => 'Swap completed successfully';
+
+  @override
+  String get swapConfirmFailed => 'Confirmation not saved, try again';
+
+  @override
+  String get rateSwap => 'Rate the swap';
+
+  @override
+  String get rateOtherParty => 'Rate the other party';
+
+  @override
+  String get ratingCommentHint => 'Comment (optional) — how was it?';
+
+  @override
+  String get submitRating => 'Submit rating';
+
+  @override
+  String get chooseStars => 'Choose the stars first';
+
+  @override
+  String get ratingSent => 'Your rating was saved, thanks!';
+
+  @override
+  String get alreadyRated => 'You already rated this swap';
+
+  @override
+  String get ratingFailed => 'Rating not saved, try again';
+
+  @override
+  String get noRatingsYet => 'No ratings yet';
+
+  @override
+  String get ratingsCount => 'ratings';
+
+  @override
+  String get averageRating => 'Average rating';
+
+  @override
+  String get successfulSwaps => 'Successful swaps';
+
+  @override
+  String get successfulSwapsHistory => 'Successful swaps history';
+
+  @override
+  String get noSuccessfulSwapsYet => 'No successful swaps yet';
+
+  @override
+  String get noSuccessfulSwapsBody =>
+      'When a swap completes with both sides confirming, it will show here.';
+
+  @override
+  String get receivedRatings => 'Ratings you received';
+
+  @override
+  String get ownerRating => 'Ad owner rating';
 }

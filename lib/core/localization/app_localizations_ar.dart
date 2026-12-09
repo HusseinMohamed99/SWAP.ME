@@ -524,4 +524,151 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintenanceDismiss => 'تمام';
+
+  @override
+  String get chats => 'المحادثات';
+
+  @override
+  String get noChatsYet => 'لسه مفيش محادثات';
+
+  @override
+  String get noChatsBody =>
+      'لما طلب مقايضة يتقبل، هتقدر تكلّم الطرف التاني هنا عشان تتفقوا على اللقاء.';
+
+  @override
+  String get openChat => 'افتح المحادثة';
+
+  @override
+  String get chatTitle => 'محادثة المقايضة';
+
+  @override
+  String get messageHint => 'اكتب رسالة…';
+
+  @override
+  String get sendMessage => 'إرسال الرسالة';
+
+  @override
+  String get sendPhoto => 'ابعت صورة';
+
+  @override
+  String get shareMeetingPlace => 'شارك مكان اللقاء';
+
+  @override
+  String get meetingPlace => 'مكان اللقاء';
+
+  @override
+  String get meetingPlaceHint => 'مثال: قدام محطة مترو المعادي، الساعة ٦';
+
+  @override
+  String get coordinatesOptional => 'إحداثيات (اختياري)';
+
+  @override
+  String get coordinatesHint => '30.0444, 31.2357';
+
+  @override
+  String get coordinatesInvalid =>
+      'الإحداثيات مش صح — اكتبها زي 30.0444, 31.2357 أو سيبها فاضية';
+
+  @override
+  String get meetingPlaceRequired => 'اكتب مكان اللقاء الأول';
+
+  @override
+  String get photoMessage => 'صورة';
+
+  @override
+  String get locationMessage => 'مكان لقاء';
+
+  @override
+  String get noMessagesYet => 'ابدأ الكلام';
+
+  @override
+  String get noMessagesBody =>
+      'اتفقوا على مكان وميعاد اللقاء، وابعت صورة للحاجة لو حابب.';
+
+  @override
+  String get messageFailed => 'الرسالة ما اتبعتتش، حاول تاني';
+
+  @override
+  String get chatUnavailable => 'المحادثة متاحة بس بعد قبول طلب المقايضة';
+
+  @override
+  String get unreadMessages => 'رسائل غير مقروءة';
+
+  @override
+  String get statusCompleted => 'اكتملت';
+
+  @override
+  String get confirmSwapDone => 'تمت المقايضة';
+
+  @override
+  String get confirmSwapDoneTitle => 'تأكد إن المقايضة تمت؟';
+
+  @override
+  String get confirmSwapDoneBody =>
+      'لما الطرفين يؤكدوا، المقايضة هتتحسب ناجحة وهيتفتح التقييم.';
+
+  @override
+  String get youConfirmedWaiting => 'أنت أكدت — مستنيين تأكيد الطرف التاني';
+
+  @override
+  String get otherConfirmedWaitingYou =>
+      'الطرف التاني أكد — أكد أنت كمان عشان تكتمل';
+
+  @override
+  String get swapCompleted => 'اكتملت المقايضة بنجاح';
+
+  @override
+  String get swapConfirmFailed => 'التأكيد ما اتسجلش، حاول تاني';
+
+  @override
+  String get rateSwap => 'قيّم المقايضة';
+
+  @override
+  String get rateOtherParty => 'قيّم الطرف التاني';
+
+  @override
+  String get ratingCommentHint => 'تعليق (اختياري) — كان التعامل إزاي؟';
+
+  @override
+  String get submitRating => 'ابعت التقييم';
+
+  @override
+  String get chooseStars => 'اختار عدد النجوم الأول';
+
+  @override
+  String get ratingSent => 'اتسجل تقييمك، شكرًا!';
+
+  @override
+  String get alreadyRated => 'قيّمت المقايضة دي قبل كده';
+
+  @override
+  String get ratingFailed => 'التقييم ما اتسجلش، حاول تاني';
+
+  @override
+  String get noRatingsYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String get ratingsCount => 'تقييم';
+
+  @override
+  String get averageRating => 'متوسط التقييم';
+
+  @override
+  String get successfulSwaps => 'مقايضات ناجحة';
+
+  @override
+  String get successfulSwapsHistory => 'سجل المقايضات الناجحة';
+
+  @override
+  String get noSuccessfulSwapsYet => 'لسه مفيش مقايضات ناجحة';
+
+  @override
+  String get noSuccessfulSwapsBody =>
+      'لما مقايضة تكتمل بتأكيد الطرفين هتظهر هنا.';
+
+  @override
+  String get receivedRatings => 'التقييمات اللي وصلتك';
+
+  @override
+  String get ownerRating => 'تقييم صاحب الإعلان';
 }

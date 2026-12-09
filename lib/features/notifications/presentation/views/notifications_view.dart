@@ -14,6 +14,7 @@ import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
+import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
 
 /// Notifications tab: real in-app notifications from
 /// `users/{uid}/notifications`, newest first, with read state.
@@ -31,6 +32,7 @@ class _NotificationsViewState extends State<NotificationsView> {
   void initState() {
     super.initState();
     SwapCubit.get(context).getNotificationsData();
+    SwapCubit.get(context).getSwapRequestsData();
   }
 
   @override
@@ -81,8 +83,26 @@ class _NotificationsViewState extends State<NotificationsView> {
                   separatorBuilder: (_, __) => Gaps.h12,
                   itemBuilder: (context, index) => _NotificationTile(
                     item: cubit.notifications[index],
-                    onTap: () =>
-                        cubit.markNotificationRead(cubit.notifications[index]),
+                    onTap: () {
+                      final item = cubit.notifications[index];
+                      cubit.markNotificationRead(item);
+                      // Chat/completion/rating notices open the swap
+                      // conversation when the request is loaded.
+                      for (final request in [
+                        ...cubit.incomingSwapRequests,
+                        ...cubit.outgoingSwapRequests,
+                      ]) {
+                        if (request.id == item.swapRequestId &&
+                            (request.isAccepted || request.isCompleted)) {
+                          Navigator.pushNamed(
+                            context,
+                            ChatView.routeName,
+                            arguments: request,
+                          );
+                          break;
+                        }
+                      }
+                    },
                   ),
                 ),
               ),
@@ -124,9 +144,13 @@ class _NotificationTile extends StatelessWidget {
                 ),
                 child: Center(
                   child: AppIcon(
-                    item.type == 'swap_request'
-                        ? AppAssets.iconSwap
-                        : AppAssets.iconBell,
+                    item.type == 'chat_message'
+                        ? AppAssets.iconChat
+                        : item.type == 'swap_rated'
+                            ? AppAssets.iconStar
+                            : item.type.startsWith('swap_')
+                                ? AppAssets.iconSwap
+                                : AppAssets.iconBell,
                     color: item.isRead ? colors.muted : colors.accent,
                   ),
                 ),

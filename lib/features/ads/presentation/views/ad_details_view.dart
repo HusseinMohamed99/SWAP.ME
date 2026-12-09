@@ -1,4 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
@@ -8,6 +9,7 @@ import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/app_divider.dart';
 import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
+import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
@@ -31,6 +33,18 @@ class AdDetailsView extends StatefulWidget {
 
 class _AdDetailsViewState extends State<AdDetailsView> {
   int _imageIndex = 0;
+  bool _ownerStatsRequested = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ownerStatsRequested) return;
+    _ownerStatsRequested = true;
+    final screenArgs =
+        ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
+    // Real owner rating/completed-swaps from the public records.
+    SwapCubit.get(context).loadUserStats(screenArgs?.adsModel?.iD);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -333,11 +347,32 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                               AppAssets.iconStar,
                             ),
                             Gaps.w8,
-                            Text(
-                              context.l10n.ratingZero,
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                            Expanded(
+                              child: BlocBuilder<SwapCubit, SwapStates>(
+                                builder: (context, state) {
+                                  final stats = SwapCubit.get(context)
+                                      .userStatsById[ads.iD];
+                                  final label = stats == null
+                                      ? context.l10n.ownerRating
+                                      : stats.hasRatings
+                                          ? '${stats.averageLabel} '
+                                              '(${stats.ratingsCount} '
+                                              '${context.l10n.ratingsCount})'
+                                              ' · ${stats.completedSwapsCount} '
+                                              '${context.l10n.successfulSwaps}'
+                                          : '${context.l10n.noRatingsYet}'
+                                              ' · ${stats.completedSwapsCount} '
+                                              '${context.l10n.successfulSwaps}';
+                                  return Text(
+                                    label,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ],

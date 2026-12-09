@@ -35,6 +35,26 @@ abstract final class AppConstants {
   /// Consumed by: SwapCubit swap-request loading/sending/responding.
   static const String swapRequestsCollection = 'swapRequests';
 
+  /// Firestore collection of swap chats: `chats/{swapRequestId}` with
+  /// a [chatMessagesSubcollection] subcollection. Parties only.
+  /// Consumed by: SwapCubit chat loading/sending.
+  static const String chatsCollection = 'chats';
+
+  /// Subcollection of messages inside a chat document.
+  /// Consumed by: SwapCubit chat loading/sending.
+  static const String chatMessagesSubcollection = 'messages';
+
+  /// Public-read collection of finished swaps:
+  /// `completedSwaps/{swapRequestId}`. Successful-swap history and
+  /// counts for profiles and ad pages.
+  /// Consumed by: SwapCubit completion and user stats.
+  static const String completedSwapsCollection = 'completedSwaps';
+
+  /// Public-read collection of star ratings:
+  /// `ratings/{swapRequestId}_{raterId}` (one per party per swap).
+  /// Consumed by: SwapCubit rating submission and user stats.
+  static const String ratingsCollection = 'ratings';
+
   /// Cloudinary cloud/preset for ad and profile images live in
   /// `CloudinaryImageService` (unsigned preset, no secret in app).
 

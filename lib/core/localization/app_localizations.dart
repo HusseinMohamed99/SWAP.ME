@@ -1102,6 +1102,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get maintenanceDismiss;
+
+  /// No description provided for @chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get chats;
+
+  /// No description provided for @noChatsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get noChatsYet;
+
+  /// No description provided for @noChatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a swap request is accepted, you can chat with the other party here to arrange the meetup.'**
+  String get noChatsBody;
+
+  /// No description provided for @openChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get openChat;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap chat'**
+  String get chatTitle;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message…'**
+  String get messageHint;
+
+  /// No description provided for @sendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get sendMessage;
+
+  /// No description provided for @sendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo'**
+  String get sendPhoto;
+
+  /// No description provided for @shareMeetingPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Share meeting place'**
+  String get shareMeetingPlace;
+
+  /// No description provided for @meetingPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting place'**
+  String get meetingPlace;
+
+  /// No description provided for @meetingPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. In front of Maadi metro station, 6 PM'**
+  String get meetingPlaceHint;
+
+  /// No description provided for @coordinatesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates (optional)'**
+  String get coordinatesOptional;
+
+  /// No description provided for @coordinatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'30.0444, 31.2357'**
+  String get coordinatesHint;
+
+  /// No description provided for @coordinatesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates look wrong — write them like 30.0444, 31.2357 or leave empty'**
+  String get coordinatesInvalid;
+
+  /// No description provided for @meetingPlaceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the meeting place first'**
+  String get meetingPlaceRequired;
+
+  /// No description provided for @photoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoMessage;
+
+  /// No description provided for @locationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting place'**
+  String get locationMessage;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the conversation'**
+  String get noMessagesYet;
+
+  /// No description provided for @noMessagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree on a place and time to meet, and send a photo of the item if you like.'**
+  String get noMessagesBody;
+
+  /// No description provided for @messageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not sent, try again'**
+  String get messageFailed;
+
+  /// No description provided for @chatUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat opens only after the swap request is accepted'**
+  String get chatUnavailable;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'unread messages'**
+  String get unreadMessages;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @confirmSwapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap done'**
+  String get confirmSwapDone;
+
+  /// No description provided for @confirmSwapDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the swap happened?'**
+  String get confirmSwapDoneTitle;
+
+  /// No description provided for @confirmSwapDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When both sides confirm, the swap counts as successful and rating opens.'**
+  String get confirmSwapDoneBody;
+
+  /// No description provided for @youConfirmedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirmed — waiting for the other side'**
+  String get youConfirmedWaiting;
+
+  /// No description provided for @otherConfirmedWaitingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'The other side confirmed — confirm too to complete it'**
+  String get otherConfirmedWaitingYou;
+
+  /// No description provided for @swapCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap completed successfully'**
+  String get swapCompleted;
+
+  /// No description provided for @swapConfirmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation not saved, try again'**
+  String get swapConfirmFailed;
+
+  /// No description provided for @rateSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the swap'**
+  String get rateSwap;
+
+  /// No description provided for @rateOtherParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the other party'**
+  String get rateOtherParty;
+
+  /// No description provided for @ratingCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional) — how was it?'**
+  String get ratingCommentHint;
+
+  /// No description provided for @submitRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit rating'**
+  String get submitRating;
+
+  /// No description provided for @chooseStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stars first'**
+  String get chooseStars;
+
+  /// No description provided for @ratingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating was saved, thanks!'**
+  String get ratingSent;
+
+  /// No description provided for @alreadyRated.
+  ///
+  /// In en, this message translates to:
+  /// **'You already rated this swap'**
+  String get alreadyRated;
+
+  /// No description provided for @ratingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating not saved, try again'**
+  String get ratingFailed;
+
+  /// No description provided for @noRatingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get noRatingsYet;
+
+  /// No description provided for @ratingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'ratings'**
+  String get ratingsCount;
+
+  /// No description provided for @averageRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Average rating'**
+  String get averageRating;
+
+  /// No description provided for @successfulSwaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful swaps'**
+  String get successfulSwaps;
+
+  /// No description provided for @successfulSwapsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful swaps history'**
+  String get successfulSwapsHistory;
+
+  /// No description provided for @noSuccessfulSwapsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No successful swaps yet'**
+  String get noSuccessfulSwapsYet;
+
+  /// No description provided for @noSuccessfulSwapsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a swap completes with both sides confirming, it will show here.'**
+  String get noSuccessfulSwapsBody;
+
+  /// No description provided for @receivedRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings you received'**
+  String get receivedRatings;
+
+  /// No description provided for @ownerRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad owner rating'**
+  String get ownerRating;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,12 @@ class NotificationModel {
   /// Uid of the user who caused the event ('' for system notices).
   final String senderId;
 
+  /// Related swap request / chat (chat id == swap request id), when
+  /// the notification is about a chat message, a completion or a
+  /// rating. '' otherwise; older documents simply lack the fields.
+  final String swapRequestId;
+  final String chatId;
+
   final bool isRead;
 
   /// ISO-8601 creation time, matching how ads store `dateTime`.
@@ -31,6 +37,8 @@ class NotificationModel {
     this.type = 'system',
     this.adId = '',
     this.senderId = '',
+    this.swapRequestId = '',
+    this.chatId = '',
     this.isRead = false,
     this.createdAt = '',
   });
@@ -46,6 +54,8 @@ class NotificationModel {
       type: data['type']?.toString() ?? 'system',
       adId: data['adId']?.toString() ?? '',
       senderId: data['senderId']?.toString() ?? '',
+      swapRequestId: data['swapRequestId']?.toString() ?? '',
+      chatId: data['chatId']?.toString() ?? '',
       isRead: data['isRead'] == true,
       createdAt: data['createdAt']?.toString() ?? '',
     );
@@ -58,6 +68,8 @@ class NotificationModel {
       'type': type,
       'adId': adId,
       'senderId': senderId,
+      'swapRequestId': swapRequestId,
+      'chatId': chatId,
       'isRead': isRead,
       'createdAt': createdAt,
     };
