@@ -48,7 +48,7 @@
   }
   .hero h1{font-size:clamp(2.2rem, 8vw, 3.6rem); font-weight:900; line-height:1.25}
   .hero .tagline{font-size:clamp(1.05rem, 4vw, 1.35rem); color:#C9D6FF; max-width:640px; margin:14px auto 30px}
-  .cta{
+  .cta{display:inline-block; text-decoration:none; 
     display:inline-block; background:linear-gradient(90deg, var(--blue), var(--violet));
     color:#fff; font-weight:800; font-size:1.1rem; padding:15px 44px;
     border-radius:999px; border:none; cursor:not-allowed; opacity:.92;
@@ -143,8 +143,8 @@
       <img class="logo" src="https://raw.githubusercontent.com/HusseinMohamed99/SWAP.ME/master/assets/branding/baddilha_logo.png" alt="شعار بدّلها">
       <h1 data-i18n="heroTitle">بدّلها</h1>
       <p class="tagline" data-i18n="tagline">حاجة عندك مش محتاجها؟ انشرها، وقول عاوز تقايضها بإيه، وبدّلها مع حد محتاجها فعلًا — من غير بيع وشراء.</p>
-      <button class="cta" type="button" disabled data-i18n="comingSoon">قريبًا</button>
-      <p class="cta-note" data-i18n="ctaNote">التطبيق لسه مش منشور على أي متجر — أول ما يبقى متاح، زرار التحميل هيبقى هنا.</p>
+      <a class="cta" href="https://github.com/HusseinMohamed99/SWAP.ME/releases/download/v2.1.0/baddilha-v2.1.0.apk" data-i18n="downloadApk">حمّل APK (أندرويد)</a>
+      <p class="cta-note" data-i18n="ctaNote">التطبيق لسه مش منشور على أي متجر — التحميل دلوقتي APK مباشر موقّع من GitHub Releases.</p>
       <div class="badges">
         <span class="badge" data-i18n="badgeLang">عربي + English</span>
         <span class="badge" data-i18n="badgeTheme">فاتح وغامق</span>
@@ -280,11 +280,11 @@
       <div class="card">
         <div class="data">
           <div data-i18n="dVersion">الإصدار</div><div>2.1.0</div>
-          <div data-i18n="dSize">الحجم</div><div data-i18n="dAtRelease">يُحدَّث عند الإصدار</div>
-          <div data-i18n="dUpdated">آخر تحديث</div><div data-i18n="dAtRelease2">يُحدَّث عند الإصدار</div>
+          <div data-i18n="dSize">الحجم</div><div>65.7 MB</div>
+          <div data-i18n="dUpdated">آخر تحديث</div><div data-i18n="dDate">9 ديسمبر 2026</div>
           <div data-i18n="dAndroid">أقل نسخة أندرويد</div><div>Android 7.0 (API 24)</div>
           <div data-i18n="dIos">أقل نسخة iOS</div><div>iOS 13.0</div>
-          <div data-i18n="dDownloads">التنزيلات</div><div data-i18n="dNotPublished">لسه مش منشور</div>
+          <div data-i18n="dDownloads">التنزيلات</div><div data-i18n="dNotPublished">APK مباشر — لسه مش على المتاجر</div>
           <div data-i18n="dIap">مشتريات داخل التطبيق</div><div data-i18n="dNone">لا يوجد</div>
           <div data-i18n="dAds">إعلانات</div><div data-i18n="dNone2">لا يوجد</div>
         </div>
@@ -333,8 +333,8 @@ const I18N = {
   ar: {
     brand:"بدّلها | SWAP.ME", heroTitle:"بدّلها",
     tagline:"حاجة عندك مش محتاجها؟ انشرها، وقول عاوز تقايضها بإيه، وبدّلها مع حد محتاجها فعلًا — من غير بيع وشراء.",
-    comingSoon:"قريبًا",
-    ctaNote:"التطبيق لسه مش منشور على أي متجر — أول ما يبقى متاح، زرار التحميل هيبقى هنا.",
+    downloadApk:"حمّل APK (أندرويد)",
+    ctaNote:"التطبيق لسه مش منشور على أي متجر — التحميل دلوقتي APK مباشر موقّع من GitHub Releases.",
     badgeLang:"عربي + English", badgeTheme:"فاتح وغامق", badgeAds:"من غير إعلانات", badgeVersion:"الإصدار 2.1.0",
     whatsNewTitle:"ما الجديد",
     whatsNewSub:"الإصدار 2.1.0 بيكمّل حزمة الميزات بعد إعادة بناء التطبيق بهوية «بدّلها»:",
@@ -354,9 +354,9 @@ const I18N = {
     shotsTitle:"لقطات من التطبيق", shotsSoon:"لقطات حقيقية قريبًا",
     shotsNote:"مش هنحط صور مرسومة أو مولّدة — أول ما ناخد لقطات حقيقية من التطبيق على جهاز فعلي، هتظهر هنا.",
     dataTitle:"بيانات التطبيق", dVersion:"الإصدار", dSize:"الحجم", dUpdated:"آخر تحديث",
-    dAtRelease:"يُحدَّث عند الإصدار", dAtRelease2:"يُحدَّث عند الإصدار",
+    dDate:"9 ديسمبر 2026",
     dAndroid:"أقل نسخة أندرويد", dIos:"أقل نسخة iOS", dDownloads:"التنزيلات",
-    dNotPublished:"لسه مش منشور", dIap:"مشتريات داخل التطبيق", dAds:"إعلانات",
+    dNotPublished:"APK مباشر — لسه مش على المتاجر", dIap:"مشتريات داخل التطبيق", dAds:"إعلانات",
     dNone:"لا يوجد", dNone2:"لا يوجد",
     ratingTitle:"التقييمات",
     ratingNone:"لا توجد تقييمات بعد — التطبيق لسه ما اتنشرش على أي متجر.",
@@ -365,7 +365,7 @@ const I18N = {
     h2:"صور الإعلانات والبروفايل بتترفع على خدمة Cloudinary (الخطة المجانية) مش على خوادمنا، وبرفع غير موقّع (unsigned preset): اللي يستخرج اسم الحساب والـpreset من التطبيق ممكن يرفع صور على الحساب، والصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع لأن الرفع غير الموقّع ما يقدرش يحذف.",
     h3:"بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.",
     h4:"المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.",
-    h5:"توقيع الإصدار الحقيقي جاهز، والنشر على المتاجر مؤجل بقرار صاحب التطبيق؛ زر التحميل هيتفعّل لما يتوفر APK موقّع وموثّق.",
+    h5:"الـ APK موقّع بمفتاح الإصدار الحقيقي وموثّق، والنشر على المتاجر مؤجل بقرار صاحب التطبيق؛ التحميل دلوقتي APK مباشر.",
     sharedTitle:"وصلّك رابط إعلان مقايضة",
     sharedBody:"حد شارك معاك إعلان من «بدّلها». افتحه في التطبيق عشان تشوف تفاصيله وتطلب مقايضته — لازم تكون مسجّل دخول.",
     sharedOpen:"افتح الإعلان في التطبيق",
@@ -390,8 +390,8 @@ const I18N = {
   en: {
     brand:"SWAP.ME | بدّلها", heroTitle:"SWAP.ME",
     tagline:"Got something you no longer need? Post it, say what you want in return, and swap it with someone who actually needs it — no buying, no selling.",
-    comingSoon:"Coming soon",
-    ctaNote:"The app is not on any store yet — the download button will appear here as soon as it is.",
+    downloadApk:"Download APK (Android)",
+    ctaNote:"The app is not on any store yet — download is a direct signed APK from GitHub Releases.",
     badgeLang:"Arabic + English", badgeTheme:"Light & dark", badgeAds:"No ads", badgeVersion:"Version 2.1.0",
     whatsNewTitle:"What's new",
     whatsNewSub:"Version 2.1.0 completes the feature bundle after rebuilding the app with the «بدّلها» identity:",
@@ -411,9 +411,9 @@ const I18N = {
     shotsTitle:"Screenshots", shotsSoon:"Real screenshots coming soon",
     shotsNote:"We will not use drawn or generated images — as soon as we capture real screenshots from the app on a real device, they will appear here.",
     dataTitle:"App data", dVersion:"Version", dSize:"Size", dUpdated:"Last updated",
-    dAtRelease:"Updated at release", dAtRelease2:"Updated at release",
+    dDate:"9 December 2026",
     dAndroid:"Minimum Android", dIos:"Minimum iOS", dDownloads:"Downloads",
-    dNotPublished:"Not published yet", dIap:"In-app purchases", dAds:"Ads",
+    dNotPublished:"Direct APK — not on stores yet", dIap:"In-app purchases", dAds:"Ads",
     dNone:"None", dNone2:"None",
     ratingTitle:"Ratings",
     ratingNone:"No ratings yet — the app is not published on any store.",
@@ -422,7 +422,7 @@ const I18N = {
     h2:"Ad and profile photos are uploaded to Cloudinary (free tier), not to our servers, using an unsigned preset: anyone who extracts the cloud name and preset from the app could upload to the account, and photos removed from an ad stay on Cloudinary unreferenced because unsigned uploads cannot delete.",
     h3:"Ads, requests and notifications live on Firebase (Firestore), and the security rules block public reads: each user only sees and edits their own data.",
     h4:"The swap itself is an agreement between you and the other party outside the app — SWAP.ME only connects you; there is no payment, shipping or guarantee inside the app.",
-    h5:"Real release signing is ready; store publishing is deferred by the owner’s decision, and the download button activates once a verified signed APK exists.",
+    h5:"The APK is signed with the real release key and verified; store publishing is deferred by the owner’s decision, so download is a direct APK for now.",
     sharedTitle:"You received a swap ad link",
     sharedBody:"Someone shared a Baddilha ad with you. Open it in the app to see its details and request a swap — you need to be signed in.",
     sharedOpen:"Open the ad in the app",

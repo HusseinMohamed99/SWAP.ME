@@ -169,8 +169,9 @@ effectively a new app under the «بدّلها» name, not a patch of the
   secrets). No secret lives in this repo. Without them the release
   build falls back to debug signing with a loud warning and must not
   be published. Store publishing is deliberately deferred by the
-  owner's decision; the landing download button stays "Coming soon"
-  until a verified signed APK is attached to a GitHub Release.
+  owner's decision; the verified signed APK (65.7 MB,
+  apksigner-checked) is attached to GitHub Release v2.1.0
+  (2026-12-09) and the landing download button links to it.
 
 Phase A (chat, completion, ratings) closes the swap loop:
 
@@ -433,8 +434,9 @@ Phase F (account deletion + 2.1.0) completes the feature bundle
   values when 2.1.0 is released. The landing page
   (`docs/index.html`) now describes the whole A-F bundle in
   "What's new" / "About" / "In all honesty" with version 2.1.0;
-  its download button stays "Coming soon" and size/date stay
-  "updated at release" until a verified APK exists, and there
+  its download button links to the verified signed APK on
+  GitHub Release v2.1.0 (65.7 MB, 2026-12-09; not on any store
+  yet), and there
   are still no drawn/generated screenshots.
 
 Known limitations, honestly:
