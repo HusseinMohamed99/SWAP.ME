@@ -1,0 +1,43 @@
+/// App-wide constants, grouped by topic.
+///
+/// Every constant documents its consumer and why the value is what it
+/// is. No logic and no mutable state live here (session state is in
+/// `AppSession`).
+abstract final class AppConstants {
+  /// Firestore collection of user documents.
+  /// Consumed by: sign-up (create) and SwapCubit (read profile).
+  static const String usersCollection = 'users';
+
+  /// Firestore collection of top-level categories, each with a
+  /// [productsSubcollection] subcollection.
+  /// Consumed by: SwapCubit category/product loading.
+  static const String categoriesCollection = 'categoryMain';
+
+  /// Subcollection of products inside a category document.
+  /// Consumed by: SwapCubit product loading and add-ad dropdowns.
+  static const String productsSubcollection = 'product';
+
+  /// Firestore collection of swap ads.
+  /// Consumed by: SwapCubit ads loading/creation.
+  static const String adsCollection = 'ADS';
+
+  /// Firebase Storage folder for ad images.
+  /// Consumed by: SwapCubit image upload.
+  static const String adsImagesFolder = 'adsImage';
+
+  /// Cache key for the signed-in user's id.
+  /// Consumed by: bootstrap, sign-in/sign-up, splash gate, logout.
+  static const String userIdCacheKey = 'uId';
+
+  /// Cache key for the chosen language code ('ar'/'en').
+  /// Consumed by: AppPreferencesCubit.
+  static const String languageCacheKey = 'language_code';
+
+  /// Cache key for the chosen theme mode ('light'/'dark'/'system').
+  /// Consumed by: AppPreferencesCubit.
+  static const String themeCacheKey = 'theme_mode';
+
+  /// Default language: the app is Arabic-first.
+  /// Consumed by: AppPreferencesCubit initial state.
+  static const String defaultLanguageCode = 'ar';
+}

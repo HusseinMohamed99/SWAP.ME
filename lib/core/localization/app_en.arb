@@ -1,0 +1,13 @@
+{
+  "appTitle": "SWAP.ME",
+  "home": "Home",
+  "categories": "Categories",
+  "notifications": "My notifications",
+  "myAds": "My ads",
+  "profile": "My account",
+  "addAd": "Add an ad",
+  "swap": "Swap",
+  "noCategoriesYet": "No categories yet",
+  "noAdsYet": "No ads yet",
+  "somethingWentWrong": "Something went wrong"
+}

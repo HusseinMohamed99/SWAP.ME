@@ -1,0 +1,13 @@
+{
+  "appTitle": "SWAP.ME",
+  "home": "الرئيسية",
+  "categories": "الأقسام",
+  "notifications": "تنبيهاتي",
+  "myAds": "إعلاناتي",
+  "profile": "حسابي",
+  "addAd": "أضف إعلان",
+  "swap": "مقايضة",
+  "noCategoriesYet": "لا توجد أقسام بعد",
+  "noAdsYet": "لا توجد إعلانات بعد",
+  "somethingWentWrong": "حدث خطأ ما"
+}

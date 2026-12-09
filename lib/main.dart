@@ -1,48 +1,45 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:swap_me/firebase_options.dart';
-import 'package:swap_me/screens/Ads/add_ads.dart';
-import 'package:swap_me/screens/Ads/ads_details.dart';
-import 'package:swap_me/screens/Ads/ads_screen.dart';
-import 'package:swap_me/screens/Ads/image_details.dart';
-import 'package:swap_me/screens/EmailVerify/email_verify.dart';
-import 'package:swap_me/screens/HomeScreen/home_screen.dart';
-import 'package:swap_me/screens/Layout/layout_screen.dart';
-import 'package:swap_me/screens/MyAds/my_ads.dart';
-import 'package:swap_me/screens/Notifications/notifications_screen.dart';
-import 'package:swap_me/screens/Password/forgot_password.dart';
-import 'package:swap_me/screens/Product/product_screen.dart';
-import 'package:swap_me/screens/Profile/profile_screen.dart';
-import 'package:swap_me/screens/SignIn/sign_in_screen.dart';
-import 'package:swap_me/screens/SignUp/sign_up_screen.dart';
-import 'package:swap_me/screens/Splash/splash.dart';
-import 'package:swap_me/screens/Splash/splash_screen.dart';
-import 'package:swap_me/screens/onBoard/boarding_screen.dart';
-import 'package:swap_me/screens/onBoard/on_board_screen.dart';
-import 'package:swap_me/shared/bloc_observer.dart';
-import 'package:swap_me/shared/constants/constants.dart';
-import 'package:swap_me/shared/cubit/swapCubit/swap_cubit.dart';
-import 'package:swap_me/shared/cubit/swapCubit/swap_state.dart';
-import 'package:swap_me/shared/network/cache_helper.dart';
-import 'package:swap_me/shared/styles/theme.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_details_view.dart';
+import 'package:swap_me/features/ads/presentation/views/ads_view.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_image_view.dart';
+import 'package:swap_me/features/auth/presentation/views/email_verify_view.dart';
+import 'package:swap_me/features/catalog/presentation/views/home_view.dart';
+import 'package:swap_me/features/shell/presentation/views/layout_view.dart';
+import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
+import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
+import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
+import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
+import 'package:swap_me/features/profile/presentation/views/profile_view.dart';
+import 'package:swap_me/features/auth/presentation/views/sign_in_view.dart';
+import 'package:swap_me/features/auth/presentation/views/sign_up_view.dart';
+import 'package:swap_me/features/splash/presentation/views/splash_gate_view.dart';
+import 'package:swap_me/features/splash/presentation/views/splash_view.dart';
+import 'package:swap_me/features/onboarding/presentation/views/welcome_view.dart';
+import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
+import 'package:swap_me/core/logs/app_bloc_observer.dart';
+import 'package:swap_me/core/helpers/constants/app_constants.dart';
+import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
+import 'package:swap_me/core/caching/caching_helper.dart';
+import 'package:swap_me/core/localization/app_localizations.dart';
+import 'package:swap_me/core/auth/app_session.dart';
+import 'package:swap_me/core/preferences/app_preferences_cubit.dart';
+import 'package:swap_me/core/theming/theming_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await CacheHelper.init();
+  await CachingHelper.init();
 
-  uId = CacheHelper.getData(key: 'uId');
-  if (kDebugMode) {
-    print('User ID = $uId');
-  }
-  Bloc.observer = MyBlocObserver();
+  AppSession.userId = CachingHelper.getString(AppConstants.userIdCacheKey);
+  Bloc.observer = AppBlocObserver();
 
   runApp(const MyApp());
 }
@@ -50,32 +47,30 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (context) => AppPreferencesCubit()),
         BlocProvider(
           create: (context) => SwapCubit()
             ..getUserData()
-            ..getADsData()
             ..getCategoryData()
-            ..getProData()
             ..getAdsData()
-            ..getMyAdsData(uId),
+            ..getMyAdsData(AppSession.userId),
         ),
       ],
-      child: BlocConsumer<SwapCubit, SwapStates>(
-        listener: (context, state) {},
-        builder: (context, state) {
+      child: BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
+        builder: (context, preferences) {
           SystemChrome.setPreferredOrientations([
             DeviceOrientation.portraitUp,
             DeviceOrientation.portraitDown,
           ]);
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            themeMode: ThemeMode.light,
-            theme: ThemeApp.lightTheme,
+            themeMode: preferences.themeMode,
+            theme: ThemingManager.light,
+            darkTheme: ThemingManager.dark,
             localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -83,28 +78,28 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('ar'),
+            locale: preferences.locale,
             routes: {
-              OnBoardingScreen.routeName: (_) => const OnBoardingScreen(),
-              SplashScreen.routeName: (_) => const SplashScreen(),
-              NewScreen.routeName: (_) => const NewScreen(),
-              BoardingScreen.routeName: (_) => const BoardingScreen(),
-              SignInScreen.routeName: (_) => const SignInScreen(),
-              SignUpScreen.routeName: (_) => const SignUpScreen(),
-              ForgotPassword.routeName: (_) => const ForgotPassword(),
-              EmailVerify.routeName: (_) => const EmailVerify(),
-              HomeScreen.routeName: (_) => const HomeScreen(),
-              LayoutScreen.routeName: (_) => const LayoutScreen(),
-              NotificationScreen.routeName: (_) => const NotificationScreen(),
-              MyAdsScreen.routeName: (_) => const MyAdsScreen(),
-              MyProfileScreen.routeName: (_) => const MyProfileScreen(),
-              ProductScreen.routeName: (_) => const ProductScreen(),
-              AdsScreen.routeName: (_) => const AdsScreen(),
-              AdsDetails.routeName: (_) => const AdsDetails(),
-              ImageDetails.routeName: (_) => const ImageDetails(),
-              AddAds.routeName: (_) => const AddAds(),
+              OnboardingView.routeName: (_) => const OnboardingView(),
+              SplashView.routeName: (_) => const SplashView(),
+              SplashGateView.routeName: (_) => const SplashGateView(),
+              WelcomeView.routeName: (_) => const WelcomeView(),
+              SignInView.routeName: (_) => const SignInView(),
+              SignUpView.routeName: (_) => const SignUpView(),
+              ForgotPasswordView.routeName: (_) => const ForgotPasswordView(),
+              EmailVerifyView.routeName: (_) => const EmailVerifyView(),
+              HomeView.routeName: (_) => const HomeView(),
+              LayoutView.routeName: (_) => const LayoutView(),
+              NotificationsView.routeName: (_) => const NotificationsView(),
+              MyAdsView.routeName: (_) => const MyAdsView(),
+              ProfileView.routeName: (_) => const ProfileView(),
+              ProductView.routeName: (_) => const ProductView(),
+              AdsView.routeName: (_) => const AdsView(),
+              AdDetailsView.routeName: (_) => const AdDetailsView(),
+              AdImageView.routeName: (_) => const AdImageView(),
+              AddAdView.routeName: (_) => const AddAdView(),
             },
-            initialRoute: SplashScreen.routeName,
+            initialRoute: SplashView.routeName,
           );
         },
       ),

@@ -1,0 +1,56 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:swap_me/core/theming/app_colors.dart';
+
+/// Network image that is cached, shows a shimmer placeholder while
+/// loading, and shows an icon instead of a broken image on error
+/// or when the URL is empty.
+class AppNetworkImage extends StatelessWidget {
+  const AppNetworkImage({
+    super.key,
+    required this.imageUrl,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+  });
+
+  final String imageUrl;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (imageUrl.trim().isEmpty) {
+      return _placeholder(context, icon: Icons.image_not_supported_outlined);
+    }
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      width: width,
+      height: height,
+      fit: fit,
+      placeholder: (context, url) => Shimmer.fromColors(
+        baseColor: context.colors.border,
+        highlightColor: context.colors.background,
+        child: Container(
+          width: width,
+          height: height,
+          color: context.colors.surface,
+        ),
+      ),
+      errorWidget: (context, url, error) =>
+          _placeholder(context, icon: Icons.broken_image_outlined),
+    );
+  }
+
+  Widget _placeholder(BuildContext context, {required IconData icon}) {
+    return Container(
+      width: width,
+      height: height,
+      color: context.colors.background,
+      alignment: Alignment.center,
+      child: Icon(icon, color: context.colors.muted),
+    );
+  }
+}
