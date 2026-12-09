@@ -1,0 +1,60 @@
+name: Release APK
+
+# Builds the release APK on a v* tag and attaches it to the GitHub
+# Release. NOTE: the APK is signed with the DEBUG key (see
+# android/app/build.gradle) until real release signing is configured
+# by the owner. It installs and runs, but it is not a store build.
+# The Sentry DSN, when the SENTRY_DSN secret exists, is injected via
+# --dart-define; without the secret Sentry stays disabled.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Build release APK (debug-signed for now)
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          if [ -n "$SENTRY_DSN" ]; then
+            flutter build apk --release --dart-define=SENTRY_DSN="$SENTRY_DSN"
+          else
+            flutter build apk --release
+          fi
+      - name: Name the APK after the tag
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "baddilha-${GITHUB_REF_NAME}.apk"
+          ls -lh "baddilha-${GITHUB_REF_NAME}.apk"
+      - name: Attach APK to the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: baddilha-*.apk
+          generate_release_notes: true
+          body: |
+            بدّلها | SWAP.ME ${{ github.ref_name }}
+
+            ⚠️ هذا الـAPK موقّع بمفتاح debug مؤقتًا (ليس بناء متجر) حتى يتم إعداد توقيع الإصدار الحقيقي.
+            This APK is debug-signed for now (not a store build) until real release signing is configured.
