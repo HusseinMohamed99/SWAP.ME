@@ -14,6 +14,7 @@ import 'package:swap_me/core/network/cloudinary_image_service.dart';
 import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_images_editor.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 
@@ -39,6 +40,7 @@ class _EditAdViewState extends State<EditAdView> {
   String? _swapCategoryName;
   bool _initialized = false;
   List<AdImageItem> _imageItems = [];
+  AdMetaSelection _meta = AdMetaSelection();
 
   @override
   void didChangeDependencies() {
@@ -55,6 +57,7 @@ class _EditAdViewState extends State<EditAdView> {
       _swapProductName = ad.swapProductName;
       _swapCategoryName = ad.swapCategoryName;
       _imageItems = ad.allImages.map(AdImageItem.existing).toList();
+      _meta = AdMetaSelection.fromAd(ad);
     }
     final cubit = SwapCubit.get(context);
     if (cubit.category.isEmpty) cubit.getCategoryData();
@@ -120,13 +123,10 @@ class _EditAdViewState extends State<EditAdView> {
                             );
                             if (!mounted || picked.isEmpty) return;
                             setState(() {
-                              _imageItems = AdImageItem.capped(
-                                [
-                                  ..._imageItems,
-                                  ...picked.map(AdImageItem.picked),
-                                ],
-                                CloudinaryImageService.maxImagesPerAd,
-                              );
+                              _imageItems = AdImageItem.capped([
+                                ..._imageItems,
+                                ...picked.map(AdImageItem.picked),
+                              ], CloudinaryImageService.maxImagesPerAd);
                             });
                           },
                         ),
@@ -145,8 +145,9 @@ class _EditAdViewState extends State<EditAdView> {
                               cubit.imagesUploadedCount,
                               cubit.imagesUploadTotal,
                             ),
-                            style: context.textStyles.caption
-                                .copyWith(color: context.colors.muted),
+                            style: context.textStyles.caption.copyWith(
+                              color: context.colors.muted,
+                            ),
                           ),
                         ],
                         Gaps.h16,
@@ -184,6 +185,8 @@ class _EditAdViewState extends State<EditAdView> {
                                   ? l10n.enterDescription
                                   : null,
                         ),
+                        Gaps.h16,
+                        AdMetaFormFields(selection: _meta),
                         Gaps.h20,
                         Text(
                           l10n.enterSwapProductData,
@@ -231,6 +234,14 @@ class _EditAdViewState extends State<EditAdView> {
                                       productName: _productName ?? '',
                                       swapCategoryName: _swapCategoryName ?? '',
                                       swapProductName: _swapProductName ?? '',
+                                      cityId: _meta.cityId ?? '',
+                                      area: _meta.area,
+                                      latitude: _meta.coordinates?.$1,
+                                      longitude: _meta.coordinates?.$2,
+                                      condition: _meta.condition ?? '',
+                                      cashDifferenceMode:
+                                          _meta.cashDifferenceMode,
+                                      cashDifferenceAmount: _meta.cashAmount,
                                     );
                                   }
                                 },
@@ -273,8 +284,9 @@ class _EditAdViewState extends State<EditAdView> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text(
             hint,
-            style:
-                context.textStyles.body.copyWith(color: context.colors.muted),
+            style: context.textStyles.body.copyWith(
+              color: context.colors.muted,
+            ),
           ),
         ),
         icon: AppIcon(AppAssets.iconChevronDown),

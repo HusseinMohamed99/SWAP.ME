@@ -58,8 +58,6 @@
   "didntReceiveCode": "Didn't receive the code?",
   "homePage": "Home page",
   "adsLabel": "Ads:",
-  "anHourAgo": "An hour ago",
-  "cairoEgypt": "Cairo, Egypt",
   "edit": "Edit",
   "delete": "Delete",
   "share": "Share",
@@ -237,5 +235,50 @@
   "noSuccessfulSwapsYet": "No successful swaps yet",
   "noSuccessfulSwapsBody": "When a swap completes with both sides confirming, it will show here.",
   "receivedRatings": "Ratings you received",
-  "ownerRating": "Ad owner rating"
+  "ownerRating": "Ad owner rating",
+  "allLabel": "All",
+  "city": "City",
+  "chooseCity": "Choose the city",
+  "allCities": "All cities",
+  "cityUnspecified": "City unspecified",
+  "areaOptional": "District / area (optional)",
+  "areaHint": "e.g. Nasr City, Smouha…",
+  "locationLabel": "Location",
+  "itemCondition": "Item condition",
+  "chooseCondition": "Choose the item condition",
+  "conditionNew": "New",
+  "conditionUsedExcellent": "Used — excellent",
+  "conditionUsedGood": "Used — good",
+  "conditionUsedFair": "Used — fair",
+  "conditionUnspecified": "Condition unspecified",
+  "allConditions": "All conditions",
+  "cashDifference": "Cash difference",
+  "pureSwap": "Pure swap, no cash difference",
+  "cashDifferenceAllowed": "Cash difference allowed",
+  "cashDifferenceUnspecified": "Cash difference unspecified",
+  "cashDifferenceAmountOptional": "Approximate difference amount (optional)",
+  "cashDifferenceAmountHint": "e.g. 500",
+  "cashAmountInvalid": "Enter a valid amount or leave it empty",
+  "approxCashDifference": "Approx. cash difference {amount} EGP",
+  "@approxCashDifference": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adStats": "Ad stats",
+  "viewsLabel": "Views",
+  "favoritesCountLabel": "Favorited",
+  "requestsLabel": "Incoming requests",
+  "adStatsNote": "Views and favorites count from when stats were enabled; your own views of your ad are not counted.",
+  "approxDistanceFromYourAd": "About {km} km from your ad's location (approximate)",
+  "@approxDistanceFromYourAd": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "adCoordinates": "Ad coordinates (hand-entered)"
 }

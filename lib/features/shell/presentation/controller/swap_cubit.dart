@@ -8,6 +8,7 @@ import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/auth/data/model/user_model.dart';
+import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/ads_filter.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
@@ -55,6 +56,8 @@ class SwapCubit extends Cubit<SwapStates> {
     }
     if (index == 2) {
       getMyAdsData(userModel?.uId ?? AppSession.userId);
+      // Incoming-request counts for the per-ad stats row.
+      getSwapRequestsData();
     }
     if (index == 3) {
       getUserData();
@@ -247,7 +250,21 @@ class SwapCubit extends Cubit<SwapStates> {
   /// Ads whose product matches the product the user opened.
   List<AdsModel> adsNewModel = [];
 
+  /// City filter for the product ads list (null = all cities).
+  String? adsListCityFilter;
+
+  List<AdsModel> get filteredAdsNewModel =>
+      AdsFilter.filter(adsNewModel, cityId: adsListCityFilter);
+
+  List<String> get adsListFilterCities => AdsFilter.citiesOf(adsNewModel);
+
+  void setAdsListCityFilter(String? cityId) {
+    adsListCityFilter = cityId;
+    emit(AdsSearchChangedState());
+  }
+
   void getADSData(String? productName) {
+    adsListCityFilter = null;
     if (productName.isNullOrEmpty) {
       adsNewModel = [];
       emit(GetAdsDataSuccessState());
@@ -365,11 +382,24 @@ class SwapCubit extends Cubit<SwapStates> {
     String swapProductName = '',
     required String dateTime,
     required List<AdImageItem> imageItems,
+    required String cityId,
+    String area = '',
+    double? latitude,
+    double? longitude,
+    required String condition,
+    required String cashDifferenceMode,
+    double? cashDifferenceAmount,
   }) async {
     final owner = userModel;
     if (owner == null ||
         imageItems.isEmpty ||
-        imageItems.length > CloudinaryImageService.maxImagesPerAd) {
+        imageItems.length > CloudinaryImageService.maxImagesPerAd ||
+        !AdOptions.isValidCityId(cityId) ||
+        !AdOptions.isValidCondition(condition) ||
+        !AdOptions.isValidCashDifferenceMode(cashDifferenceMode) ||
+        ((latitude == null) != (longitude == null)) ||
+        (latitude != null &&
+            !AdOptions.hasValidCoordinates(latitude, longitude))) {
       emit(CreateAdsErrorState('Invalid ad or photos'));
       return false;
     }
@@ -391,6 +421,15 @@ class SwapCubit extends Cubit<SwapStates> {
         swapCategoryName: swapCategoryName,
         swapProductName: swapProductName,
         dateTime: dateTime,
+        cityId: cityId,
+        area: area.trim(),
+        latitude: latitude,
+        longitude: longitude,
+        condition: condition,
+        cashDifferenceMode: cashDifferenceMode,
+        cashDifferenceAmount: cashDifferenceMode == AdOptions.cashAllowed
+            ? cashDifferenceAmount
+            : null,
       );
       await docRef.set(model.toFireStore());
       emit(CreateAdsSuccessState());
@@ -479,17 +518,27 @@ class SwapCubit extends Cubit<SwapStates> {
     }
   }
 
-  /// Ads search text and category filter (null category = all).
+  /// Ads search text and filters (null filter = all).
   String adsSearchQuery = '';
   String? adsCategoryFilter;
+  String? adsCityFilter;
+  String? adsConditionFilter;
+  String? adsCashFilter;
 
   List<AdsModel> get filteredAds => AdsFilter.filter(
         ads,
         query: adsSearchQuery,
         categoryName: adsCategoryFilter,
+        cityId: adsCityFilter,
+        condition: adsConditionFilter,
+        cashDifferenceMode: adsCashFilter,
       );
 
   List<String> get adsFilterCategories => AdsFilter.categoriesOf(ads);
+
+  List<String> get adsFilterCities => AdsFilter.citiesOf(ads);
+
+  List<String> get adsFilterConditions => AdsFilter.conditionsOf(ads);
 
   void setAdsSearchQuery(String query) {
     adsSearchQuery = query;
@@ -498,6 +547,21 @@ class SwapCubit extends Cubit<SwapStates> {
 
   void setAdsCategoryFilter(String? categoryName) {
     adsCategoryFilter = categoryName;
+    emit(AdsSearchChangedState());
+  }
+
+  void setAdsCityFilter(String? cityId) {
+    adsCityFilter = cityId;
+    emit(AdsSearchChangedState());
+  }
+
+  void setAdsConditionFilter(String? condition) {
+    adsConditionFilter = condition;
+    emit(AdsSearchChangedState());
+  }
+
+  void setAdsCashFilter(String? cashDifferenceMode) {
+    adsCashFilter = cashDifferenceMode;
     emit(AdsSearchChangedState());
   }
 
@@ -572,6 +636,26 @@ class SwapCubit extends Cubit<SwapStates> {
         await ref.delete();
       } else {
         await ref.set(ad.toFavoriteFireStore());
+      }
+      // Best-effort favorites counter on the ad itself (other users
+      // only; favoriting my own ad never inflates it). A counter
+      // failure — e.g. rules not published yet, or removing a legacy
+      // favorite counted before phase B — never undoes the favorite.
+      if (ad.iD != id) {
+        try {
+          await FirebaseFirestore.instance
+              .collection(AppConstants.adsCollection)
+              .doc(ad.adId)
+              .update({
+            'favoritesCount': FieldValue.increment(wasFavorite ? -1 : 1),
+          });
+          _adjustAdCounterLocally(
+            ad.adId,
+            favoritesDelta: wasFavorite ? -1 : 1,
+          );
+        } catch (error) {
+          AppLogs.error('favorites counter update failed', error);
+        }
       }
     } catch (error) {
       AppLogs.error('operation failed', error);
@@ -929,6 +1013,13 @@ class SwapCubit extends Cubit<SwapStates> {
     required String swapCategoryName,
     required String swapProductName,
     required List<AdImageItem> imageItems,
+    required String cityId,
+    String area = '',
+    double? latitude,
+    double? longitude,
+    required String condition,
+    required String cashDifferenceMode,
+    double? cashDifferenceAmount,
   }) async {
     final id = AppSession.userId;
     if (id == null ||
@@ -936,7 +1027,13 @@ class SwapCubit extends Cubit<SwapStates> {
         ad.adId.isEmpty ||
         ad.iD != id ||
         imageItems.isEmpty ||
-        imageItems.length > CloudinaryImageService.maxImagesPerAd) {
+        imageItems.length > CloudinaryImageService.maxImagesPerAd ||
+        !AdOptions.isValidCityId(cityId) ||
+        !AdOptions.isValidCondition(condition) ||
+        !AdOptions.isValidCashDifferenceMode(cashDifferenceMode) ||
+        ((latitude == null) != (longitude == null)) ||
+        (latitude != null &&
+            !AdOptions.hasValidCoordinates(latitude, longitude))) {
       emit(UpdateAdErrorState('Not your ad'));
       return false;
     }
@@ -956,6 +1053,19 @@ class SwapCubit extends Cubit<SwapStates> {
         'swapProductName': swapProductName,
         'image': urls.first,
         'images': urls,
+        'cityId': cityId,
+        'area': area.trim(),
+        'latitude': latitude ?? FieldValue.delete(),
+        'longitude': longitude ?? FieldValue.delete(),
+        'condition': condition,
+        'cashDifferenceMode': cashDifferenceMode,
+        'cashDifferenceAmount': cashDifferenceMode == AdOptions.cashAllowed &&
+                cashDifferenceAmount != null &&
+                cashDifferenceAmount > 0
+            ? cashDifferenceAmount
+            : FieldValue.delete(),
+        // viewsCount/favoritesCount are deliberately untouched:
+        // the owner can never rewrite their own stats (rules too).
       });
       ad
         ..image = urls.first
@@ -965,7 +1075,16 @@ class SwapCubit extends Cubit<SwapStates> {
         ..categoryName = categoryName
         ..productName = productName
         ..swapCategoryName = swapCategoryName
-        ..swapProductName = swapProductName;
+        ..swapProductName = swapProductName
+        ..cityId = cityId
+        ..area = area.trim()
+        ..latitude = latitude
+        ..longitude = longitude
+        ..condition = condition
+        ..cashDifferenceMode = cashDifferenceMode
+        ..cashDifferenceAmount = cashDifferenceMode == AdOptions.cashAllowed
+            ? cashDifferenceAmount
+            : null;
       adSaving = false;
       emit(UpdateAdSuccessState());
       return true;
@@ -999,6 +1118,57 @@ class SwapCubit extends Cubit<SwapStates> {
       AppLogs.error('operation failed', error);
       emit(DeleteAdErrorState(error.toString()));
       return false;
+    }
+  }
+
+  // ---- Phase B: ad stats (views / favorites / requests) ----
+
+  /// Incoming swap requests targeting [adId], from the loaded
+  /// requests. Exact for the owner, who loads all their incoming
+  /// requests; never shown for someone else's ad.
+  int incomingRequestsCountForAd(String adId) => incomingSwapRequests
+      .where((request) => request.receiverAdId == adId)
+      .length;
+
+  void _adjustAdCounterLocally(
+    String adId, {
+    int viewsDelta = 0,
+    int favoritesDelta = 0,
+    AdsModel? except,
+  }) {
+    for (final list in [ads, adsNewModel, userAds, favorites]) {
+      for (final item in list) {
+        if (item.adId == adId && !identical(item, except)) {
+          item.viewsCount += viewsDelta;
+          if (item.viewsCount < 0) item.viewsCount = 0;
+          item.favoritesCount += favoritesDelta;
+          if (item.favoritesCount < 0) item.favoritesCount = 0;
+        }
+      }
+    }
+    emit(AdStatsChangedState());
+  }
+
+  /// Counts one detail-page open of someone else's ad. Called once
+  /// per open by the details view; my own ad never counts, and a
+  /// failed write (e.g. rules not published yet) leaves the shown
+  /// count unchanged instead of pretending.
+  Future<void> recordAdView(AdsModel ad) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || ad.adId.isEmpty || ad.iD == id) {
+      return;
+    }
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(ad.adId)
+          .update({'viewsCount': FieldValue.increment(1)});
+      // The details view holds this same object; adjust it directly
+      // too in case it is not in any loaded list.
+      ad.viewsCount += 1;
+      _adjustAdCounterLocally(ad.adId, viewsDelta: 1, except: ad);
+    } catch (error) {
+      AppLogs.error('views counter update failed', error);
     }
   }
 

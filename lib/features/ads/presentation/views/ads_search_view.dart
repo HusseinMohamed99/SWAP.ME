@@ -9,7 +9,9 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 
@@ -67,34 +69,95 @@ class _AdsSearchViewState extends State<AdsSearchView> {
                   onChanged: cubit.setAdsSearchQuery,
                 ),
               ),
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [
-                    _chip(
-                      context,
-                      label: l10n.allCategories,
-                      selected: cubit.adsCategoryFilter == null,
-                      onTap: () => cubit.setAdsCategoryFilter(null),
-                    ),
-                    for (final category in cubit.adsFilterCategories)
-                      _chip(
-                        context,
-                        label: category,
-                        selected: cubit.adsCategoryFilter == category,
-                        onTap: () => cubit.setAdsCategoryFilter(
-                          cubit.adsCategoryFilter == category ? null : category,
-                        ),
-                      ),
-                  ],
+              _chipRow(context, [
+                _chip(
+                  context,
+                  label: l10n.allCategories,
+                  selected: cubit.adsCategoryFilter == null,
+                  onTap: () => cubit.setAdsCategoryFilter(null),
                 ),
-              ),
+                for (final category in cubit.adsFilterCategories)
+                  _chip(
+                    context,
+                    label: category,
+                    selected: cubit.adsCategoryFilter == category,
+                    onTap: () => cubit.setAdsCategoryFilter(
+                      cubit.adsCategoryFilter == category ? null : category,
+                    ),
+                  ),
+              ]),
+              _chipRow(context, [
+                _chip(
+                  context,
+                  label: l10n.allCities,
+                  selected: cubit.adsCityFilter == null,
+                  onTap: () => cubit.setAdsCityFilter(null),
+                ),
+                for (final cityId in cubit.adsFilterCities)
+                  _chip(
+                    context,
+                    label: AdOptions.cityLabel(
+                      cityId,
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                    selected: cubit.adsCityFilter == cityId,
+                    onTap: () => cubit.setAdsCityFilter(
+                      cubit.adsCityFilter == cityId ? null : cityId,
+                    ),
+                  ),
+              ]),
+              _chipRow(context, [
+                _chip(
+                  context,
+                  label: l10n.allConditions,
+                  selected: cubit.adsConditionFilter == null,
+                  onTap: () => cubit.setAdsConditionFilter(null),
+                ),
+                for (final condition in cubit.adsFilterConditions)
+                  _chip(
+                    context,
+                    label: conditionLabel(context, condition),
+                    selected: cubit.adsConditionFilter == condition,
+                    onTap: () => cubit.setAdsConditionFilter(
+                      cubit.adsConditionFilter == condition ? null : condition,
+                    ),
+                  ),
+                _chip(
+                  context,
+                  label: l10n.pureSwap,
+                  selected: cubit.adsCashFilter == AdOptions.cashPureSwap,
+                  onTap: () => cubit.setAdsCashFilter(
+                    cubit.adsCashFilter == AdOptions.cashPureSwap
+                        ? null
+                        : AdOptions.cashPureSwap,
+                  ),
+                ),
+                _chip(
+                  context,
+                  label: l10n.cashDifferenceAllowed,
+                  selected: cubit.adsCashFilter == AdOptions.cashAllowed,
+                  onTap: () => cubit.setAdsCashFilter(
+                    cubit.adsCashFilter == AdOptions.cashAllowed
+                        ? null
+                        : AdOptions.cashAllowed,
+                  ),
+                ),
+              ]),
               Expanded(child: _body(context, cubit, results.length)),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _chipRow(BuildContext context, List<Widget> chips) {
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: chips,
       ),
     );
   }

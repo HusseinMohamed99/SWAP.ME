@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -186,12 +187,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adsLabel => 'الإعلانات:';
-
-  @override
-  String get anHourAgo => 'منذ ساعة';
-
-  @override
-  String get cairoEgypt => 'القاهرة، مصر';
 
   @override
   String get edit => 'تعديل';
@@ -671,4 +666,102 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ownerRating => 'تقييم صاحب الإعلان';
+
+  @override
+  String get allLabel => 'الكل';
+
+  @override
+  String get city => 'المدينة';
+
+  @override
+  String get chooseCity => 'اختر المدينة';
+
+  @override
+  String get allCities => 'كل المدن';
+
+  @override
+  String get cityUnspecified => 'المدينة غير محددة';
+
+  @override
+  String get areaOptional => 'الحي / المنطقة (اختياري)';
+
+  @override
+  String get areaHint => 'مثال: مدينة نصر، سموحة…';
+
+  @override
+  String get locationLabel => 'الموقع';
+
+  @override
+  String get itemCondition => 'حالة المنتج';
+
+  @override
+  String get chooseCondition => 'اختر حالة المنتج';
+
+  @override
+  String get conditionNew => 'جديد';
+
+  @override
+  String get conditionUsedExcellent => 'مستعمل — ممتازة';
+
+  @override
+  String get conditionUsedGood => 'مستعمل — جيدة';
+
+  @override
+  String get conditionUsedFair => 'مستعمل — مقبولة';
+
+  @override
+  String get conditionUnspecified => 'الحالة غير محددة';
+
+  @override
+  String get allConditions => 'كل الحالات';
+
+  @override
+  String get cashDifference => 'الفرق النقدي';
+
+  @override
+  String get pureSwap => 'مقايضة صافية من غير فرق';
+
+  @override
+  String get cashDifferenceAllowed => 'فرق نقدي مسموح';
+
+  @override
+  String get cashDifferenceUnspecified => 'الفرق النقدي غير محدد';
+
+  @override
+  String get cashDifferenceAmountOptional => 'مبلغ الفرق التقريبي (اختياري)';
+
+  @override
+  String get cashDifferenceAmountHint => 'مثال: 500';
+
+  @override
+  String get cashAmountInvalid => 'اكتب مبلغًا صحيحًا أو سيبه فاضي';
+
+  @override
+  String approxCashDifference(String amount) {
+    return 'فرق نقدي تقريبي $amount جنيه';
+  }
+
+  @override
+  String get adStats => 'إحصائيات الإعلان';
+
+  @override
+  String get viewsLabel => 'مشاهدات';
+
+  @override
+  String get favoritesCountLabel => 'في المفضلة';
+
+  @override
+  String get requestsLabel => 'طلبات واردة';
+
+  @override
+  String get adStatsNote =>
+      'المشاهدات والمفضلة بتتحسب من وقت تفعيل الإحصائيات، ومشاهداتك لإعلانك مش بتتحسب.';
+
+  @override
+  String approxDistanceFromYourAd(String km) {
+    return 'حوالي $km كم من موقع إعلانك (تقريبي)';
+  }
+
+  @override
+  String get adCoordinates => 'إحداثيات الإعلان (يدوية)';
 }

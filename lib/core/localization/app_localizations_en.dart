@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -188,12 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adsLabel => 'Ads:';
-
-  @override
-  String get anHourAgo => 'An hour ago';
-
-  @override
-  String get cairoEgypt => 'Cairo, Egypt';
 
   @override
   String get edit => 'Edit';
@@ -678,4 +673,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ownerRating => 'Ad owner rating';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get chooseCity => 'Choose the city';
+
+  @override
+  String get allCities => 'All cities';
+
+  @override
+  String get cityUnspecified => 'City unspecified';
+
+  @override
+  String get areaOptional => 'District / area (optional)';
+
+  @override
+  String get areaHint => 'e.g. Nasr City, Smouha…';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get itemCondition => 'Item condition';
+
+  @override
+  String get chooseCondition => 'Choose the item condition';
+
+  @override
+  String get conditionNew => 'New';
+
+  @override
+  String get conditionUsedExcellent => 'Used — excellent';
+
+  @override
+  String get conditionUsedGood => 'Used — good';
+
+  @override
+  String get conditionUsedFair => 'Used — fair';
+
+  @override
+  String get conditionUnspecified => 'Condition unspecified';
+
+  @override
+  String get allConditions => 'All conditions';
+
+  @override
+  String get cashDifference => 'Cash difference';
+
+  @override
+  String get pureSwap => 'Pure swap, no cash difference';
+
+  @override
+  String get cashDifferenceAllowed => 'Cash difference allowed';
+
+  @override
+  String get cashDifferenceUnspecified => 'Cash difference unspecified';
+
+  @override
+  String get cashDifferenceAmountOptional =>
+      'Approximate difference amount (optional)';
+
+  @override
+  String get cashDifferenceAmountHint => 'e.g. 500';
+
+  @override
+  String get cashAmountInvalid => 'Enter a valid amount or leave it empty';
+
+  @override
+  String approxCashDifference(String amount) {
+    return 'Approx. cash difference $amount EGP';
+  }
+
+  @override
+  String get adStats => 'Ad stats';
+
+  @override
+  String get viewsLabel => 'Views';
+
+  @override
+  String get favoritesCountLabel => 'Favorited';
+
+  @override
+  String get requestsLabel => 'Incoming requests';
+
+  @override
+  String get adStatsNote =>
+      'Views and favorites count from when stats were enabled; your own views of your ad are not counted.';
+
+  @override
+  String approxDistanceFromYourAd(String km) {
+    return 'About $km km from your ad\'s location (approximate)';
+  }
+
+  @override
+  String get adCoordinates => 'Ad coordinates (hand-entered)';
 }
