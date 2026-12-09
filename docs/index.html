@@ -126,6 +126,10 @@
     .hero img.logo{width:136px; height:136px; border-radius:32px}
     .cta{width:100%; padding:15px 20px}
   }
+
+/* audit fix: uniform screenshots + no horizontal scroll */
+html,body{overflow-x:clip}
+.shot img,.gal img,.phone img,.screens img,.gallery img{aspect-ratio:9/19.5;object-fit:cover;object-position:top center}
 </style>
 </head>
 <body>
