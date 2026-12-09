@@ -1,0 +1,2 @@
+# Package id is unchanged in phase 1 (identity phase comes later).
+package_name("com.example.swap_me")

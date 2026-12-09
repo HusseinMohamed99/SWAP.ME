@@ -1,0 +1,36 @@
+# SWAP.ME Fastlane lanes.
+# No credentials or secrets live in this file. Store upload lanes are
+# intentionally absent until the app identity phase decides signing
+# and store accounts; build/beta/release only produce local artifacts.
+
+default_platform(:android)
+
+platform :android do
+  desc "Analyze and test"
+  lane :check do
+    sh("flutter", "analyze", "--no-fatal-infos")
+    sh("flutter", "test")
+  end
+
+  desc "Build a debug APK"
+  lane :build do
+    sh("flutter", "build", "apk", "--debug")
+  end
+
+  desc "Build a release APK (signing configured outside this repo)"
+  lane :beta do
+    sh("flutter", "build", "apk", "--release")
+  end
+
+  desc "Build a release app bundle (signing configured outside this repo)"
+  lane :release do
+    sh("flutter", "build", "appbundle", "--release")
+  end
+end
+
+platform :ios do
+  desc "Build iOS without code signing"
+  lane :build do
+    sh("flutter", "build", "ios", "--no-codesign")
+  end
+end

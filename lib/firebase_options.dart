@@ -67,7 +67,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '637455013229',
     projectId: 'swap-me-f4272',
     storageBucket: 'swap-me-f4272.appspot.com',
-    iosClientId: '637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t.apps.googleusercontent.com',
+    iosClientId:
+        '637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t.apps.googleusercontent.com',
     iosBundleId: 'com.example.swapMe',
   );
 
@@ -77,7 +78,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '637455013229',
     projectId: 'swap-me-f4272',
     storageBucket: 'swap-me-f4272.appspot.com',
-    iosClientId: '637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t.apps.googleusercontent.com',
+    iosClientId:
+        '637455013229-65o82u92l6ufsn5frbrg12ehp4k7eu5t.apps.googleusercontent.com',
     iosBundleId: 'com.example.swapMe',
   );
 }

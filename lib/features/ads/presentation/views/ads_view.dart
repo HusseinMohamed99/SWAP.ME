@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:swap_me/core/widgets/images/app_network_image.dart';
+import 'package:swap_me/features/ads/data/model/ads_model.dart';
+import 'package:swap_me/core/routing/screen_args.dart';
+import 'package:swap_me/features/catalog/data/model/category_model.dart';
+import 'package:swap_me/features/catalog/data/model/product_model.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_details_view.dart';
+import 'package:swap_me/core/widgets/buttons/app_button.dart';
+import 'package:swap_me/core/theming/app_spacing.dart';
+import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
+import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
+import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
+import 'package:swap_me/core/routing/app_paths.dart';
+
+class AdsView extends StatelessWidget {
+  const AdsView({super.key});
+  static const String routeName = AppPaths.ads;
+
+  @override
+  Widget build(BuildContext context) {
+    final screenArgs =
+        ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
+    final product = screenArgs?.productModel;
+    if (screenArgs == null || product == null) {
+      return const Scaffold(body: Center(child: Text('لا توجد بيانات')));
+    }
+    return BlocConsumer<SwapCubit, SwapStates>(
+      listener: (context, state) {},
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            actions: [
+              IconButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                ),
+              ),
+            ],
+            title: Text(
+              product.name,
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
+            ),
+          ),
+          body: AdsList(
+            screenArgs.categoryMainModel,
+            product,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class AdsList extends StatelessWidget {
+  const AdsList(
+    this.categoryMainModel,
+    this.productModel, {
+    super.key,
+  });
+
+  final CategoryMainModel categoryMainModel;
+  final ProductModel productModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = SwapCubit.get(context);
+    if (cubit.adsNewModel.isEmpty) {
+      return const Center(child: Text('لا توجد إعلانات بعد'));
+    }
+    return ListView.separated(
+      itemBuilder: (context, index) {
+        return AdsItem(categoryMainModel, productModel,
+            adsModel: cubit.adsNewModel[index]);
+      },
+      separatorBuilder: (context, _) {
+        return SizedBox(height: 10);
+      },
+      itemCount: cubit.adsNewModel.length,
+    );
+  }
+}
+
+class AdsItem extends StatelessWidget {
+  const AdsItem(
+    this.categoryMainModel,
+    this.productModel, {
+    super.key,
+    required this.adsModel,
+  });
+
+  final ProductModel productModel;
+  final CategoryMainModel categoryMainModel;
+  final AdsModel adsModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<SwapCubit, SwapStates>(
+      listener: (context, state) {},
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: InkWell(
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                AdDetailsView.routeName,
+                arguments: ScreenArgs(
+                  adsModel: adsModel,
+                  productModel: productModel,
+                  categoryMainModel: categoryMainModel,
+                ),
+              );
+            },
+            child: Column(
+              children: [
+                Container(
+                  height: 150,
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: AppNetworkImage(
+                              imageUrl: adsModel.image,
+                              width: 105,
+                              fit: BoxFit.fill,
+                              height: 200,
+                            )),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                adsModel.name,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.watch_later_outlined,
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'منذ ${AppDateFormatter.daysBetween(DateTime.tryParse(adsModel.dateTime) ?? DateTime.now())}',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.location_on_outlined,
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'مصر، القاهرة',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: AppButton.primary(
+                                      label: SwapCubit.get(context)
+                                              .userModel
+                                              ?.phone ??
+                                          '',
+                                      onPressed: () {},
+                                    ),
+                                  ),
+                                  Gaps.w20,
+                                  IconButton(
+                                    onPressed: () {},
+                                    icon: const Icon(
+                                      Icons.favorite_border,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
