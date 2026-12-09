@@ -13,6 +13,19 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// sentry_flutter 8.x pins kotlinOptions.languageVersion = "1.6", which
+// Kotlin 2.4 no longer supports ("Language version 1.6 is no longer
+// supported; use version 2.0 or greater instead"). Raise every Kotlin
+// compile task to language/api version 2.0, the minimum supported.
+subprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions.languageVersion.set(
+            org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+        compilerOptions.apiVersion.set(
+            org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
