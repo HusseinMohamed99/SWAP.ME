@@ -345,5 +345,46 @@
   "add": "إضافة",
   "blockedUserFallback": "مستخدم محظور",
   "swapBlockedNote": "أنت حاظر المستخدم ده، فطلبات المقايضة متوقفة.",
-  "moreActions": "إجراءات إضافية"
+  "moreActions": "إجراءات إضافية",
+  "matchesForYou": "مطابقات لك",
+  "matchesForYouBody": "إعلانات أصحابها عايزين اللي عندك وبيعرضوا اللي انت عايزه",
+  "noMatchesYet": "لا توجد مطابقات بعد",
+  "noMatchesBody": "انشر إعلانًا متاحًا وحدّد اللي عايزه في المقابل. لما حد يعرض اللي عايزه ويكون عايز اللي عندك، المطابقة هتظهر هنا.",
+  "matchScore": "قوة المطابقة {score}",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "matchReasonExact": "كل واحد فيكم عايز منتج التاني بالظبط",
+  "matchReasonCategory": "كل واحد فيكم عايز قسم التاني",
+  "matchReasonSameCity": "نفس المدينة",
+  "matchReasonPureSwap": "مقايضة صافية من الطرفين",
+  "yourAdWants": "إعلانك عايز",
+  "theirAdWants": "إعلانهم عايز",
+  "savedSearches": "البحوث المحفوظة",
+  "saveSearch": "احفظ البحث ده",
+  "searchSaved": "تم حفظ البحث. هننبّهك هنا لما ينزل إعلان جديد مطابق.",
+  "searchAlreadySaved": "البحث ده محفوظ بالفعل",
+  "saveSearchEmpty": "اكتب كلمة أو اختر فلترًا الأول",
+  "saveSearchFailed": "تعذّر حفظ البحث، حاول تاني",
+  "noSavedSearchesYet": "لا توجد بحوث محفوظة بعد",
+  "noSavedSearchesBody": "احفظ بحثًا من شاشة البحث وهننبّهك داخل التطبيق لما ينزل إعلان جديد مطابق.",
+  "deleteSavedSearch": "حذف البحث المحفوظ",
+  "savedSearchDeleted": "تم حذف البحث المحفوظ",
+  "savedSearchAny": "الكل",
+  "notificationSettings": "إعدادات الإشعارات",
+  "notifyRequests": "طلبات المقايضة",
+  "notifyRequestsBody": "الطلبات الجديدة ونتائج القبول والرفض",
+  "notifyMessages": "رسائل المحادثة",
+  "notifyMessagesBody": "الرسائل الجديدة في محادثات المقايضة",
+  "notifyMatches": "المطابقات والبحوث المحفوظة",
+  "notifyMatchesBody": "المطابقات الذكية والإعلانات الجديدة المطابقة لبحوثك المحفوظة",
+  "pushPermissionGranted": "إشعارات Push مسموحة على الجهاز ده",
+  "pushPermissionDenied": "إشعارات Push مقفولة على الجهاز ده. اسمح بيها من إعدادات النظام عشان توصلك تنبيهات بره التطبيق.",
+  "pushPermissionNote": "التنبيهات داخل التطبيق شغالة دايمًا هنا. توصيل Push بره التطبيق محتاج خادم إرسال ولسه مش مفعّل.",
+  "notificationSettingsSaved": "تم حفظ إعدادات الإشعارات",
+  "notificationSettingsFailed": "تعذّر حفظ إعدادات الإشعارات، حاول تاني"
 }

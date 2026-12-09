@@ -56,6 +56,19 @@ rules_version = '2';
 //   average rating and successful-swap history, since profile
 //   documents themselves stay owner-only.
 //
+// - Phase D push/matching/saved searches: the owner stores FCM
+//   tokens (`fcmTokens`, capped list) and per-type
+//   `notificationPreferences` on their own user document — validated
+//   here, owner-only like the rest of the profile, so no other
+//   client can read someone's tokens. There is NO client-side push
+//   sending (that would require shipping the FCM server key, which
+//   is forbidden); a future trusted server/Functions sender reads
+//   tokens + preferences with admin credentials. Saved searches
+//   (`users/{uid}/savedSearches`) are owner-only with validated
+//   criteria and a capped notified-ids ledger. Smart-match and
+//   saved-search alerts are owner-created notifications under
+//   deterministic ids, covered by the notifications rule below.
+//
 // Deploy: Firebase console > Firestore Database > Rules > paste this
 // file > Publish. Or with the Firebase CLI: `firebase deploy
 // --only firestore:rules` (firebase.json in this repo points here).
@@ -501,7 +514,30 @@ service cloud.firestore {
 
     // User profile and everything under it.
     match /users/{uid} {
-      allow read, create, update, delete: if isOwner(uid);
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validUserPhaseDFields();
+
+      // Phase D fields on the user document, when present: a capped
+      // list of FCM tokens and a preferences map of booleans only.
+      // Absent fields (older documents, profile edits) stay valid.
+      function validUserPhaseDFields() {
+        let data = request.resource.data;
+        return (!('fcmTokens' in data)
+            || (data.fcmTokens is list && data.fcmTokens.size() <= 10))
+          && (!('fcmTokenUpdatedAt' in data)
+            || (data.fcmTokenUpdatedAt is string
+                && data.fcmTokenUpdatedAt.size() <= 40))
+          && (!('notificationPreferences' in data)
+            || (data.notificationPreferences is map
+                && data.notificationPreferences.keys()
+                     .hasOnly(['requests', 'messages', 'matches'])
+                && (!('requests' in data.notificationPreferences)
+                    || data.notificationPreferences.requests is bool)
+                && (!('messages' in data.notificationPreferences)
+                    || data.notificationPreferences.messages is bool)
+                && (!('matches' in data.notificationPreferences)
+                    || data.notificationPreferences.matches is bool)));
+      }
 
       // Favorite ad snapshots: owner only, in every direction.
       match /favorites/{adId} {
@@ -521,6 +557,25 @@ service cloud.firestore {
           && request.resource.data.get('image', '').size() <= 1000
           && request.resource.data.blockedAt is string
           && request.resource.data.blockedAt != '';
+      }
+
+      // Phase D saved searches: owner only, validated criteria and
+      // a capped no-repeat ledger of notified ad ids.
+      match /savedSearches/{searchId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.get('query', '') is string
+          && request.resource.data.get('query', '').size() <= 120
+          && request.resource.data.get('categoryName', '') is string
+          && request.resource.data.get('categoryName', '').size() <= 80
+          && request.resource.data.get('cityId', '') is string
+          && request.resource.data.get('cityId', '').size() <= 40
+          && request.resource.data.get('condition', '') in [
+               '', 'new', 'used_excellent', 'used_good', 'used_fair']
+          && request.resource.data.get('createdAt', '') is string
+          && request.resource.data.get('createdAt', '').size() <= 40
+          && request.resource.data.get('notifiedAdIds', []) is list
+          && request.resource.data.get('notifiedAdIds', []).size() <= 300;
       }
 
       // In-app notifications: the owner reads, marks read and deletes.

@@ -1948,6 +1948,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More actions'**
   String get moreActions;
+
+  /// No description provided for @matchesForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches for you'**
+  String get matchesForYou;
+
+  /// No description provided for @matchesForYouBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads whose owners want what you offer, and offer what you want'**
+  String get matchesForYouBody;
+
+  /// No description provided for @noMatchesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches yet'**
+  String get noMatchesYet;
+
+  /// No description provided for @noMatchesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an available ad and say what you want in return. When someone offers that and wants yours, the match shows up here.'**
+  String get noMatchesBody;
+
+  /// No description provided for @matchScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Match strength {score}'**
+  String matchScore(int score);
+
+  /// No description provided for @matchReasonExact.
+  ///
+  /// In en, this message translates to:
+  /// **'You both want each other\'s exact item'**
+  String get matchReasonExact;
+
+  /// No description provided for @matchReasonCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'You both want each other\'s category'**
+  String get matchReasonCategory;
+
+  /// No description provided for @matchReasonSameCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Same city'**
+  String get matchReasonSameCity;
+
+  /// No description provided for @matchReasonPureSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure swap on both sides'**
+  String get matchReasonPureSwap;
+
+  /// No description provided for @yourAdWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad wants'**
+  String get yourAdWants;
+
+  /// No description provided for @theirAdWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Their ad wants'**
+  String get theirAdWants;
+
+  /// No description provided for @savedSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get savedSearches;
+
+  /// No description provided for @saveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this search'**
+  String get saveSearch;
+
+  /// No description provided for @searchSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved. We will alert you here when a new matching ad appears.'**
+  String get searchSaved;
+
+  /// No description provided for @searchAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This search is already saved'**
+  String get searchAlreadySaved;
+
+  /// No description provided for @saveSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a word or choose a filter first'**
+  String get saveSearchEmpty;
+
+  /// No description provided for @saveSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the search, try again'**
+  String get saveSearchFailed;
+
+  /// No description provided for @noSavedSearchesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved searches yet'**
+  String get noSavedSearchesYet;
+
+  /// No description provided for @noSavedSearchesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a search from the search screen and we will alert you in the app when a new matching ad is posted.'**
+  String get noSavedSearchesBody;
+
+  /// No description provided for @deleteSavedSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete saved search'**
+  String get deleteSavedSearch;
+
+  /// No description provided for @savedSearchDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved search deleted'**
+  String get savedSearchDeleted;
+
+  /// No description provided for @savedSearchAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get savedSearchAny;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @notifyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap requests'**
+  String get notifyRequests;
+
+  /// No description provided for @notifyRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New requests and accept/reject outcomes'**
+  String get notifyRequestsBody;
+
+  /// No description provided for @notifyMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages'**
+  String get notifyMessages;
+
+  /// No description provided for @notifyMessagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in swap chats'**
+  String get notifyMessagesBody;
+
+  /// No description provided for @notifyMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches and saved searches'**
+  String get notifyMatches;
+
+  /// No description provided for @notifyMatchesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart matches and new ads matching your saved searches'**
+  String get notifyMatchesBody;
+
+  /// No description provided for @pushPermissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications are allowed on this device'**
+  String get pushPermissionGranted;
+
+  /// No description provided for @pushPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications are off for this device. Allow them from system settings to receive alerts outside the app.'**
+  String get pushPermissionDenied;
+
+  /// No description provided for @pushPermissionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app alerts always work here. Push delivery outside the app needs the server sender, which is not enabled yet.'**
+  String get pushPermissionNote;
+
+  /// No description provided for @notificationSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings saved'**
+  String get notificationSettingsSaved;
+
+  /// No description provided for @notificationSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save notification settings, try again'**
+  String get notificationSettingsFailed;
 }
 
 class _AppLocalizationsDelegate

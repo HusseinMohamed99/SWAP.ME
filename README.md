@@ -260,6 +260,63 @@ Phase C (reports, blocking, spam limits, admin panel):
   `firestore.rules` must be published in the Firebase console**
   before reports/blocking/admin writes work live.
 
+Phase D (push receiving, smart matching, saved searches):
+
+- Push notifications, **receiving side only** (`firebase_messaging`
+  + `flutter_local_notifications`, added with the owner's approval):
+  the app requests the notification permission after sign-in,
+  stores this device's FCM token on `users/{uid}.fcmTokens`
+  (capped at 10 devices, refreshed on token rotation, removed on
+  sign-out), creates the Android `baddilha_alerts` channel with a
+  custom status-bar icon, shows a local notification for foreground
+  messages, and routes taps to the right screen (swap requests,
+  the chat conversation, matches, saved searches). iOS declares
+  the `remote-notification` background mode; the Push Notifications
+  capability + APNs key in Xcode/Firebase console are owner steps
+  (no entitlements file is added, so signing cannot break before
+  that capability exists).
+- **Honest limit: nothing sends pushes yet, and push is not
+  end-to-end.** Sending requires the FCM server credential, which
+  must never ship inside an app — anyone could extract it and push
+  to every user — and this project uses no paid server or Cloud
+  Functions. Client-to-client sending was therefore deliberately
+  not implemented. A future trusted sender (server/Functions with
+  admin credentials) reads `fcmTokens` +
+  `notificationPreferences` from the user document, respects the
+  per-type settings, and sends an FCM message whose `data` payload
+  is `{type, adId, swapRequestId, chatId}` (types:
+  `swap_request`, `swap_request_accepted`/`_rejected`/`_cancelled`,
+  `chat_message`, `smart_match`, `saved_search`) with title/body in
+  the `notification` block. Until that sender exists, the in-app
+  notifications tab is the delivered alert channel.
+- Notification settings in the profile (swap requests / chat
+  messages / matches + saved searches), stored as
+  `users/{uid}.notificationPreferences`. The foreground push
+  display and the in-app match/saved-search alert generation
+  respect them immediately; a future server sender must too.
+- Smart matching («مطابقات لك», from the profile and a home
+  banner): reciprocal matches computed in the app — my available
+  ad wants what theirs offers **and** theirs wants what mine
+  offers (exact product beats category; same city and pure-swap
+  both sides add strength), strongest first, hidden/swapped/own/
+  blocked ads excluded. A newly seen match creates one in-app
+  notification under the deterministic id
+  `match_{myAdId}_{theirAdId}`, so the same pair never alerts
+  twice.
+- Saved searches: save the current search criteria (text /
+  category / city / condition) from the search screen, manage them
+  from the profile (tap to re-run, delete anytime). When ads
+  refresh, a new matching ad creates one in-app notification
+  (`savedsearch_{searchId}_{adId}` plus a `notifiedAdIds` ledger
+  on the search, seeded with ads that already matched at save
+  time), so no ad ever alerts twice for the same search and saving
+  never alerts about old ads.
+- `firestore.rules` validates the new user-document fields
+  (capped `fcmTokens`, boolean-only `notificationPreferences`)
+  and the owner-only `savedSearches` subcollection. **The updated
+  rules must be published in the Firebase console** before token
+  storage, settings and saved searches work live.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid
@@ -278,6 +335,10 @@ Known limitations, honestly:
 - Remote Config parameters and the Sentry project/DSN secret are
   not created yet (owner steps above); the app runs safely on
   defaults with Sentry off until they are.
+- Push sending does not exist yet (phase D above): the app is
+  receive-ready, and end-to-end push needs a trusted server /
+  Cloud Functions sender plus, on iOS, the Push Notifications
+  capability and an APNs key. No server key is in the app, ever.
 - Firestore rules and the category seed are files in this repo;
   publishing/entering them in the console is a one-time owner step
   (documented above), after which the app works against live data.

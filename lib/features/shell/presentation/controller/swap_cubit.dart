@@ -28,6 +28,11 @@ import 'package:swap_me/core/network/api_result.dart';
 import 'package:swap_me/core/network/cloudinary_image_service.dart';
 import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/core/auth/app_session.dart';
+import 'package:swap_me/core/notifications/push_notification_service.dart';
+import 'package:swap_me/core/notifications/push_payload.dart';
+import 'package:swap_me/features/ads/data/saved_search_model.dart';
+import 'package:swap_me/features/matching/data/smart_matching.dart';
+import 'package:swap_me/features/notifications/data/notification_preferences.dart';
 
 class SwapCubit extends Cubit<SwapStates> {
   SwapCubit({CloudinaryImageService? imageService})
@@ -65,6 +70,7 @@ class SwapCubit extends Cubit<SwapStates> {
       getUserData();
       getFavoritesData();
       getBlockedData();
+      getSavedSearchesData();
       getChatsData();
       loadUserStats(AppSession.userId);
     }
@@ -92,6 +98,10 @@ class SwapCubit extends Cubit<SwapStates> {
       }
       userModel = UserModel.fromFireStore(data);
       emit(GetUserDataSuccessState());
+      // Phase D: register this device for push (permission + token)
+      // and load saved searches now that we know who is signed in.
+      ensurePushRegistration();
+      getSavedSearchesData();
     }).catchError((Object error) {
       AppLogs.error('operation failed', error);
       emit(GetUserDataErrorState(error.toString()));
@@ -241,7 +251,9 @@ class SwapCubit extends Cubit<SwapStates> {
               }),
             )
             .toList();
+        _adsLoaded = true;
         emit(GetAdsDataSuccessState());
+        checkDiscoveryAlerts();
       },
       failure: (error) {
         adsError = error.message;
@@ -332,7 +344,9 @@ class SwapCubit extends Cubit<SwapStates> {
             }),
           )
           .toList();
+      _myAdsLoaded = true;
       emit(GetMyAdsDataSuccessState());
+      checkDiscoveryAlerts();
     }).catchError((Object error) {
       AppLogs.error('operation failed', error);
       emit(GetMyAdsDataErrorState(error.toString()));
@@ -761,6 +775,7 @@ class SwapCubit extends Cubit<SwapStates> {
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       notificationsLoading = false;
+      _notificationsLoaded = true;
       emit(GetNotificationsSuccessState());
     } catch (error) {
       AppLogs.error('operation failed', error);
@@ -1923,6 +1938,7 @@ class SwapCubit extends Cubit<SwapStates> {
           .toList()
         ..sort((a, b) => b.blockedAt.compareTo(a.blockedAt));
       blockedLoading = false;
+      _blockedLoaded = true;
       emit(GetBlockedSuccessState());
     } catch (error) {
       AppLogs.error('operation failed', error);
@@ -2404,10 +2420,394 @@ class SwapCubit extends Cubit<SwapStates> {
     }
   }
 
+  // ---- Phase D: push registration, notification settings,
+  // ---- smart matching and saved searches ----
+
+  bool _adsLoaded = false;
+  bool _myAdsLoaded = false;
+  bool _notificationsLoaded = false;
+  bool _blockedLoaded = false;
+  bool _savedSearchesLoaded = false;
+  bool _discoveryCheckRunning = false;
+
+  /// Set by `main` so a push/local-notification tap can navigate.
+  void Function(PushPayload payload)? onPushTap;
+
+  PushNotificationService? _pushService;
+  bool _pushRegistrationStarted = false;
+
+  /// Last known FCM authorization status name (`authorized`,
+  /// `denied`, `provisional`, `notDetermined`, `unsupported`,
+  /// `error`), shown honestly in the profile settings.
+  String pushPermissionStatus = 'notDetermined';
+
+  NotificationPreferences get notificationPreferences =>
+      userModel?.notificationPreferences ?? const NotificationPreferences();
+
+  PushNotificationService get _push => _pushService ??= PushNotificationService(
+        onTap: (payload) => onPushTap?.call(payload),
+        onToken: _saveFcmToken,
+        isTypeEnabled: (type) => notificationPreferences.allowsType(type),
+      );
+
+  /// Requests notification permission and stores this device's FCM
+  /// token on `users/{uid}.fcmTokens`. Idempotent; a guest session
+  /// initializes listeners only and defers the permission prompt
+  /// until sign-in (getUserData calls this again). Receiving only:
+  /// no push is ever sent from the client (see
+  /// PushNotificationService and the README).
+  Future<void> ensurePushRegistration() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      await _push.initialize();
+      return;
+    }
+    if (_pushRegistrationStarted) return;
+    _pushRegistrationStarted = true;
+    pushPermissionStatus = await _push.requestPermissionAndRegister();
+    _emitIfOpen(PushRegistrationChangedState());
+  }
+
+  Future<void> _saveFcmToken(String token) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || token.isEmpty) return;
+    try {
+      final known = userModel?.fcmTokens ?? const <String>[];
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id);
+      if (known.contains(token)) {
+        await ref.update({
+          'fcmTokenUpdatedAt': DateTime.now().toIso8601String(),
+        });
+        return;
+      }
+      if (known.length >= 10) {
+        // Cap stored devices: keep the newest nine plus this one.
+        final trimmed = [...known.sublist(known.length - 9), token];
+        await ref.update({
+          'fcmTokens': trimmed,
+          'fcmTokenUpdatedAt': DateTime.now().toIso8601String(),
+        });
+        userModel?.fcmTokens = trimmed;
+      } else {
+        await ref.update({
+          'fcmTokens': FieldValue.arrayUnion([token]),
+          'fcmTokenUpdatedAt': DateTime.now().toIso8601String(),
+        });
+        userModel?.fcmTokens = [...known, token];
+      }
+    } catch (error) {
+      AppLogs.error('fcm token save failed', error);
+    }
+  }
+
+  /// Removes this device's token before sign-out so a future sender
+  /// never pushes my alerts to a signed-out device.
+  Future<void> removeCurrentPushToken() async {
+    final id = AppSession.userId;
+    final token = _pushService?.currentToken;
+    _pushRegistrationStarted = false;
+    if (id == null || id.isEmpty || token == null || token.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .update({
+        'fcmTokens': FieldValue.arrayRemove([token]),
+      });
+      userModel?.fcmTokens.remove(token);
+    } catch (error) {
+      AppLogs.error('fcm token remove failed', error);
+    }
+  }
+
+  /// Toggles one notification category. Optimistic locally, rolled
+  /// back if Firestore rejects the write. Foreground push display
+  /// and match/saved-search alert generation respect this at once.
+  Future<void> updateNotificationPreference(
+    NotificationCategory category,
+    bool value,
+  ) async {
+    final id = AppSession.userId;
+    final user = userModel;
+    if (id == null || id.isEmpty || user == null) {
+      emit(NotificationPreferencesErrorState('No signed-in user'));
+      return;
+    }
+    final previous = user.notificationPreferences;
+    user.notificationPreferences = previous.withCategory(category, value);
+    emit(NotificationPreferencesChangedState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .update({
+        'notificationPreferences.${category.name}': value,
+      });
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      user.notificationPreferences = previous;
+      emit(NotificationPreferencesErrorState(error.toString()));
+    }
+  }
+
+  /// Reciprocal matches for my available ads, strongest first.
+  List<SmartMatch> get smartMatches => SmartMatching.findMatches(
+        myAds: userAds,
+        allAds: ads,
+        viewerId: AppSession.userId,
+        blockedIds: blockedIds,
+      );
+
+  List<SavedSearchModel> savedSearches = [];
+  bool savedSearchesLoading = false;
+  String? savedSearchesError;
+  bool savedSearchSaving = false;
+
+  Future<void> getSavedSearchesData() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      savedSearches = [];
+      emit(GetSavedSearchesSuccessState());
+      return;
+    }
+    savedSearchesLoading = true;
+    savedSearchesError = null;
+    emit(GetSavedSearchesLoadingState());
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.savedSearchesSubcollection)
+          .get();
+      savedSearches = value.docs
+          .map(
+            (element) =>
+                SavedSearchModel.fromFireStore(element.id, element.data()),
+          )
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      savedSearchesLoading = false;
+      _savedSearchesLoaded = true;
+      emit(GetSavedSearchesSuccessState());
+      checkDiscoveryAlerts();
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      savedSearchesLoading = false;
+      savedSearchesError = error.toString();
+      emit(GetSavedSearchesErrorState(error.toString()));
+    }
+  }
+
+  /// Saves the current search-screen criteria. Returns false when
+  /// there is nothing to save, the same search already exists, or
+  /// the write fails. Existing matching ads are seeded as already
+  /// notified, so saving never alerts about old ads.
+  Future<bool> saveCurrentSearch() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      emit(SaveSearchErrorState('No signed-in user'));
+      return false;
+    }
+    final draft = SavedSearchModel(
+      id: '',
+      query: adsSearchQuery.trim(),
+      categoryName: adsCategoryFilter ?? '',
+      cityId: adsCityFilter ?? '',
+      condition: adsConditionFilter ?? '',
+      createdAt: DateTime.now().toIso8601String(),
+    );
+    if (!draft.hasCriteria) {
+      emit(SaveSearchErrorState('Empty search'));
+      return false;
+    }
+    if (savedSearches.any(draft.sameCriteriaAs)) {
+      emit(SaveSearchErrorState('Duplicate search'));
+      return false;
+    }
+    savedSearchSaving = true;
+    emit(GetSavedSearchesLoadingState());
+    try {
+      final seeded = draft.copyWith(
+        notifiedAdIds: SavedSearchModel.seedNotifiedIds(
+          draft,
+          ads,
+          viewerId: id,
+          blockedIds: blockedIds,
+        ),
+      );
+      final ref = FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.savedSearchesSubcollection)
+          .doc();
+      await ref.set(seeded.toFireStore());
+      savedSearches = [
+        SavedSearchModel(
+          id: ref.id,
+          query: seeded.query,
+          categoryName: seeded.categoryName,
+          cityId: seeded.cityId,
+          condition: seeded.condition,
+          createdAt: seeded.createdAt,
+          notifiedAdIds: seeded.notifiedAdIds,
+        ),
+        ...savedSearches,
+      ];
+      savedSearchSaving = false;
+      emit(SaveSearchSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      savedSearchSaving = false;
+      emit(SaveSearchErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  Future<bool> deleteSavedSearch(SavedSearchModel search) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || search.id.isEmpty) {
+      emit(DeleteSavedSearchErrorState('Invalid saved search'));
+      return false;
+    }
+    savedSearches =
+        savedSearches.where((item) => item.id != search.id).toList();
+    emit(DeleteSavedSearchSuccessState());
+    try {
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.savedSearchesSubcollection)
+          .doc(search.id)
+          .delete();
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      savedSearches = [search, ...savedSearches];
+      emit(DeleteSavedSearchErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// Applies a saved search to the search screen filters.
+  void applySavedSearch(SavedSearchModel search) {
+    adsSearchQuery = search.query;
+    adsCategoryFilter =
+        search.categoryName.isEmpty ? null : search.categoryName;
+    adsCityFilter = search.cityId.isEmpty ? null : search.cityId;
+    adsConditionFilter = search.condition.isEmpty ? null : search.condition;
+    adsCashFilter = null;
+    emit(AdsSearchChangedState());
+  }
+
+  /// Creates in-app alerts for newly seen smart matches and new
+  /// saved-search hits. Runs when ads/my-ads/saved-searches finish
+  /// loading or refresh; a no-op until everything it needs has
+  /// loaded once, while another check is running, for guests, or
+  /// when the user turned match alerts off (nothing is marked seen
+  /// then, so re-enabling alerts about what is still new).
+  ///
+  /// No-repeat guarantees: match alerts use the deterministic
+  /// notification id `match_{myAdId}_{theirAdId}` and are skipped
+  /// when that id already exists in my inbox; saved-search alerts
+  /// use `savedsearch_{searchId}_{adId}` plus the search's
+  /// `notifiedAdIds` ledger.
+  Future<void> checkDiscoveryAlerts() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || _discoveryCheckRunning) return;
+    if (!_adsLoaded ||
+        !_myAdsLoaded ||
+        !_notificationsLoaded ||
+        !_blockedLoaded ||
+        !_savedSearchesLoaded) {
+      return;
+    }
+    if (!notificationPreferences.matches) return;
+    _discoveryCheckRunning = true;
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final inbox = firestore
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .collection(AppConstants.notificationsSubcollection);
+      final existingIds = notifications.map((item) => item.id).toSet();
+      var created = 0;
+      final now = DateTime.now().toIso8601String();
+
+      final freshMatches =
+          SmartMatching.newMatches(smartMatches, existingIds).take(20);
+      for (final match in freshMatches) {
+        final notification = NotificationModel(
+          id: match.notificationId,
+          title: 'مطابقة ذكية جديدة',
+          body: '«${match.theirAd.name}» ممكن يتبدّل مع '
+              '«${match.myAd.name}» — كل واحد فيكم عايز اللي عند التاني',
+          type: 'smart_match',
+          adId: match.theirAd.adId,
+          senderId: id,
+          createdAt: now,
+        );
+        await inbox.doc(notification.id).set(notification.toFireStore());
+        created++;
+      }
+
+      for (final search in [...savedSearches]) {
+        final hits = search
+            .newMatchingAds(ads, viewerId: id, blockedIds: blockedIds)
+            .take(5)
+            .toList();
+        if (hits.isEmpty) continue;
+        for (final ad in hits) {
+          final notificationId = 'savedsearch_${search.id}_${ad.adId}';
+          if (!existingIds.contains(notificationId)) {
+            final notification = NotificationModel(
+              id: notificationId,
+              title: 'إعلان جديد يطابق بحثك المحفوظ',
+              body: '«${ad.name}» نزل وبيطابق بحثك المحفوظ',
+              type: 'saved_search',
+              adId: ad.adId,
+              senderId: id,
+              createdAt: now,
+            );
+            await inbox.doc(notificationId).set(notification.toFireStore());
+            created++;
+          }
+        }
+        final updated = search.copyWith(
+          notifiedAdIds: [
+            ...search.notifiedAdIds,
+            ...hits.map((ad) => ad.adId),
+          ],
+        );
+        await firestore
+            .collection(AppConstants.usersCollection)
+            .doc(id)
+            .collection(AppConstants.savedSearchesSubcollection)
+            .doc(search.id)
+            .update({'notifiedAdIds': updated.toFireStore()['notifiedAdIds']});
+        savedSearches = savedSearches
+            .map((item) => item.id == search.id ? updated : item)
+            .toList();
+      }
+
+      if (created > 0) {
+        _emitIfOpen(DiscoveryAlertsCheckedState());
+        await getNotificationsData();
+      }
+    } catch (error) {
+      AppLogs.error('discovery alerts check failed', error);
+    } finally {
+      _discoveryCheckRunning = false;
+    }
+  }
+
   @override
   Future<void> close() async {
     await _chatsSubscription?.cancel();
     await _messagesSubscription?.cancel();
+    await _pushService?.dispose();
     return super.close();
   }
 }

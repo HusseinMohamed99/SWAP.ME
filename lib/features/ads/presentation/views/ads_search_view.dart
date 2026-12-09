@@ -6,7 +6,9 @@ import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
+import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
@@ -54,7 +56,25 @@ class _AdsSearchViewState extends State<AdsSearchView> {
       appBar: AppBar(
         title: Text(l10n.searchAds, style: context.textStyles.headline),
       ),
-      body: BlocBuilder<SwapCubit, SwapStates>(
+      body: BlocConsumer<SwapCubit, SwapStates>(
+        listener: (context, state) {
+          if (state is SaveSearchSuccessState) {
+            showAppToast(
+              text: l10n.searchSaved,
+              state: AppToastState.success,
+            );
+          }
+          if (state is SaveSearchErrorState) {
+            showAppToast(
+              text: state.error == 'Duplicate search'
+                  ? l10n.searchAlreadySaved
+                  : state.error == 'Empty search'
+                      ? l10n.saveSearchEmpty
+                      : l10n.saveSearchFailed,
+              state: AppToastState.warning,
+            );
+          }
+        },
         builder: (context, state) {
           final cubit = SwapCubit.get(context);
           final results = cubit.filteredAds;
@@ -143,6 +163,15 @@ class _AdsSearchViewState extends State<AdsSearchView> {
                   ),
                 ),
               ]),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: AppButton.outlined(
+                  label: l10n.saveSearch,
+                  iconPath: AppAssets.iconBookmark,
+                  isLoading: cubit.savedSearchSaving,
+                  onPressed: cubit.saveCurrentSearch,
+                ),
+              ),
               Expanded(child: _body(context, cubit, results.length)),
             ],
           );

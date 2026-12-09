@@ -15,6 +15,9 @@ import 'package:swap_me/features/notifications/data/model/notification_model.dar
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
+import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
+import 'package:swap_me/features/ads/presentation/views/saved_searches_view.dart';
+import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 
 /// Notifications tab: real in-app notifications from
 /// `users/{uid}/notifications`, newest first, with read state.
@@ -86,6 +89,26 @@ class _NotificationsViewState extends State<NotificationsView> {
                     onTap: () {
                       final item = cubit.notifications[index];
                       cubit.markNotificationRead(item);
+                      // Phase D: match / saved-search alerts open
+                      // their screens; request alerts open requests.
+                      if (item.type == 'smart_match') {
+                        Navigator.pushNamed(context, MatchesView.routeName);
+                        return;
+                      }
+                      if (item.type == 'saved_search') {
+                        Navigator.pushNamed(
+                          context,
+                          SavedSearchesView.routeName,
+                        );
+                        return;
+                      }
+                      if (item.type.startsWith('swap_request')) {
+                        Navigator.pushNamed(
+                          context,
+                          SwapRequestsView.routeName,
+                        );
+                        return;
+                      }
                       // Chat/completion/rating notices open the swap
                       // conversation when the request is loaded.
                       for (final request in [
@@ -146,11 +169,15 @@ class _NotificationTile extends StatelessWidget {
                   child: AppIcon(
                     item.type == 'chat_message'
                         ? AppAssets.iconChat
-                        : item.type == 'swap_rated'
-                            ? AppAssets.iconStar
-                            : item.type.startsWith('swap_')
-                                ? AppAssets.iconSwap
-                                : AppAssets.iconBell,
+                        : item.type == 'smart_match'
+                            ? AppAssets.iconMatch
+                            : item.type == 'saved_search'
+                                ? AppAssets.iconBookmark
+                                : item.type == 'swap_rated'
+                                    ? AppAssets.iconStar
+                                    : item.type.startsWith('swap_')
+                                        ? AppAssets.iconSwap
+                                        : AppAssets.iconBell,
                     color: item.isRead ? colors.muted : colors.accent,
                   ),
                 ),

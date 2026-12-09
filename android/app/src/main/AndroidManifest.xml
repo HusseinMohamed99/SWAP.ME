@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Phase D push/local notifications (Android 13+ runtime permission) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
    <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -29,5 +31,17 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Phase D: FCM default channel/icon/color for notifications
+             shown by the system while the app is in the background.
+             The channel itself is created in PushNotificationService. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="baddilha_alerts" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_baddilha" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/ic_launcher_background" />
     </application>
 </manifest>
