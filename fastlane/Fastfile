@@ -1,4 +1,4 @@
-# SWAP.ME Fastlane lanes.
+# Baddilha Fastlane lanes.
 # No credentials or secrets live in this file. Store upload lanes are
 # intentionally absent until the app identity phase decides signing
 # and store accounts; build/beta/release only produce local artifacts.

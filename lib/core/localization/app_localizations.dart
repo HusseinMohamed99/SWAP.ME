@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'SWAP.ME'**
+  /// **'Baddilha'**
   String get appTitle;
 
   /// No description provided for @home.
@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to SWAP.ME'**
+  /// **'Welcome to Baddilha'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
@@ -272,7 +272,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinBaddilha.
   ///
   /// In en, this message translates to:
-  /// **'Enter your details to join SWAP.ME'**
+  /// **'Enter your details to join Baddilha'**
   String get joinBaddilha;
 
   /// No description provided for @enterFirstName.
@@ -656,7 +656,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileGuest.
   ///
   /// In en, this message translates to:
-  /// **'SWAP.ME guest'**
+  /// **'Baddilha guest'**
   String get profileGuest;
 
   /// No description provided for @settings.

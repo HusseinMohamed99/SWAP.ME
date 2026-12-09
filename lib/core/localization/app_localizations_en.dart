@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'SWAP.ME';
+  String get appTitle => 'Baddilha';
 
   @override
   String get home => 'Home';
@@ -42,7 +42,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get somethingWentWrong => 'Something went wrong';
 
   @override
-  String get welcomeTitle => 'Welcome to SWAP.ME';
+  String get welcomeTitle => 'Welcome to Baddilha';
 
   @override
   String get welcomeBody =>
@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpSuccess => 'Your account was created successfully';
 
   @override
-  String get joinBaddilha => 'Enter your details to join SWAP.ME';
+  String get joinBaddilha => 'Enter your details to join Baddilha';
 
   @override
   String get enterFirstName => 'Please enter your first name';
@@ -293,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Swap requests and alerts will show up here';
 
   @override
-  String get profileGuest => 'SWAP.ME guest';
+  String get profileGuest => 'Baddilha guest';
 
   @override
   String get settings => 'Settings';

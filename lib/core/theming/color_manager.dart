@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 
-/// The single place raw color values exist in SWAP.ME.
+/// The single place raw color values exist in Baddilha.
 ///
 /// Everything else consumes semantic tokens via `context.colors`.
 abstract final class ColorManager {

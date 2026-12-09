@@ -345,7 +345,7 @@ void main() {
     test('landing and app link shapes carry only the ad id', () {
       expect(
         AdLink.landingUrl('AbC123xYz'),
-        'https://husseinmohamed99.github.io/SWAP.ME/?ad=AbC123xYz',
+        'https://husseinmohamed99.github.io/Baddilha/?ad=AbC123xYz',
       );
       expect(AdLink.appUrl('AbC123xYz'), 'baddilha://ad/AbC123xYz');
     });
@@ -365,13 +365,13 @@ void main() {
       expect(AdLink.parseAdId('baddilha://ad/AbC123xYz'), 'AbC123xYz');
       expect(
         AdLink.parseAdId(
-          'https://husseinmohamed99.github.io/SWAP.ME/?ad=AbC123xYz',
+          'https://husseinmohamed99.github.io/Baddilha/?ad=AbC123xYz',
         ),
         'AbC123xYz',
       );
       expect(
         AdLink.parseAdId(
-          'https://husseinmohamed99.github.io/SWAP.ME/#ad=AbC123xYz',
+          'https://husseinmohamed99.github.io/Baddilha/#ad=AbC123xYz',
         ),
         'AbC123xYz',
       );
