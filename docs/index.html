@@ -308,7 +308,7 @@
           <li data-i18n="h2">صور الإعلانات والبروفايل بتترفع على خدمة Cloudinary (الخطة المجانية) مش على خوادمنا، وبرفع غير موقّع (unsigned preset): اللي يستخرج اسم الحساب والـpreset من التطبيق ممكن يرفع صور على الحساب، والصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع لأن الرفع غير الموقّع ما يقدرش يحذف.</li>
           <li data-i18n="h3">بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.</li>
           <li data-i18n="h4">المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.</li>
-          <li data-i18n="h5">أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.</li>
+          <li data-i18n="h5">توقيع الإصدار الحقيقي جاهز، والنشر على المتاجر مؤجل بقرار صاحب التطبيق؛ زر التحميل هيتفعّل لما يتوفر APK موقّع وموثّق.</li>
           <li data-i18n="h6">المقايضة الثلاثية مش ذرّية: قبول الطرفين بيحصل على خطوتين، ولو طرف رفض السلسلة كلها بتتلغي ومفيش إعلان بيتميّز كمُقايَض. ومفيش شات مباشر بين الطرفين التانيين — كل واحد فيهم بيكلّم اللي بدأ السلسلة.</li>
           <li data-i18n="h7">الإشعارات اللي بتوصل بره التطبيق (Push) لسه مش شغالة من الطرف للطرف: التطبيق جاهز يستقبلها، لكن إرسالها محتاج خادم موثوق لسه مش موجود، فالقناة المضمونة دلوقتي هي إشعارات داخل التطبيق.</li>
           <li data-i18n="h8">حذف الحساب بيحذف بروفايلك وإعلاناتك ومفضلتك وبحوثك المحفوظة وحظرك وإشعاراتك وحساب الدخول، وبيُلغي الطلبات المعلّقة. اللي ممكن يفضل: صورك على Cloudinary (الرفع غير الموقّع ما يقدرش يحذفها)، وسجلات المقايضات والتقييمات والمحادثات عند الطرف التاني، ونسخ إعلاناتك في مفضلة غيرك، وبلاغاتك عند الإدارة.</li>
@@ -365,7 +365,7 @@ const I18N = {
     h2:"صور الإعلانات والبروفايل بتترفع على خدمة Cloudinary (الخطة المجانية) مش على خوادمنا، وبرفع غير موقّع (unsigned preset): اللي يستخرج اسم الحساب والـpreset من التطبيق ممكن يرفع صور على الحساب، والصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع لأن الرفع غير الموقّع ما يقدرش يحذف.",
     h3:"بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.",
     h4:"المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.",
-    h5:"أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.",
+    h5:"توقيع الإصدار الحقيقي جاهز، والنشر على المتاجر مؤجل بقرار صاحب التطبيق؛ زر التحميل هيتفعّل لما يتوفر APK موقّع وموثّق.",
     sharedTitle:"وصلّك رابط إعلان مقايضة",
     sharedBody:"حد شارك معاك إعلان من «بدّلها». افتحه في التطبيق عشان تشوف تفاصيله وتطلب مقايضته — لازم تكون مسجّل دخول.",
     sharedOpen:"افتح الإعلان في التطبيق",
@@ -422,7 +422,7 @@ const I18N = {
     h2:"Ad and profile photos are uploaded to Cloudinary (free tier), not to our servers, using an unsigned preset: anyone who extracts the cloud name and preset from the app could upload to the account, and photos removed from an ad stay on Cloudinary unreferenced because unsigned uploads cannot delete.",
     h3:"Ads, requests and notifications live on Firebase (Firestore), and the security rules block public reads: each user only sees and edits their own data.",
     h4:"The swap itself is an agreement between you and the other party outside the app — SWAP.ME only connects you; there is no payment, shipping or guarantee inside the app.",
-    h5:"Any pre-store APK build will be debug-signed for now, and that will be stated plainly next to its link.",
+    h5:"Real release signing is ready; store publishing is deferred by the owner’s decision, and the download button activates once a verified signed APK exists.",
     sharedTitle:"You received a swap ad link",
     sharedBody:"Someone shared a Baddilha ad with you. Open it in the app to see its details and request a swap — you need to be signed in.",
     sharedOpen:"Open the ad in the app",

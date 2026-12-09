@@ -160,10 +160,17 @@ effectively a new app under the «بدّلها» name, not a patch of the
 - `.github/workflows/release.yml` (prepared locally; the GitHub
   App cannot write workflow files, so the owner uploads it once
   from the web UI): on a `v*` tag it builds the release APK on a
-  Linux runner and attaches it to the GitHub Release. The APK is
-  **debug-signed** until real release signing is configured on the
-  owner's machine — it installs and runs, but it is not a store
-  build, and updating over it later requires the same signature.
+  Linux runner and attaches it to the GitHub Release.
+- Real Android release signing is configured: `android/app/build.gradle`
+  reads `android/key.properties` locally (git-ignored) or the
+  `KEYSTORE_PATH` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`
+  environment variables in CI (from the `KEYSTORE_BASE64`,
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` GitHub Actions
+  secrets). No secret lives in this repo. Without them the release
+  build falls back to debug signing with a loud warning and must not
+  be published. Store publishing is deliberately deferred by the
+  owner's decision; the landing download button stays "Coming soon"
+  until a verified signed APK is attached to a GitHub Release.
 
 Phase A (chat, completion, ratings) closes the swap loop:
 
