@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,10 +18,16 @@ import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/helpers/extensions/string_x.dart';
 import 'package:swap_me/core/logs/app_logs.dart';
 import 'package:swap_me/core/network/api_result.dart';
+import 'package:swap_me/core/network/cloudinary_image_service.dart';
+import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 
 class SwapCubit extends Cubit<SwapStates> {
-  SwapCubit() : super(SwapInitialState());
+  SwapCubit({CloudinaryImageService? imageService})
+      : _imageService = imageService ?? CloudinaryImageService(),
+        super(SwapInitialState());
+
+  final CloudinaryImageService _imageService;
 
   static SwapCubit get(BuildContext context) => BlocProvider.of(context);
 
@@ -275,98 +278,106 @@ class SwapCubit extends Cubit<SwapStates> {
   }
 
   final picker = ImagePicker();
-  File? adsImagePicked;
 
-  Future<void> getAdsImage() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      adsImagePicked = File(pickedFile.path);
-      emit(GetAdsImagePickedSuccessState());
-    } else {
-      AppLogs.debug('No image selected');
-      emit(GetAdsImagePickedErrorState());
-    }
-  }
+  /// True while ad photos upload to Cloudinary (publish/edit), with
+  /// [imagesUploadedCount]/[imagesUploadTotal] for the progress label.
+  bool adImagesUploading = false;
+  int imagesUploadedCount = 0;
+  int imagesUploadTotal = 0;
+  bool profileImageUploading = false;
 
-  void uploadAdsImage({
-    required String name,
-    required String desc,
-    required String categoryName,
-    required String productName,
-    String swapCategoryName = '',
-    String swapProductName = '',
-    required String dateTime,
-  }) {
-    final image = adsImagePicked;
-    if (image == null || userModel == null) {
-      emit(CreateAdsErrorState());
-      return;
-    }
-    emit(CreateAdsLoadingState());
-    firebase_storage.FirebaseStorage.instance
-        .ref()
-        .child(
-            '${AppConstants.adsImagesFolder}/${Uri.file(image.path).pathSegments.last}')
-        .putFile(image)
-        .then((value) {
-      value.ref.getDownloadURL().then((downloadUrl) {
-        createAds(
-          name: name,
-          image: downloadUrl,
-          desc: desc,
-          categoryName: categoryName,
-          productName: productName,
-          swapCategoryName: swapCategoryName,
-          swapProductName: swapProductName,
-          dateTime: dateTime,
-        );
-      }).catchError((Object error) {
-        AppLogs.error('operation failed', error);
-        emit(CreateAdsErrorState());
-      });
-    }).catchError((Object error) {
-      AppLogs.error('operation failed', error);
-      emit(CreateAdsErrorState());
-    });
-  }
-
-  void createAds({
-    required String name,
-    String? image,
-    required String desc,
-    required String categoryName,
-    required String productName,
-    String swapCategoryName = '',
-    String swapProductName = '',
-    required String dateTime,
-  }) {
-    final owner = userModel;
-    if (owner == null) {
-      emit(CreateAdsErrorState());
-      return;
-    }
-    emit(CreateAdsLoadingState());
-    final docRef =
-        FirebaseFirestore.instance.collection(AppConstants.adsCollection).doc();
-    final model = AdsModel(
-      adId: docRef.id,
-      iD: owner.uId,
-      image: image ?? '',
-      name: name,
-      desc: desc,
-      categoryName: categoryName,
-      productName: productName,
-      swapCategoryName: swapCategoryName,
-      swapProductName: swapProductName,
-      dateTime: dateTime,
+  /// Picks up to [remaining] photos from the gallery (compressed
+  /// enough for upload, format kept). Empty when cancelled.
+  Future<List<XFile>> pickAdImages(int remaining) async {
+    if (remaining <= 0) return [];
+    final picked = await picker.pickMultiImage(
+      limit: remaining,
+      maxWidth: 1600,
+      imageQuality: 85,
     );
-    docRef.set(model.toFireStore()).then((value) {
+    return picked.take(remaining).toList();
+  }
+
+  /// Uploads the picked items in [items] in order and returns the
+  /// final URL list in the same order (existing URLs pass through).
+  /// All-or-nothing: any failure throws and nothing is saved.
+  Future<List<String>> _resolveImageUrls(List<AdImageItem> items) async {
+    final pickedCount = items.where((item) => !item.isExisting).length;
+    imagesUploadedCount = 0;
+    imagesUploadTotal = pickedCount;
+    adImagesUploading = pickedCount > 0;
+    if (adImagesUploading) {
+      emit(AdImagesUploadProgressState(0, pickedCount));
+    }
+    try {
+      final urls = <String>[];
+      for (final item in items) {
+        if (item.isExisting) {
+          urls.add(item.existingUrl!);
+        } else {
+          urls.add(await _imageService.upload(item.pickedFile!));
+          imagesUploadedCount++;
+          emit(AdImagesUploadProgressState(
+            imagesUploadedCount,
+            imagesUploadTotal,
+          ));
+        }
+      }
+      return urls;
+    } finally {
+      adImagesUploading = false;
+    }
+  }
+
+  /// Publishes an ad with 1..6 photos: uploads every photo to
+  /// Cloudinary first, then writes the ad document with the ordered
+  /// `images` list (and `image` = first, for older readers). If any
+  /// upload fails the ad is NOT created and the error is surfaced.
+  Future<bool> publishAd({
+    required String name,
+    required String desc,
+    required String categoryName,
+    required String productName,
+    String swapCategoryName = '',
+    String swapProductName = '',
+    required String dateTime,
+    required List<AdImageItem> imageItems,
+  }) async {
+    final owner = userModel;
+    if (owner == null ||
+        imageItems.isEmpty ||
+        imageItems.length > CloudinaryImageService.maxImagesPerAd) {
+      emit(CreateAdsErrorState('Invalid ad or photos'));
+      return false;
+    }
+    emit(CreateAdsLoadingState());
+    try {
+      final urls = await _resolveImageUrls(imageItems);
+      final docRef = FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc();
+      final model = AdsModel(
+        adId: docRef.id,
+        iD: owner.uId,
+        image: urls.first,
+        images: urls,
+        name: name.trim(),
+        desc: desc.trim(),
+        categoryName: categoryName,
+        productName: productName,
+        swapCategoryName: swapCategoryName,
+        swapProductName: swapProductName,
+        dateTime: dateTime,
+      );
+      await docRef.set(model.toFireStore());
       emit(CreateAdsSuccessState());
       getMyAdsData(owner.uId);
-    }).catchError((Object error) {
+      return true;
+    } catch (error) {
       AppLogs.error('operation failed', error);
-      emit(CreateAdsErrorState());
-    });
+      emit(CreateAdsErrorState(error.toString()));
+      return false;
+    }
   }
 
   // ---- Phase 3: profile, search/filter, favorites, notifications ----
@@ -408,6 +419,40 @@ class SwapCubit extends Cubit<SwapStates> {
       AppLogs.error('operation failed', error);
       profileSaving = false;
       emit(UpdateProfileErrorState(error.toString()));
+    }
+  }
+
+  /// Picks a new profile photo, uploads it to Cloudinary and saves
+  /// the URL on `users/{uid}`. Cancelled pick is a silent no-op.
+  Future<bool> updateProfileImage() async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty) {
+      emit(UpdateProfileImageErrorState('No signed-in user'));
+      return false;
+    }
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 800,
+      imageQuality: 85,
+    );
+    if (picked == null) return false;
+    profileImageUploading = true;
+    emit(UpdateProfileImageLoadingState());
+    try {
+      final url = await _imageService.upload(picked);
+      await FirebaseFirestore.instance
+          .collection(AppConstants.usersCollection)
+          .doc(id)
+          .update({'image': url});
+      userModel?.image = url;
+      profileImageUploading = false;
+      emit(UpdateProfileImageSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      profileImageUploading = false;
+      emit(UpdateProfileImageErrorState(error.toString()));
+      return false;
     }
   }
 
@@ -817,9 +862,9 @@ class SwapCubit extends Cubit<SwapStates> {
 
   bool adSaving = false;
 
-  /// Edits one of my ads (texts, category/product and swap target).
-  /// The image is untouched: image upload is pending the Cloudinary
-  /// account, so no new upload happens here.
+  /// Edits one of my ads (texts, category/product, swap target and
+  /// photos). New photos upload to Cloudinary first; if any upload
+  /// fails nothing is saved, so the ad never loses photos silently.
   Future<bool> updateAd({
     required AdsModel ad,
     required String name,
@@ -828,15 +873,22 @@ class SwapCubit extends Cubit<SwapStates> {
     required String productName,
     required String swapCategoryName,
     required String swapProductName,
+    required List<AdImageItem> imageItems,
   }) async {
     final id = AppSession.userId;
-    if (id == null || id.isEmpty || ad.adId.isEmpty || ad.iD != id) {
+    if (id == null ||
+        id.isEmpty ||
+        ad.adId.isEmpty ||
+        ad.iD != id ||
+        imageItems.isEmpty ||
+        imageItems.length > CloudinaryImageService.maxImagesPerAd) {
       emit(UpdateAdErrorState('Not your ad'));
       return false;
     }
     adSaving = true;
     emit(UpdateAdLoadingState());
     try {
+      final urls = await _resolveImageUrls(imageItems);
       await FirebaseFirestore.instance
           .collection(AppConstants.adsCollection)
           .doc(ad.adId)
@@ -847,8 +899,12 @@ class SwapCubit extends Cubit<SwapStates> {
         'productName': productName,
         'swapCategoryName': swapCategoryName,
         'swapProductName': swapProductName,
+        'image': urls.first,
+        'images': urls,
       });
       ad
+        ..image = urls.first
+        ..images = urls
         ..name = name.trim()
         ..desc = desc.trim()
         ..categoryName = categoryName
@@ -889,10 +945,5 @@ class SwapCubit extends Cubit<SwapStates> {
       emit(DeleteAdErrorState(error.toString()));
       return false;
     }
-  }
-
-  void removePostImage() {
-    adsImagePicked = null;
-    emit(RemoveAdsImageSuccessState());
   }
 }

@@ -482,5 +482,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get imageUnchangedNote => 'الصورة هتفضل زي ما هي دلوقتي.';
+  String get adPhotos => 'صور الإعلان';
+
+  @override
+  String get adPhotosHint =>
+      'حتى ٦ صور، والأولى هي الغلاف — اضغط مطولًا واسحب للترتيب.';
+
+  @override
+  String get coverPhoto => 'الغلاف';
+
+  @override
+  String get removePhoto => 'حذف الصورة';
+
+  @override
+  String uploadingPhotos(int done, int total) {
+    return 'جارٍ رفع الصور $done/$total…';
+  }
+
+  @override
+  String get photoUploadFailed =>
+      'فشل رفع الصور ومفيش حاجة اتحفظت. اتأكد من النت وحاول تاني.';
+
+  @override
+  String get profilePhotoUpdated => 'تم تحديث صورة البروفايل';
 }

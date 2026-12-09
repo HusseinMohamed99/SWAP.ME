@@ -8,15 +8,17 @@ import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
-import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
+import 'package:swap_me/core/network/cloudinary_image_service.dart';
+import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_images_editor.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 
-/// Edit one of my ads: texts, category/product and swap target.
-/// The photo stays as it is (image upload is pending Cloudinary).
+/// Edit one of my ads: texts, category/product, swap target and
+/// photos (add/remove/reorder; new photos upload to Cloudinary).
 /// The ad arrives as route arguments.
 class EditAdView extends StatefulWidget {
   const EditAdView({super.key});
@@ -36,6 +38,7 @@ class _EditAdViewState extends State<EditAdView> {
   String? _swapProductName;
   String? _swapCategoryName;
   bool _initialized = false;
+  List<AdImageItem> _imageItems = [];
 
   @override
   void didChangeDependencies() {
@@ -51,6 +54,7 @@ class _EditAdViewState extends State<EditAdView> {
       _categoryName = ad.categoryName;
       _swapProductName = ad.swapProductName;
       _swapCategoryName = ad.swapCategoryName;
+      _imageItems = ad.allImages.map(AdImageItem.existing).toList();
     }
     final cubit = SwapCubit.get(context);
     if (cubit.category.isEmpty) cubit.getCategoryData();
@@ -86,7 +90,7 @@ class _EditAdViewState extends State<EditAdView> {
                 }
                 if (state is UpdateAdErrorState) {
                   showAppToast(
-                    text: l10n.somethingWentWrong,
+                    text: l10n.photoUploadFailed,
                     state: AppToastState.error,
                   );
                 }
@@ -104,21 +108,47 @@ class _EditAdViewState extends State<EditAdView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: AppNetworkImage(
-                            imageUrl: ad.image,
-                            width: double.infinity,
-                            height: 180,
-                            fit: BoxFit.cover,
+                        AdImagesEditor(
+                          items: _imageItems,
+                          enabled: !cubit.adSaving,
+                          onChanged: (items) =>
+                              setState(() => _imageItems = items),
+                          onAdd: () async {
+                            final picked = await cubit.pickAdImages(
+                              CloudinaryImageService.maxImagesPerAd -
+                                  _imageItems.length,
+                            );
+                            if (!mounted || picked.isEmpty) return;
+                            setState(() {
+                              _imageItems = AdImageItem.capped(
+                                [
+                                  ..._imageItems,
+                                  ...picked.map(AdImageItem.picked),
+                                ],
+                                CloudinaryImageService.maxImagesPerAd,
+                              );
+                            });
+                          },
+                        ),
+                        if (cubit.adImagesUploading) ...[
+                          Gaps.h12,
+                          LinearProgressIndicator(
+                            value: cubit.imagesUploadTotal == 0
+                                ? null
+                                : cubit.imagesUploadedCount /
+                                    cubit.imagesUploadTotal,
+                            color: context.colors.accent,
                           ),
-                        ),
-                        Gaps.h8,
-                        Text(
-                          l10n.imageUnchangedNote,
-                          style: context.textStyles.caption
-                              .copyWith(color: context.colors.muted),
-                        ),
+                          Gaps.h4,
+                          Text(
+                            l10n.uploadingPhotos(
+                              cubit.imagesUploadedCount,
+                              cubit.imagesUploadTotal,
+                            ),
+                            style: context.textStyles.caption
+                                .copyWith(color: context.colors.muted),
+                          ),
+                        ],
                         Gaps.h16,
                         AppTextField(
                           controller: _nameController,
@@ -183,9 +213,17 @@ class _EditAdViewState extends State<EditAdView> {
                           onPressed: cubit.adSaving
                               ? null
                               : () {
+                                  if (_imageItems.isEmpty) {
+                                    showAppToast(
+                                      text: l10n.addAdPhotoPlease,
+                                      state: AppToastState.error,
+                                    );
+                                    return;
+                                  }
                                   if (_formKey.currentState?.validate() ??
                                       false) {
                                     cubit.updateAd(
+                                      imageItems: _imageItems,
                                       ad: ad,
                                       name: _nameController.text,
                                       desc: _descController.text,

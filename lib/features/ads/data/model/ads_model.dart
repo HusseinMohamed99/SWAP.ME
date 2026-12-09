@@ -4,7 +4,16 @@ class AdsModel {
   String adId;
   String name;
   String iD;
+
+  /// Cover photo URL (first of [images]), kept as its own field so
+  /// cards, favorites snapshots and swap requests written before
+  /// phase 5 keep working unchanged.
   String image;
+
+  /// All photo URLs in display order (Cloudinary, phase 5). Ads
+  /// created before phase 5 have only [image]; [allImages]
+  /// normalizes both shapes.
+  List<String> images;
   String desc;
   String categoryName;
   String productName;
@@ -21,6 +30,7 @@ class AdsModel {
     this.iD = '',
     required this.name,
     required this.image,
+    List<String>? images,
     required this.desc,
     required this.categoryName,
     required this.productName,
@@ -28,7 +38,26 @@ class AdsModel {
     this.swapProductName = '',
     required this.dateTime,
     this.status = 'available',
-  });
+  }) : images = normalizeImages(images, image);
+
+  /// Non-empty, de-duplicated photo URLs in order. Falls back to the
+  /// single legacy [image] when no list was stored.
+  static List<String> normalizeImages(List<String>? images, String image) {
+    final result = <String>[];
+    for (final url in [
+      ...?images,
+      if (images == null || images.isEmpty) image
+    ]) {
+      final trimmed = url.trim();
+      if (trimmed.isNotEmpty && !result.contains(trimmed)) {
+        result.add(trimmed);
+      }
+    }
+    return result;
+  }
+
+  /// Every photo to display; empty only for a photo-less legacy ad.
+  List<String> get allImages => normalizeImages(images, image);
 
   bool get isSwapped => status == 'swapped';
   bool get isAvailable => !isSwapped;
@@ -39,6 +68,9 @@ class AdsModel {
           iD: data['iD']?.toString() ?? '',
           name: data['name']?.toString() ?? '',
           image: data['image']?.toString() ?? '',
+          images: (data['images'] as List<dynamic>?)
+              ?.map((url) => url.toString())
+              .toList(),
           desc: data['desc']?.toString() ?? '',
           categoryName: data['categoryName']?.toString() ?? '',
           productName: data['productName']?.toString() ?? '',
@@ -53,7 +85,8 @@ class AdsModel {
       'adId': adId,
       'name': name,
       'iD': iD,
-      'image': image,
+      'image': allImages.isEmpty ? image : allImages.first,
+      'images': allImages,
       'desc': desc,
       'categoryName': categoryName,
       'productName': productName,

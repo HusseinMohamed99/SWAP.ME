@@ -110,23 +110,38 @@ Phase 4 (the swap core) made barter real:
   cancelling leaves both available. Ad status (`available` /
   `swapped`) shows on cards and details, and the request button is
   disabled on your own and on swapped ads.
-- My ads can be edited (texts, category/product, swap target; the
-  photo is untouched while image upload is pending) and deleted
-  after a confirmation.
+- My ads can be edited (texts, category/product, swap target and
+  photos) and deleted after a confirmation.
+- Ad photos (phase 5): up to 6 per ad, picked from the gallery with
+  preview, long-press-drag reorder (first photo is the cover) and
+  removal before publishing. Photos upload to Cloudinary's free
+  tier with an unsigned preset (`CloudinaryImageService`, hand-built
+  multipart over `dart:io` — no HTTP package, no API secret in the
+  app), with progress and one retry on transient failures. Uploads
+  are all-or-nothing: if any photo fails, the ad is not published
+  or updated and the user retries with the photos intact. The ad
+  document stores the ordered `images` list plus `image` (first
+  photo) for older readers; details show a real carousel/gallery
+  and cards show the cover. Profile photo uploads the same way.
+  `firebase_storage` was removed: nothing used it any more.
 - `firestore.rules` now also covers `swapRequests`: sender-only
   create, parties-only read, status-only transitions
   (receiver accepts/rejects, sender cancels), no client deletes,
   plus the narrow accepted-swap ad-marking update. The updated
-  rules still need publishing in the Firebase console.
+  rules were published in the Firebase console.
 
 Known limitations, honestly:
 
-- Cloud Storage is **not** enabled on the new project (it requires
-  the paid Blaze plan, and nothing paid is used). The existing
-  ad-image upload path is unchanged in code, but publishing an ad
-  with a photo will fail at the upload step until Storage is
-  enabled or another image route is chosen. Browsing, search,
-  favorites, profile and notifications do not depend on it.
+- Firebase Cloud Storage is **not** enabled (it requires the paid
+  Blaze plan; nothing paid is used) — images live on Cloudinary's
+  free tier instead. Honest limits of unsigned uploads: anyone who
+  extracts the cloud name + preset from the app could upload to the
+  account (the preset pins the folder and jpg/png/webp formats,
+  and the app caps photos at 6 per ad / 10 MB each, but quota
+  abuse is possible on a free account); photos removed from an ad
+  or uploaded before a later failure stay in Cloudinary
+  unreferenced, because unsigned clients cannot delete. Signed
+  uploads would need a backend and are out of scope.
 - Release builds still sign with the debug key; real signing is a
   release-phase step.
 - Firestore rules and the category seed are files in this repo;

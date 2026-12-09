@@ -155,5 +155,21 @@
   "adDeleted": "Ad deleted",
   "save": "Save",
   "cancel": "Cancel",
-  "imageUnchangedNote": "The photo stays as it is for now."
+  "adPhotos": "Ad photos",
+  "adPhotosHint": "Up to 6 photos. The first is the cover — long-press and drag to reorder.",
+  "coverPhoto": "Cover",
+  "removePhoto": "Remove photo",
+  "uploadingPhotos": "Uploading photos {done}/{total}…",
+  "@uploadingPhotos": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photoUploadFailed": "Photo upload failed, nothing was saved. Check your connection and try again.",
+  "profilePhotoUpdated": "Profile photo updated"
 }

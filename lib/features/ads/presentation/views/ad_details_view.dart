@@ -21,9 +21,16 @@ import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 
-class AdDetailsView extends StatelessWidget {
+class AdDetailsView extends StatefulWidget {
   const AdDetailsView({super.key});
   static const String routeName = AppPaths.adDetails;
+
+  @override
+  State<AdDetailsView> createState() => _AdDetailsViewState();
+}
+
+class _AdDetailsViewState extends State<AdDetailsView> {
+  int _imageIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -46,40 +53,54 @@ class AdDetailsView extends StatelessWidget {
                       alignment: Alignment.bottomCenter,
                       children: [
                         CarouselSlider(
-                          items: List.generate(
-                            3,
-                            (index) => Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: InkWell(
-                                onTap: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    AdImageView.routeName,
-                                    arguments: ScreenArgs(
-                                      adsModel: ads,
-                                      productModel: screenArgs.productModel,
-                                      categoryMainModel:
-                                          screenArgs.categoryMainModel,
-                                    ),
-                                  );
-                                },
-                                child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: AppNetworkImage(
-                                      imageUrl: ads.image,
-                                      width: 105,
-                                      fit: BoxFit.fill,
-                                    )),
+                          items: [
+                            for (final (index, url) in ads.allImages.indexed)
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: InkWell(
+                                  onTap: () {
+                                    Navigator.pushNamed(
+                                      context,
+                                      AdImageView.routeName,
+                                      arguments: ScreenArgs(
+                                        adsModel: ads,
+                                        productModel: screenArgs.productModel,
+                                        categoryMainModel:
+                                            screenArgs.categoryMainModel,
+                                        imageIndex: index,
+                                      ),
+                                    );
+                                  },
+                                  child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: AppNetworkImage(
+                                        imageUrl: url,
+                                        width: 105,
+                                        fit: BoxFit.cover,
+                                      )),
+                                ),
                               ),
-                            ),
-                          ),
+                            if (ads.allImages.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: const AppNetworkImage(
+                                    imageUrl: '',
+                                    width: 105,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                          ],
                           options: CarouselOptions(
                             height: 300,
                             enlargeCenterPage: false,
                             disableCenter: true,
                             viewportFraction: 0.7,
-                            autoPlay: true,
-                            autoPlayCurve: Curves.fastOutSlowIn,
+                            enableInfiniteScroll: ads.allImages.length > 1,
+                            onPageChanged: (index, _) =>
+                                setState(() => _imageIndex = index),
                           ),
                         ),
                       ],
@@ -359,12 +380,16 @@ class AdDetailsView extends StatelessWidget {
                       shape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        AppIcon(
+                        const AppIcon(
                           AppAssets.iconCamera,
                         ),
-                        Text('1/2')
+                        Text(
+                          ads.allImages.isEmpty
+                              ? '0/0'
+                              : '${_imageIndex + 1}/${ads.allImages.length}',
+                        )
                       ],
                     ),
                   ),
