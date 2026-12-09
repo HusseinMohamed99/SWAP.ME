@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31) backup rules. No exclusions: the default
+     backup behaviour is preserved. Declared with tools:targetApi="31"
+     in AndroidManifest.xml so lint does not flag the attribute as
+     unused on minSdk 24. -->
+<data-extraction-rules>
+    <cloud-backup />
+    <device-transfer />
+</data-extraction-rules>
