@@ -369,4 +369,118 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wantsToSwapWith => 'عايز يبدّل بـ:';
+
+  @override
+  String get swapRequests => 'طلبات المقايضة';
+
+  @override
+  String get incomingRequests => 'واردة';
+
+  @override
+  String get outgoingRequests => 'صادرة';
+
+  @override
+  String get noIncomingRequests => 'لا طلبات واردة بعد';
+
+  @override
+  String get noIncomingRequestsBody =>
+      'لما حد يعرض مقايضة على إعلان من إعلاناتك هيظهر هنا.';
+
+  @override
+  String get noOutgoingRequests => 'لا طلبات صادرة بعد';
+
+  @override
+  String get noOutgoingRequestsBody =>
+      'الطلبات اللي تبعتها من صفحة إعلان هتظهر هنا.';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get cancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get statusPending => 'قيد الانتظار';
+
+  @override
+  String get statusAccepted => 'مقبول';
+
+  @override
+  String get statusRejected => 'مرفوض';
+
+  @override
+  String get statusCancelled => 'ملغي';
+
+  @override
+  String get adAvailable => 'متاح';
+
+  @override
+  String get adSwapped => 'تمت مقايضته';
+
+  @override
+  String get yourAd => 'إعلانك';
+
+  @override
+  String get alreadySwapped => 'تمت مقايضته بالفعل';
+
+  @override
+  String get chooseYourAd => 'اختر إعلانك اللي هتعرضه';
+
+  @override
+  String get swapMessageHint => 'رسالة (اختياري)';
+
+  @override
+  String get sendRequest => 'إرسال الطلب';
+
+  @override
+  String get requestSent => 'تم إرسال طلب المقايضة';
+
+  @override
+  String get requestFailed => 'تعذر إرسال الطلب، حاول تاني';
+
+  @override
+  String get noAdsToOffer =>
+      'معندكش إعلانات متاحة تعرضها بعد. انشر إعلان الأول.';
+
+  @override
+  String get offeredInExchange => 'معروض مقابل';
+
+  @override
+  String get swapRequestAccepted => 'تم قبول الطلب، والإعلانين بقوا مُقايَضين';
+
+  @override
+  String get swapRequestRejected => 'تم رفض الطلب';
+
+  @override
+  String get swapRequestCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get editAd => 'تعديل الإعلان';
+
+  @override
+  String get deleteAd => 'حذف الإعلان';
+
+  @override
+  String get deleteAdConfirmTitle => 'تحذف الإعلان ده؟';
+
+  @override
+  String get deleteAdConfirmBody => 'الإعلان هيتمسح نهائيًا ومش هيترجع.';
+
+  @override
+  String get adUpdated => 'تم تحديث الإعلان';
+
+  @override
+  String get adDeleted => 'تم حذف الإعلان';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get imageUnchangedNote => 'الصورة هتفضل زي ما هي دلوقتي.';
 }

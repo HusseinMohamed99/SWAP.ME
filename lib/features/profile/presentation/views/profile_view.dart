@@ -21,6 +21,7 @@ import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
+import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
@@ -212,6 +213,22 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
                 onTap: () =>
                     Navigator.pushNamed(context, FavoritesView.routeName),
+              ),
+            ),
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconSwap,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.swapRequests),
+                trailing: AppIcon(
+                  AppAssets.iconChevronDown,
+                  color: context.colors.muted,
+                ),
+                onTap: () =>
+                    Navigator.pushNamed(context, SwapRequestsView.routeName),
               ),
             ),
             Gaps.h20,

@@ -131,3 +131,55 @@ class GetNotificationsErrorState extends SwapStates {
 class MarkNotificationReadState extends SwapStates {}
 
 class AdsSearchChangedState extends SwapStates {}
+
+// ---- Phase 4: swap requests, ad status, edit/delete my ads ----
+
+class GetSwapRequestsLoadingState extends SwapStates {}
+
+class GetSwapRequestsSuccessState extends SwapStates {}
+
+class GetSwapRequestsErrorState extends SwapStates {
+  final String error;
+
+  GetSwapRequestsErrorState(this.error);
+}
+
+class SendSwapRequestLoadingState extends SwapStates {}
+
+class SendSwapRequestSuccessState extends SwapStates {}
+
+class SendSwapRequestErrorState extends SwapStates {
+  final String error;
+
+  SendSwapRequestErrorState(this.error);
+}
+
+class RespondSwapRequestLoadingState extends SwapStates {}
+
+class RespondSwapRequestSuccessState extends SwapStates {}
+
+class RespondSwapRequestErrorState extends SwapStates {
+  final String error;
+
+  RespondSwapRequestErrorState(this.error);
+}
+
+class UpdateAdLoadingState extends SwapStates {}
+
+class UpdateAdSuccessState extends SwapStates {}
+
+class UpdateAdErrorState extends SwapStates {
+  final String error;
+
+  UpdateAdErrorState(this.error);
+}
+
+class DeleteAdLoadingState extends SwapStates {}
+
+class DeleteAdSuccessState extends SwapStates {}
+
+class DeleteAdErrorState extends SwapStates {
+  final String error;
+
+  DeleteAdErrorState(this.error);
+}

@@ -11,6 +11,12 @@ import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/core/widgets/buttons/app_button.dart';
+import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
+import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
+import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 
 class MyAdsView extends StatelessWidget {
   const MyAdsView({super.key});
@@ -43,15 +49,33 @@ class MyAdsView extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: context.l10n.swapRequests,
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      SwapRequestsView.routeName,
+                    ),
+                    icon: AppIcon(
+                      AppAssets.iconSwap,
+                      color: context.colors.accent,
+                    ),
+                  ),
                 ],
               ),
               Expanded(
-                child: ListView.separated(
-                  itemCount: cubit.userAds.length,
-                  separatorBuilder: (context, index) => SizedBox(height: 10),
-                  itemBuilder: (context, index) =>
-                      (buildAdsItem(context, cubit.userAds[index])),
-                ),
+                child: cubit.userAds.isEmpty
+                    ? AppEmptyView(
+                        iconPath: AppAssets.iconAdsBox,
+                        title: context.l10n.noAdsToOffer,
+                      )
+                    : ListView.separated(
+                        itemCount: cubit.userAds.length,
+                        separatorBuilder: (context, index) =>
+                            SizedBox(height: 10),
+                        itemBuilder: (context, index) =>
+                            (buildAdsItem(context, cubit.userAds[index])),
+                      ),
               ),
             ],
           ),
@@ -104,6 +128,8 @@ class MyAdsView extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(height: 6),
+                                AdStatusChip(ad: adsModel),
+                                SizedBox(height: 6),
                                 Row(
                                   children: [
                                     AppIcon(
@@ -146,48 +172,60 @@ class MyAdsView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            width: 60,
-                            padding: const EdgeInsets.all(2),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: context.colors.background,
+                          InkWell(
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              EditAdView.routeName,
+                              arguments: adsModel,
                             ),
-                            child: Column(
-                              children: [
-                                AppIcon(AppAssets.iconEdit,
-                                    color: context.colors.muted),
-                                Text(
-                                  context.l10n.edit,
-                                  style: GoogleFonts.cairo(
-                                    color: context.colors.muted,
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              width: 60,
+                              padding: const EdgeInsets.all(2),
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: context.colors.background,
+                              ),
+                              child: Column(
+                                children: [
+                                  AppIcon(AppAssets.iconEdit,
+                                      color: context.colors.muted),
+                                  Text(
+                                    context.l10n.edit,
+                                    style: GoogleFonts.cairo(
+                                      color: context.colors.muted,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                          Container(
-                            width: 60,
-                            padding: const EdgeInsets.all(2),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: context.colors.background,
-                            ),
-                            child: Column(
-                              children: [
-                                AppIcon(
-                                  AppAssets.iconTrash,
-                                  color: context.colors.error,
-                                ),
-                                Text(
-                                  context.l10n.delete,
-                                  style: GoogleFonts.cairo(
+                          InkWell(
+                            onTap: () => _confirmDelete(context, adsModel),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              width: 60,
+                              padding: const EdgeInsets.all(2),
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: context.colors.background,
+                              ),
+                              child: Column(
+                                children: [
+                                  AppIcon(
+                                    AppAssets.iconTrash,
                                     color: context.colors.error,
                                   ),
-                                ),
-                              ],
+                                  Text(
+                                    context.l10n.delete,
+                                    style: GoogleFonts.cairo(
+                                      color: context.colors.error,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           Container(
@@ -272,4 +310,35 @@ class MyAdsView extends StatelessWidget {
       },
     );
   }
+}
+
+/// Delete confirmation for one of my ads; deletion itself is in
+/// SwapCubit.deleteAd and the Firestore rules keep it owner-only.
+void _confirmDelete(BuildContext context, AdsModel ad) {
+  final l10n = context.l10n;
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.deleteAdConfirmTitle),
+      content: Text(l10n.deleteAdConfirmBody),
+      actions: [
+        AppButton.text(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(dialogContext),
+        ),
+        AppButton.destructive(
+          label: l10n.delete,
+          onPressed: () async {
+            Navigator.pop(dialogContext);
+            final deleted = await SwapCubit.get(context).deleteAd(ad);
+            if (!context.mounted) return;
+            showAppToast(
+              text: deleted ? l10n.adDeleted : l10n.somethingWentWrong,
+              state: deleted ? AppToastState.success : AppToastState.error,
+            );
+          },
+        ),
+      ],
+    ),
+  );
 }

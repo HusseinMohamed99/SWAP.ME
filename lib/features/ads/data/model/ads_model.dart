@@ -12,6 +12,10 @@ class AdsModel {
   String swapProductName;
   String dateTime;
 
+  /// 'available' or 'swapped'. Ads created before phase 4 have no
+  /// stored status and read back as available.
+  String status;
+
   AdsModel({
     this.adId = '',
     this.iD = '',
@@ -23,7 +27,11 @@ class AdsModel {
     this.swapCategoryName = '',
     this.swapProductName = '',
     required this.dateTime,
+    this.status = 'available',
   });
+
+  bool get isSwapped => status == 'swapped';
+  bool get isAvailable => !isSwapped;
 
   AdsModel.fromFireStore(Map<String, dynamic> data)
       : this(
@@ -37,6 +45,7 @@ class AdsModel {
           swapCategoryName: data['swapCategoryName']?.toString() ?? '',
           swapProductName: data['swapProductName']?.toString() ?? '',
           dateTime: data['dateTime']?.toString() ?? '',
+          status: data['status']?.toString() ?? 'available',
         );
 
   Map<String, dynamic> toFireStore() {
@@ -51,6 +60,7 @@ class AdsModel {
       'swapCategoryName': swapCategoryName,
       'swapProductName': swapProductName,
       'dateTime': dateTime,
+      'status': status,
     };
   }
 

@@ -31,6 +31,10 @@ abstract final class AppConstants {
   /// Consumed by: SwapCubit notifications loading.
   static const String notificationsSubcollection = 'notifications';
 
+  /// Firestore collection of swap requests between two users.
+  /// Consumed by: SwapCubit swap-request loading/sending/responding.
+  static const String swapRequestsCollection = 'swapRequests';
+
   /// Firebase Storage folder for ad images.
   /// Consumed by: SwapCubit image upload.
   static const String adsImagesFolder = 'adsImage';

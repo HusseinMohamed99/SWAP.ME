@@ -15,6 +15,11 @@ import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
+import 'package:swap_me/core/auth/app_session.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
+import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
+import 'package:swap_me/features/ads/data/model/ads_model.dart';
 
 class AdDetailsView extends StatelessWidget {
   const AdDetailsView({super.key});
@@ -162,11 +167,19 @@ class AdDetailsView extends StatelessWidget {
                             ],
                           ),
                           SizedBox(height: 130),
+                          AdStatusChip(ad: ads),
+                          Gaps.h12,
                           AppButton.accent(
                             iconPath: AppAssets.iconSwap,
-                            label: context.l10n.requestSwap,
-                            // Swap requests arrive in a later phase.
-                            onPressed: () {},
+                            label: ads.isSwapped
+                                ? context.l10n.alreadySwapped
+                                : ads.iD == AppSession.userId
+                                    ? context.l10n.yourAd
+                                    : context.l10n.requestSwap,
+                            onPressed:
+                                (ads.isSwapped || ads.iD == AppSession.userId)
+                                    ? null
+                                    : () => _showSwapRequestSheet(context, ads),
                           ),
                         ],
                       ),
@@ -406,4 +419,124 @@ class AdDetailsView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Bottom sheet to send a swap request for [targetAd]: pick one of
+/// my available ads to offer, add an optional message, send. The
+/// receiver gets the request in «طلبات المقايضة» and a notification.
+void _showSwapRequestSheet(BuildContext context, AdsModel targetAd) {
+  final cubit = SwapCubit.get(context);
+  if (cubit.userAds.isEmpty) {
+    cubit.getMyAdsData(AppSession.userId);
+  }
+  AdsModel? offered;
+  final messageController = TextEditingController();
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      return StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final l10n = sheetContext.l10n;
+          final myAvailableAds =
+              cubit.userAds.where((ad) => ad.isAvailable).toList();
+          return Padding(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.chooseYourAd, style: sheetContext.textStyles.title),
+                Gaps.h12,
+                if (myAvailableAds.isEmpty)
+                  Text(
+                    l10n.noAdsToOffer,
+                    style: sheetContext.textStyles.body
+                        .copyWith(color: sheetContext.colors.muted),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 260),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: myAvailableAds.length,
+                      separatorBuilder: (_, __) => Gaps.h8,
+                      itemBuilder: (context, index) {
+                        final ad = myAvailableAds[index];
+                        final selected = offered?.adId == ad.adId;
+                        return Material(
+                          color: selected
+                              ? sheetContext.colors.accent
+                                  .withValues(alpha: 0.14)
+                              : sheetContext.colors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          child: ListTile(
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: AppNetworkImage(
+                                imageUrl: ad.image,
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            title: Text(ad.name),
+                            subtitle: Text(
+                              [ad.categoryName, ad.productName]
+                                  .where((value) => value.isNotEmpty)
+                                  .join(' • '),
+                            ),
+                            trailing: selected
+                                ? AppIcon(
+                                    AppAssets.iconCheck,
+                                    color: sheetContext.colors.accent,
+                                  )
+                                : null,
+                            onTap: () => setSheetState(() => offered = ad),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                Gaps.h16,
+                AppTextField(
+                  controller: messageController,
+                  maxLines: 2,
+                  hintText: l10n.swapMessageHint,
+                ),
+                Gaps.h16,
+                AppButton.accent(
+                  iconPath: AppAssets.iconSwap,
+                  label: l10n.sendRequest,
+                  isLoading: cubit.swapRequestSending,
+                  onPressed: offered == null
+                      ? null
+                      : () async {
+                          final sent = await cubit.sendSwapRequest(
+                            targetAd: targetAd,
+                            offeredAd: offered!,
+                            message: messageController.text,
+                          );
+                          if (!sheetContext.mounted) return;
+                          Navigator.pop(sheetContext);
+                          showAppToast(
+                            text: sent ? l10n.requestSent : l10n.requestFailed,
+                            state: sent
+                                ? AppToastState.success
+                                : AppToastState.error,
+                          );
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  ).whenComplete(messageController.dispose);
 }

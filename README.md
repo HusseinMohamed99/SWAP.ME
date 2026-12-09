@@ -96,6 +96,29 @@ completed the basics:
   seed (`tool/firestore_seed/categories.json`, 8 categories / 27
   sub-categories) that the owner enters once from the console.
 
+Phase 4 (the swap core) made barter real:
+
+- Swap requests: from another user's ad, offer one of your own
+  available ads plus an optional message. Requests live in
+  `swapRequests` (sender/receiver, both ads, message,
+  pending/accepted/rejected/cancelled, timestamps) and notify the
+  other party in their in-app inbox.
+- «طلبات المقايضة» screen (from the profile and My ads): incoming
+  requests can be accepted/rejected, outgoing pending ones
+  cancelled, with shimmer/empty/error states. Accepting marks both
+  ads `swapped`, which disables new requests on them; rejecting or
+  cancelling leaves both available. Ad status (`available` /
+  `swapped`) shows on cards and details, and the request button is
+  disabled on your own and on swapped ads.
+- My ads can be edited (texts, category/product, swap target; the
+  photo is untouched while image upload is pending) and deleted
+  after a confirmation.
+- `firestore.rules` now also covers `swapRequests`: sender-only
+  create, parties-only read, status-only transitions
+  (receiver accepts/rejects, sender cancels), no client deletes,
+  plus the narrow accepted-swap ad-marking update. The updated
+  rules still need publishing in the Firebase console.
+
 Known limitations, honestly:
 
 - Cloud Storage is **not** enabled on the new project (it requires
@@ -104,9 +127,6 @@ Known limitations, honestly:
   with a photo will fail at the upload step until Storage is
   enabled or another image route is chosen. Browsing, search,
   favorites, profile and notifications do not depend on it.
-- The "swap" button on ad details does not send a swap request yet
-  (phase 4); notifications therefore only fill once swap requests
-  (or console-created notices) exist.
 - Release builds still sign with the debug key; real signing is a
   release-phase step.
 - Firestore rules and the category seed are files in this repo;
