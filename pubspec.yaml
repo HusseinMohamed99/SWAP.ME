@@ -54,3 +54,9 @@ flutter:
       fonts:
         - asset: assets/fonts/ArbFONTS-FFShamelFamily-SansOneBold.ttf
         - asset: assets/fonts/ArbFONTS-FFShamelFamily-SansOneBook.ttf
+
+dependency_overrides:
+  # image_picker_android 0.8.13+25 pins flutter_plugin_android_lifecycle
+  # 2.0.15, whose Java uses PluginRegistry.Registrar removed from
+  # current Flutter; 2.0.35 is the compatible release.
+  flutter_plugin_android_lifecycle: ^2.0.35
