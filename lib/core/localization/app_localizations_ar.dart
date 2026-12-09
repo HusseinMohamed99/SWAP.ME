@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'SWAP.ME';
+  String get appTitle => 'بدّلها';
 
   @override
   String get home => 'الرئيسية';
@@ -40,4 +40,285 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get somethingWentWrong => 'حدث خطأ ما';
+
+  @override
+  String get welcomeTitle => 'مرحبًا بك في بدّلها';
+
+  @override
+  String get welcomeBody => 'بدّل حاجتك بحاجة غيرك، من غير ما تدفع';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get start => 'ابدأ';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get onboarding1Title => 'عندك حاجة مش محتاجها؟';
+
+  @override
+  String get onboarding1Body => 'اعرضها وبدّلها بحاجة تنفعك';
+
+  @override
+  String get onboarding2Title => 'تصفح الأقسام والإعلانات';
+
+  @override
+  String get onboarding2Body => 'هتلاقي حاجات كتير مستنية صاحب جديد';
+
+  @override
+  String get onboarding3Title => 'اطلب مقايضة';
+
+  @override
+  String get onboarding3Body => 'وتواصل مع صاحب الإعلان';
+
+  @override
+  String get onboarding4Title => 'بدّلها وخلاص';
+
+  @override
+  String get onboarding4Body => 'حاجتك القديمة ممكن تبقى كنز لغيرك';
+
+  @override
+  String get noData => 'لا توجد بيانات';
+
+  @override
+  String get noProductsYet => 'لا توجد منتجات بعد';
+
+  @override
+  String get signUpSuccess => 'تم إنشاء حسابك بنجاح';
+
+  @override
+  String get joinBaddilha => 'أدخل بياناتك للانضمام إلى بدّلها';
+
+  @override
+  String get enterFirstName => 'برجاء إدخال الاسم الأول';
+
+  @override
+  String get firstName => 'الاسم الأول';
+
+  @override
+  String get enterLastName => 'برجاء إدخال الاسم الأخير';
+
+  @override
+  String get lastName => 'الاسم الأخير';
+
+  @override
+  String get enterEmail => 'برجاء إدخال البريد الإلكتروني';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get enterPassword => 'برجاء إدخال كلمة المرور';
+
+  @override
+  String get passwordMismatch => 'كلمة المرور ليست متطابقة';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get enterBirthDate => 'برجاء إدخال تاريخ ميلادك';
+
+  @override
+  String get birthDate => 'تاريخ الميلاد';
+
+  @override
+  String get enterPhone => 'برجاء إدخال رقم الهاتف';
+
+  @override
+  String get phoneMustBe11 => 'يجب أن يكون رقم الهاتف مكونًا من 11 رقمًا';
+
+  @override
+  String get enterPhoneHint => 'أدخل رقم الهاتف';
+
+  @override
+  String get alreadyHaveAccount => 'هل لديك حساب؟ تسجيل الدخول الآن';
+
+  @override
+  String get signInSuccess => 'تم تسجيل الدخول بنجاح';
+
+  @override
+  String get signInBody => 'أدخل بياناتك لتسجيل الدخول إلى حسابك';
+
+  @override
+  String get forgotPasswordQ => 'هل نسيت كلمة السر؟';
+
+  @override
+  String get noAccount => 'ليس لديك حساب؟ أنشئ حسابًا';
+
+  @override
+  String get forgotPasswordTitle => 'هل نسيت كلمة السر؟';
+
+  @override
+  String get forgotPasswordBody =>
+      'سنرسل إليك رابطًا عبر البريد الإلكتروني لإعادة تعيين كلمة المرور';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get verifyEmailSent => 'تم إرسال إيميل تأكيد حسابك';
+
+  @override
+  String get verifyEmailTitle => 'قم بتأكيد بريدك الإلكتروني';
+
+  @override
+  String get verifyEmailBody =>
+      'تحقق من بريدك الإلكتروني وانقر على الرابط لتنشيط حسابك';
+
+  @override
+  String get didntReceiveCode => 'لم تستلم الرمز؟';
+
+  @override
+  String get homePage => 'الصفحة الرئيسية';
+
+  @override
+  String get adsLabel => 'الإعلانات:';
+
+  @override
+  String get anHourAgo => 'منذ ساعة';
+
+  @override
+  String get cairoEgypt => 'القاهرة، مصر';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get since => 'منذ';
+
+  @override
+  String get adCreatedSuccess => 'تم إنشاء إعلانك بنجاح';
+
+  @override
+  String get checkSomeData => 'تأكد من مراجعة بعض البيانات';
+
+  @override
+  String get postYourAd => 'ضع إعلانك';
+
+  @override
+  String get enterProductData => 'أدخل بيانات المنتج';
+
+  @override
+  String get addPhoto => 'أضف صورة';
+
+  @override
+  String get enterProductName => 'برجاء إدخال اسم المنتج';
+
+  @override
+  String get productName => 'اسم المنتج';
+
+  @override
+  String get enterField => 'برجاء إدخال الحقل';
+
+  @override
+  String get chooseCategory => 'اختر الفئة';
+
+  @override
+  String get chooseSection => 'اختر القسم';
+
+  @override
+  String get enterDescription => 'برجاء إدخال الوصف';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get enterSwapProductData => 'أدخل بيانات منتج المقايضة';
+
+  @override
+  String get chooseSwapCategory => 'اختر الفئة للمقايضة معها';
+
+  @override
+  String get publishAd => 'نشر الإعلان';
+
+  @override
+  String get addAdPhotoPlease => 'برجاء إضافة صورة للإعلان';
+
+  @override
+  String get mainDetails => 'التفاصيل الرئيسية';
+
+  @override
+  String get section => 'القسم';
+
+  @override
+  String get subSection => 'القسم الفرعي';
+
+  @override
+  String get ratingZero => 'التقييم (0.0)';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get theme => 'المظهر';
+
+  @override
+  String get lightTheme => 'فاتح';
+
+  @override
+  String get darkTheme => 'غامق';
+
+  @override
+  String get systemTheme => 'حسب النظام';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get noNotificationsYet => 'لا توجد تنبيهات بعد';
+
+  @override
+  String get noNotificationsBody => 'طلبات المقايضة والتنبيهات هتظهر هنا';
+
+  @override
+  String get profileGuest => 'زائر بدّلها';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get now => 'الآن';
+
+  @override
+  String get minutesUnit => 'دقائق';
+
+  @override
+  String get hoursUnit => 'ساعات';
+
+  @override
+  String get daysUnit => 'أيام';
+
+  @override
+  String get requestSwap => 'اطلب مقايضة';
+
+  @override
+  String get searchHint => 'بتدور على إيه؟';
+
+  @override
+  String get allCategories => 'الكل';
 }

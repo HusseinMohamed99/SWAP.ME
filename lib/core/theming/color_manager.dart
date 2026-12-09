@@ -4,31 +4,36 @@ import 'package:swap_me/core/theming/app_colors.dart';
 /// The single place raw color values exist in SWAP.ME.
 ///
 /// Everything else consumes semantic tokens via `context.colors`.
-/// Light values preserve the app's original 2023 palette (deep blue
-/// primary on a light grey background); dark is its counterpart for
-/// the theme preference, even though no toggle UI exists yet.
 abstract final class ColorManager {
+  /// Approved «بدّلها» identity palette, sampled from the 3D logo:
+  /// navy night, hand blue, electric blue primary, violet action.
   static const AppColors light = AppColors(
-    background: Color(0xFFF5F5F5),
+    background: Color(0xFFEEF2FF),
     surface: Color(0xFFFFFFFF),
-    onSurface: Color(0xFF000000),
-    primary: Color(0xFF004A86),
+    onSurface: Color(0xFF141736),
+    primary: Color(0xFF2F6BFF),
     onPrimary: Color(0xFFFFFFFF),
-    border: Color(0xFF989696),
-    muted: Color(0xFF989696),
+    secondary: Color(0xFF5B8DEF),
+    accent: Color(0xFF7B4CF0),
+    navy: Color(0xFF0E0F4F),
+    border: Color(0xFFD6DEFA),
+    muted: Color(0xFF626A94),
     error: Color(0xFFD32F2F),
     success: Color(0xFF2E7D32),
     warning: Color(0xFFF9A825),
   );
 
   static const AppColors dark = AppColors(
-    background: Color(0xFF101418),
-    surface: Color(0xFF1A2027),
-    onSurface: Color(0xFFF5F5F5),
-    primary: Color(0xFF5EA8D3),
-    onPrimary: Color(0xFF06283D),
-    border: Color(0xFF3A444E),
-    muted: Color(0xFF9AA7B1),
+    background: Color(0xFF070A24),
+    surface: Color(0xFF12163D),
+    onSurface: Color(0xFFEEF2FF),
+    primary: Color(0xFF5B8DEF),
+    onPrimary: Color(0xFFFFFFFF),
+    secondary: Color(0xFF8FB2FF),
+    accent: Color(0xFF9B74FF),
+    navy: Color(0xFF0E0F4F),
+    border: Color(0xFF2A3170),
+    muted: Color(0xFFA7AFD9),
     error: Color(0xFFEF9A9A),
     success: Color(0xFF81C784),
     warning: Color(0xFFFFD54F),

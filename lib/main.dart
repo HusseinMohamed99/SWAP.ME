@@ -68,6 +68,8 @@ class MyApp extends StatelessWidget {
           ]);
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            onGenerateTitle: (context) =>
+                AppLocalizations.of(context)!.appTitle,
             themeMode: preferences.themeMode,
             theme: ThemingManager.light,
             darkTheme: ThemingManager.dark,

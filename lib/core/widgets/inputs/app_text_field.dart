@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 /// The app's text field, in the HayahBook core style: the API mirrors
 /// Flutter's own parameter names as optionals, and every style value
@@ -15,7 +16,7 @@ class AppTextField extends StatelessWidget {
     this.hintText,
     this.labelText,
     this.obscureText = false,
-    this.suffixIcon,
+    this.suffixIconPath,
     this.onSuffixPressed,
     this.onTap,
     this.onChanged,
@@ -32,7 +33,7 @@ class AppTextField extends StatelessWidget {
   final String? hintText;
   final String? labelText;
   final bool obscureText;
-  final IconData? suffixIcon;
+  final String? suffixIconPath;
   final VoidCallback? onSuffixPressed;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
@@ -46,7 +47,7 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           borderSide: BorderSide(color: color),
         );
     return TextFormField(
@@ -65,20 +66,20 @@ class AppTextField extends StatelessWidget {
       style: context.textStyles.title.copyWith(color: colors.onSurface),
       decoration: InputDecoration(
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 8, 20),
-        fillColor: colors.surface.withValues(alpha: 0.3),
+        fillColor: colors.surface,
         filled: true,
         hintText: hintText,
         hintStyle: context.textStyles.body.copyWith(color: colors.muted),
         labelText: labelText,
         labelStyle: context.textStyles.body.copyWith(color: colors.primary),
-        suffixIcon: suffixIcon == null
+        suffixIcon: suffixIconPath == null
             ? null
             : IconButton(
                 padding: EdgeInsets.zero,
                 onPressed: onSuffixPressed,
-                icon: Icon(suffixIcon, color: colors.muted, size: 24),
+                icon: AppIcon(suffixIconPath!, color: colors.muted, size: 24),
               ),
-        focusedBorder: border(colors.onSurface),
+        focusedBorder: border(colors.primary),
         enabledBorder: border(colors.border),
         errorBorder: border(colors.error),
         focusedErrorBorder: border(colors.error),

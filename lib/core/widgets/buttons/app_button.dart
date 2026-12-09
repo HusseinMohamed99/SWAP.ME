@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/loaders/app_loading_indicator.dart';
 
 /// Visual variants of [AppButton].
-enum AppButtonVariant { primary, secondary, outlined, text, destructive }
+enum AppButtonVariant {
+  primary,
+  accent,
+  secondary,
+  outlined,
+  text,
+  destructive
+}
 
 /// The app's button, in the HayahBook core style: enum variants with
 /// named constructors fixing the variant, [label] and [onPressed]
@@ -19,15 +27,27 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.iconPath,
     this.width,
     this.height = 48,
   }) : variant = AppButtonVariant.primary;
+
+  const AppButton.accent({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.isLoading = false,
+    this.iconPath,
+    this.width,
+    this.height = 48,
+  }) : variant = AppButtonVariant.accent;
 
   const AppButton.secondary({
     super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.iconPath,
     this.width,
     this.height = 48,
   }) : variant = AppButtonVariant.secondary;
@@ -37,6 +57,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.iconPath,
     this.width,
     this.height = 48,
   }) : variant = AppButtonVariant.outlined;
@@ -46,6 +67,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.iconPath,
     this.width,
     this.height = 48,
   }) : variant = AppButtonVariant.text;
@@ -55,6 +77,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.iconPath,
     this.width,
     this.height = 48,
   }) : variant = AppButtonVariant.destructive;
@@ -63,6 +86,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final bool isLoading;
+  final String? iconPath;
   final double? width;
   final double height;
 
@@ -71,6 +95,7 @@ class AppButton extends StatelessWidget {
     final colors = context.colors;
     final (background, foreground, border) = switch (variant) {
       AppButtonVariant.primary => (colors.primary, colors.onPrimary, null),
+      AppButtonVariant.accent => (colors.accent, colors.onPrimary, null),
       AppButtonVariant.secondary => (colors.surface, colors.primary, null),
       AppButtonVariant.outlined => (
           Colors.transparent,
@@ -90,18 +115,29 @@ class AppButton extends StatelessWidget {
         disabledColor: background.withValues(alpha: 0.5),
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           side: border == null ? BorderSide.none : BorderSide(color: border),
         ),
         child: isLoading
             ? AppLoadingIndicator(size: 20, color: foreground)
-            : Text(
-                label,
-                textAlign: TextAlign.center,
-                style: context.textStyles.title.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.bold,
-                ),
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (iconPath != null) ...[
+                    AppIcon(iconPath!, size: 22, color: foreground),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: context.textStyles.title.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
       ),
     );

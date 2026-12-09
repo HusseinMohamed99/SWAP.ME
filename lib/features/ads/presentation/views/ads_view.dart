@@ -14,6 +14,9 @@ import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class AdsView extends StatelessWidget {
   const AdsView({super.key});
@@ -25,7 +28,7 @@ class AdsView extends StatelessWidget {
         ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
     final product = screenArgs?.productModel;
     if (screenArgs == null || product == null) {
-      return const Scaffold(body: Center(child: Text('لا توجد بيانات')));
+      return Scaffold(body: Center(child: Text(context.l10n.noData)));
     }
     return BlocConsumer<SwapCubit, SwapStates>(
       listener: (context, state) {},
@@ -38,8 +41,8 @@ class AdsView extends StatelessWidget {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
+                icon: AppIcon(
+                  AppAssets.iconBack,
                 ),
               ),
             ],
@@ -75,7 +78,7 @@ class AdsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = SwapCubit.get(context);
     if (cubit.adsNewModel.isEmpty) {
-      return const Center(child: Text('لا توجد إعلانات بعد'));
+      return Center(child: Text(context.l10n.noAdsYet));
     }
     return ListView.separated(
       itemBuilder: (context, index) {
@@ -158,12 +161,12 @@ class AdsItem extends StatelessWidget {
                               SizedBox(height: 6),
                               Row(
                                 children: [
-                                  const Icon(
-                                    Icons.watch_later_outlined,
+                                  AppIcon(
+                                    AppAssets.iconClock,
                                   ),
                                   SizedBox(width: 5),
                                   Text(
-                                    'منذ ${AppDateFormatter.daysBetween(DateTime.tryParse(adsModel.dateTime) ?? DateTime.now())}',
+                                    '${context.l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(adsModel.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
                                     style: GoogleFonts.cairo(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400,
@@ -173,12 +176,12 @@ class AdsItem extends StatelessWidget {
                               ),
                               Row(
                                 children: [
-                                  const Icon(
-                                    Icons.location_on_outlined,
+                                  AppIcon(
+                                    AppAssets.iconLocation,
                                   ),
                                   SizedBox(width: 5),
                                   Text(
-                                    'مصر، القاهرة',
+                                    context.l10n.cairoEgypt,
                                     style: GoogleFonts.cairo(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400,
@@ -201,8 +204,8 @@ class AdsItem extends StatelessWidget {
                                   Gaps.w20,
                                   IconButton(
                                     onPressed: () {},
-                                    icon: const Icon(
-                                      Icons.favorite_border,
+                                    icon: AppIcon(
+                                      AppAssets.iconHeart,
                                     ),
                                   ),
                                 ],

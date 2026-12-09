@@ -14,6 +14,9 @@ import 'package:swap_me/features/auth/presentation/controller/sign_up_cubit.dart
 import 'package:swap_me/features/auth/presentation/controller/sign_up_state.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/auth/app_session.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class SignUpView extends StatelessWidget {
   const SignUpView({super.key});
@@ -35,7 +38,7 @@ class SignUpView extends StatelessWidget {
         listener: (context, state) {
           if (state is UserCreateSuccessState) {
             showAppToast(
-              text: 'تم إنشاء حسابك بنجاح',
+              text: context.l10n.signUpSuccess,
               state: AppToastState.success,
             );
             CachingHelper.saveString(AppConstants.userIdCacheKey, state.uid)
@@ -61,8 +64,8 @@ class SignUpView extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
+                  icon: AppIcon(
+                    AppAssets.iconBack,
                   ),
                 ),
               ],
@@ -77,12 +80,12 @@ class SignUpView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'انشاء حساب',
+                        context.l10n.signUp,
                         style: Theme.of(context).textTheme.displayMedium,
                       ),
                       SizedBox(height: 15),
                       Text(
-                        'أدخل بياناتك للانضمام إلى قايضني',
+                        context.l10n.joinBaddilha,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Gaps.h20,
@@ -91,12 +94,12 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.name,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال الاسم الأول';
+                            return context.l10n.enterFirstName;
                           }
                           return null;
                         },
-                        hintText: 'الاسم الاول',
-                        suffixIcon: Icons.supervised_user_circle_sharp,
+                        hintText: context.l10n.firstName,
+                        suffixIconPath: AppAssets.iconPerson,
                         onSuffixPressed: () {},
                       ),
                       SizedBox(height: 26),
@@ -105,12 +108,12 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.name,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال الاسم الأخير';
+                            return context.l10n.enterLastName;
                           }
                           return null;
                         },
-                        hintText: 'الاسم الاخير',
-                        suffixIcon: Icons.person,
+                        hintText: context.l10n.lastName,
+                        suffixIconPath: AppAssets.iconPerson,
                       ),
                       SizedBox(height: 26),
                       AppTextField(
@@ -118,12 +121,12 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.emailAddress,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال البريد الإلكترونى';
+                            return context.l10n.enterEmail;
                           }
                           return null;
                         },
-                        hintText: 'البريد الالكتروني',
-                        suffixIcon: Icons.alternate_email_outlined,
+                        hintText: context.l10n.email,
+                        suffixIconPath: AppAssets.iconMail,
                         onSuffixPressed: () {},
                       ),
                       SizedBox(height: 26),
@@ -132,20 +135,22 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.visiblePassword,
                         validator: (String? value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'برجاء إدخال كلمة المرور';
+                            return context.l10n.enterPassword;
                           } else if (passwordController.text.trim() !=
                               confirmPasswordController.text.trim()) {
-                            return "كلمة المرور ليست متطابقة";
+                            return context.l10n.passwordMismatch;
                           }
 
                           return null;
                         },
-                        suffixIcon: SignUpCubit.get(context).suffix,
+                        suffixIconPath: SignUpCubit.get(context).isPassword
+                            ? AppAssets.iconEye
+                            : AppAssets.iconEyeOff,
                         obscureText: SignUpCubit.get(context).isPassword,
                         onSuffixPressed: () {
                           SignUpCubit.get(context).showPassword();
                         },
-                        hintText: 'كلمه المرور',
+                        hintText: context.l10n.password,
                       ),
                       SizedBox(height: 26),
                       AppTextField(
@@ -153,20 +158,22 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.visiblePassword,
                         validator: (String? value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'تأكيد كلمة المرور';
+                            return context.l10n.confirmPassword;
                           } else if (passwordController.text.trim() !=
                               confirmPasswordController.text.trim()) {
-                            return "كلمة المرور ليست متطابقة";
+                            return context.l10n.passwordMismatch;
                           }
 
                           return null;
                         },
-                        suffixIcon: SignUpCubit.get(context).suffix,
+                        suffixIconPath: SignUpCubit.get(context).isPassword
+                            ? AppAssets.iconEye
+                            : AppAssets.iconEyeOff,
                         obscureText: SignUpCubit.get(context).isPassword,
                         onSuffixPressed: () {
                           SignUpCubit.get(context).showPassword();
                         },
-                        hintText: 'تأكيد كلمه المرور',
+                        hintText: context.l10n.confirmPassword,
                       ),
                       SizedBox(height: 26),
                       AppTextField(
@@ -174,11 +181,11 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.datetime,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال تاريخ ميلادك';
+                            return context.l10n.enterBirthDate;
                           }
                           return null;
                         },
-                        suffixIcon: Icons.keyboard_arrow_down,
+                        suffixIconPath: AppAssets.iconCalendar,
                         onSuffixPressed: () {
                           showDatePicker(
                             context: context,
@@ -191,7 +198,7 @@ class SignUpView extends StatelessWidget {
                                 DateFormat.yMMMd().format(value!);
                           });
                         },
-                        hintText: 'تاريخ الميلاد',
+                        hintText: context.l10n.birthDate,
                       ),
                       SizedBox(height: 26),
                       AppTextField(
@@ -199,15 +206,15 @@ class SignUpView extends StatelessWidget {
                         keyboardType: TextInputType.phone,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال رقم الهاتف';
+                            return context.l10n.enterPhone;
                           } else if (value.length != 11) {
-                            return 'يجب ان يكون رقم الهاتف مكون من 11 رقم';
+                            return context.l10n.phoneMustBe11;
                           } else {
                             return null;
                           }
                         },
-                        suffixIcon: Icons.phone,
-                        hintText: 'ادخل رقم الهاتف',
+                        suffixIconPath: AppAssets.iconPhone,
+                        hintText: context.l10n.enterPhoneHint,
                         onSuffixPressed: () {},
                       ),
                       SizedBox(height: 26),
@@ -230,7 +237,7 @@ class SignUpView extends StatelessWidget {
                               dateTimeController.clear();
                             }
                           },
-                          label: 'تسجيل الدخول'),
+                          label: context.l10n.signIn),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 19),
@@ -243,7 +250,7 @@ class SignUpView extends StatelessWidget {
                                     routeName: SignInView.routeName);
                               },
                               child: Text(
-                                'هل لديك حساب ؟  تسجيل الدخول الان',
+                                context.l10n.alreadyHaveAccount,
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,

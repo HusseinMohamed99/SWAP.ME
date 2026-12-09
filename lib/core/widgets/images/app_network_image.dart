@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 /// Network image that is cached, shows a shimmer placeholder while
 /// loading, and shows an icon instead of a broken image on error
@@ -23,7 +25,7 @@ class AppNetworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (imageUrl.trim().isEmpty) {
-      return _placeholder(context, icon: Icons.image_not_supported_outlined);
+      return _placeholder(context, iconPath: AppAssets.iconImage);
     }
     return CachedNetworkImage(
       imageUrl: imageUrl,
@@ -40,17 +42,17 @@ class AppNetworkImage extends StatelessWidget {
         ),
       ),
       errorWidget: (context, url, error) =>
-          _placeholder(context, icon: Icons.broken_image_outlined),
+          _placeholder(context, iconPath: AppAssets.iconImage),
     );
   }
 
-  Widget _placeholder(BuildContext context, {required IconData icon}) {
+  Widget _placeholder(BuildContext context, {required String iconPath}) {
     return Container(
       width: width,
       height: height,
       color: context.colors.background,
       alignment: Alignment.center,
-      child: Icon(icon, color: context.colors.muted),
+      child: AppIcon(iconPath, color: context.colors.muted),
     );
   }
 }

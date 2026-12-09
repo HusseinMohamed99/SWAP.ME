@@ -34,7 +34,7 @@ abstract final class ThemingManager {
       appBarTheme: AppBarTheme(
         elevation: 0,
         backgroundColor: colors.background,
-        foregroundColor: colors.primary,
+        foregroundColor: colors.onSurface,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: colors.background,
           systemNavigationBarColor: colors.background,
@@ -49,6 +49,27 @@ abstract final class ThemingManager {
         titleLarge: textStyles.title,
         titleMedium: textStyles.body,
         titleSmall: textStyles.caption,
+      ),
+      cardTheme: CardThemeData(
+        color: colors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surface,
+        selectedColor: colors.primary,
+        side: BorderSide(color: colors.border),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.accent,
+        foregroundColor: colors.onPrimary,
+        elevation: 0,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: colors.surface,

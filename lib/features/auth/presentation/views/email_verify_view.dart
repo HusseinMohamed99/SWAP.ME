@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/features/shell/presentation/views/layout_view.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
@@ -12,6 +11,10 @@ import 'package:swap_me/features/auth/presentation/controller/email_verify_cubit
 import 'package:swap_me/features/auth/presentation/controller/email_verify_state.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/widgets/loaders/app_loading_indicator.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class EmailVerifyView extends StatelessWidget {
   const EmailVerifyView({super.key});
@@ -25,7 +28,7 @@ class EmailVerifyView extends StatelessWidget {
         listener: (context, state) {
           if (state is SendVerificationSuccessState) {
             showAppToast(
-              text: 'تم إرسال إيميل تأكيد حسابك',
+              text: context.l10n.verifyEmailSent,
               state: AppToastState.success,
             );
           } else if (state is SendVerificationErrorState) {
@@ -49,12 +52,12 @@ class EmailVerifyView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'قم بتأكيد بريدك الالكتروني',
+                    context.l10n.verifyEmailTitle,
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   Gaps.h20,
                   Text(
-                    'تحقق من بريدك الالكتروني وانقر  علي الرابط\n لتنشيط  حسابك',
+                    context.l10n.verifyEmailBody,
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -62,10 +65,8 @@ class EmailVerifyView extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 125),
-                  SvgPicture.asset(
-                    'assets/images/Group 380.svg',
-                    alignment: Alignment.center,
-                  ),
+                  AppIcon(AppAssets.iconMail,
+                      size: 96, color: context.colors.secondary),
                   const Spacer(),
                   state is SendVerificationLoadingState
                       ? const Center(
@@ -86,7 +87,7 @@ class EmailVerifyView extends StatelessWidget {
                                       );
                                     },
                                     child: Text(
-                                      'لم تستلم الرمز؟',
+                                      context.l10n.didntReceiveCode,
                                       style: GoogleFonts.cairo(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
@@ -100,7 +101,7 @@ class EmailVerifyView extends StatelessWidget {
                               onPressed: () {
                                 cubit.sendEmailVerification();
                               },
-                              label: 'ارسال',
+                              label: context.l10n.send,
                             ),
                   if (cubit.isEmailSent)
                     AppButton.primary(
@@ -116,7 +117,7 @@ class EmailVerifyView extends StatelessWidget {
                           },
                         );
                       },
-                      label: 'الصفحة الرئيسية',
+                      label: context.l10n.homePage,
                     ),
                 ],
               ),

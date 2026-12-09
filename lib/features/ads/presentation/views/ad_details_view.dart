@@ -1,7 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/routing/screen_args.dart';
@@ -13,6 +11,9 @@ import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class AdDetailsView extends StatelessWidget {
   const AdDetailsView({super.key});
@@ -24,7 +25,7 @@ class AdDetailsView extends StatelessWidget {
         ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
     final ads = screenArgs?.adsModel;
     if (screenArgs == null || ads == null) {
-      return const Scaffold(body: Center(child: Text('لا توجد بيانات')));
+      return Scaffold(body: Center(child: Text(context.l10n.noData)));
     }
     return SafeArea(
       child: Scaffold(
@@ -84,7 +85,7 @@ class AdDetailsView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'التفاصيل الرئيسيه',
+                            context.l10n.mainDetails,
                             style: GoogleFonts.cairo(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -94,7 +95,7 @@ class AdDetailsView extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                'القسم',
+                                context.l10n.section,
                                 style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -116,7 +117,7 @@ class AdDetailsView extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                'القسم الفرعي',
+                                context.l10n.subSection,
                                 style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -141,7 +142,7 @@ class AdDetailsView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'الوصف',
+                                context.l10n.description,
                                 style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -160,8 +161,9 @@ class AdDetailsView extends StatelessWidget {
                             ],
                           ),
                           SizedBox(height: 130),
-                          AppButton.primary(
-                            label: 'مقايضة',
+                          AppButton.accent(
+                            iconPath: AppAssets.iconSwap,
+                            label: context.l10n.requestSwap,
                             // Swap requests arrive in a later phase.
                             onPressed: () {},
                           ),
@@ -197,8 +199,8 @@ class AdDetailsView extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.remove_red_eye_outlined,
+                              AppIcon(
+                                AppAssets.iconEye,
                                 color: context.colors.muted,
                               ),
                               SizedBox(width: 5),
@@ -228,12 +230,12 @@ class AdDetailsView extends StatelessWidget {
                               ),
                               Row(
                                 children: [
-                                  Icon(
-                                    Icons.watch_later_outlined,
+                                  AppIcon(
+                                    AppAssets.iconClock,
                                   ),
                                   SizedBox(width: 5),
                                   Text(
-                                    'منذ ${AppDateFormatter.daysBetween(DateTime.tryParse(ads.dateTime) ?? DateTime.now())}',
+                                    '${context.l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ads.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
                                     style: GoogleFonts.cairo(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400,
@@ -247,7 +249,7 @@ class AdDetailsView extends StatelessWidget {
                         const AppDivider(),
                         Row(
                           children: [
-                            SvgPicture.asset('assets/images/Group 517.svg'),
+                            AppIcon(AppAssets.iconUser, size: 28),
                             SizedBox(width: 30),
                             Text(
                               (SwapCubit.get(context).userModel?.fullName ?? '')
@@ -275,12 +277,12 @@ class AdDetailsView extends StatelessWidget {
                         const AppDivider(),
                         Row(
                           children: [
-                            Icon(
-                              FontAwesomeIcons.locationDot,
+                            AppIcon(
+                              AppAssets.iconLocation,
                             ),
                             SizedBox(width: 30),
                             Text(
-                              'القاهره ،مصر',
+                              context.l10n.cairoEgypt,
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -292,12 +294,12 @@ class AdDetailsView extends StatelessWidget {
                               height: 30,
                             ),
                             SizedBox(width: 23),
-                            Icon(
-                              Icons.star,
+                            AppIcon(
+                              AppAssets.iconStar,
                             ),
                             Gaps.w8,
                             Text(
-                              'تقييم (0.0)',
+                              context.l10n.ratingZero,
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -324,8 +326,8 @@ class AdDetailsView extends StatelessWidget {
                         shape: BoxShape.rectangle,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new,
+                      child: AppIcon(
+                        AppAssets.iconBack,
                       ),
                     ),
                   ),
@@ -345,8 +347,8 @@ class AdDetailsView extends StatelessWidget {
                     ),
                     child: const Row(
                       children: [
-                        Icon(
-                          Icons.camera_alt,
+                        AppIcon(
+                          AppAssets.iconCamera,
                         ),
                         Text('1/2')
                       ],
@@ -367,8 +369,8 @@ class AdDetailsView extends StatelessWidget {
                             shape: BoxShape.rectangle,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
-                            Icons.more_vert_sharp,
+                          child: AppIcon(
+                            AppAssets.iconMore,
                           ),
                         ),
                       ),
@@ -380,8 +382,8 @@ class AdDetailsView extends StatelessWidget {
                             shape: BoxShape.rectangle,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
-                            Icons.favorite_border,
+                          child: AppIcon(
+                            AppAssets.iconHeart,
                           ),
                         ),
                       ),
@@ -393,8 +395,8 @@ class AdDetailsView extends StatelessWidget {
                             shape: BoxShape.rectangle,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
-                            Icons.share_sharp,
+                          child: AppIcon(
+                            AppAssets.iconShare,
                           ),
                         ),
                       ),

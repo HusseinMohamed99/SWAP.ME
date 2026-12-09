@@ -14,6 +14,9 @@ import 'package:swap_me/features/auth/presentation/controller/sign_in_state.dart
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/auth/app_session.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class SignInView extends StatelessWidget {
   const SignInView({super.key});
@@ -31,7 +34,7 @@ class SignInView extends StatelessWidget {
           if (state is SignInLoadingState) {}
           if (state is SignInSuccessState) {
             showAppToast(
-              text: 'تم تسجيل الدخول بنجاح',
+              text: context.l10n.signInSuccess,
               state: AppToastState.success,
             );
             CachingHelper.saveString(AppConstants.userIdCacheKey, state.uid)
@@ -56,8 +59,8 @@ class SignInView extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
+                  icon: AppIcon(
+                    AppAssets.iconBack,
                   )),
             ]),
             body: Padding(
@@ -71,12 +74,12 @@ class SignInView extends StatelessWidget {
                     children: [
                       SizedBox(height: 100),
                       Text(
-                        'تسجيل الدخول',
+                        context.l10n.signIn,
                         style: Theme.of(context).textTheme.displayMedium,
                       ),
                       SizedBox(height: 36),
                       Text(
-                        'الرجاء إدخال البيانات الخاصة بك لتسجيل الدخول إلى حسابك',
+                        context.l10n.signInBody,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       SizedBox(height: 67),
@@ -85,12 +88,12 @@ class SignInView extends StatelessWidget {
                         keyboardType: TextInputType.emailAddress,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال البريد الإلكترونى';
+                            return context.l10n.enterEmail;
                           }
                           return null;
                         },
-                        hintText: 'البريد الالكتروني',
-                        suffixIcon: Icons.alternate_email,
+                        hintText: context.l10n.email,
+                        suffixIconPath: AppAssets.iconMail,
                       ),
                       SizedBox(height: 26),
                       AppTextField(
@@ -98,16 +101,18 @@ class SignInView extends StatelessWidget {
                         keyboardType: TextInputType.visiblePassword,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
-                            return 'برجاء إدخال كلمة المرور';
+                            return context.l10n.enterPassword;
                           }
                           return null;
                         },
-                        suffixIcon: SignInCubit.get(context).suffix,
+                        suffixIconPath: SignInCubit.get(context).isPassword
+                            ? AppAssets.iconEye
+                            : AppAssets.iconEyeOff,
                         obscureText: SignInCubit.get(context).isPassword,
                         onSuffixPressed: () {
                           SignInCubit.get(context).showPassword();
                         },
-                        hintText: 'كلمه المرور',
+                        hintText: context.l10n.password,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(
@@ -121,7 +126,7 @@ class SignInView extends StatelessWidget {
                                     routeName: ForgotPasswordView.routeName);
                               },
                               child: Text(
-                                'هل نسيت كلمه السر؟',
+                                context.l10n.forgotPasswordQ,
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -142,7 +147,7 @@ class SignInView extends StatelessWidget {
                               passwordController.clear();
                             }
                           },
-                          label: 'تسجيل الدخول'),
+                          label: context.l10n.signIn),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 19),
@@ -155,7 +160,7 @@ class SignInView extends StatelessWidget {
                                     routeName: SignUpView.routeName);
                               },
                               child: Text(
-                                'ليس لديك حساب ؟ انشاء الحساب',
+                                context.l10n.noAccount,
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,

@@ -1,18 +1,17 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
-import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
-import 'package:swap_me/core/routing/app_router.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
-import 'package:swap_me/core/caching/caching_helper.dart';
-import 'package:swap_me/core/theming/app_colors.dart';
-import 'package:swap_me/core/helpers/constants/app_constants.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 
+/// App shell: logo header, custom flat nav icons, accent add button.
 class LayoutView extends StatelessWidget {
   const LayoutView({super.key});
   static const String routeName = AppPaths.layout;
@@ -22,80 +21,64 @@ class LayoutView extends StatelessWidget {
     return BlocConsumer<SwapCubit, SwapStates>(
       listener: (context, state) {},
       builder: (context, state) {
-        var cubit = SwapCubit.get(context);
-
+        final cubit = SwapCubit.get(context);
+        final l10n = context.l10n;
+        final titles = [
+          l10n.categories,
+          l10n.notifications,
+          l10n.myAds,
+          l10n.profile
+        ];
         return Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
-            actions: [
-              IconButton(
-                onPressed: () {
-                  logOut(context);
-                },
-                icon: SvgPicture.asset('assets/images/menu-left-alt.svg'),
-              ),
-            ],
             centerTitle: true,
             title: Text(
-              cubit.titles[cubit.currentIndex],
-              style: GoogleFonts.cairo(
+              titles[cubit.currentIndex],
+              style: context.textStyles.headline.copyWith(
                 fontWeight: FontWeight.bold,
-                fontSize: 23,
               ),
             ),
             leading: Padding(
-              padding: const EdgeInsets.only(right: 10.0),
-              child: SvgPicture.asset('assets/images/Group 281.svg'),
+              padding: const EdgeInsetsDirectional.only(start: 12),
+              child: const AppLogo(size: 40, radius: 12),
             ),
           ),
           floatingActionButton: FloatingActionButton(
-            backgroundColor: context.colors.primary,
-            shape: StadiumBorder(
-              side: BorderSide(color: context.colors.surface, width: 0),
-            ),
+            shape: const CircleBorder(),
             onPressed: () {
               SwapCubit.get(context).getDataPro();
               SwapCubit.get(context).getCategoryData();
-              Navigator.pushNamed(
-                context,
-                AddAdView.routeName,
-              );
+              Navigator.pushNamed(context, AddAdView.routeName);
             },
-            child: const Icon(Icons.add),
+            child: AppIcon(
+              AppAssets.iconAdd,
+              color: context.colors.onPrimary,
+            ),
           ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerDocked,
           body: cubit.screens[cubit.currentIndex],
           bottomNavigationBar: BottomAppBar(
             color: context.colors.surface,
-            elevation: 5,
+            elevation: 0,
             shape: const CircularNotchedRectangle(),
-            notchMargin: 5,
+            notchMargin: 6,
             child: BottomNavigationBar(
               type: BottomNavigationBarType.fixed,
               elevation: 0,
-              // backgroundColor: Colors.transparent,
+              backgroundColor: Colors.transparent,
               currentIndex: cubit.currentIndex,
-              onTap: (index) {
-                cubit.changeBottomNav(index);
-              },
-              items: const [
-                BottomNavigationBarItem(
-                  icon: ImageIcon(AssetImage('assets/images/home.png')),
-                  label: 'الرئيسية',
-                ),
-                BottomNavigationBarItem(
-                  icon: ImageIcon(AssetImage('assets/images/bell.png')),
-                  label: 'تنبيهاتى',
-                ),
-                BottomNavigationBarItem(
-                  icon: ImageIcon(AssetImage('assets/images/tablet.png')),
-                  label: 'إعلاناتى',
-                ),
-                BottomNavigationBarItem(
-                  icon: ImageIcon(AssetImage('assets/images/user.png')),
-                  label: 'حسابى',
-                ),
+              onTap: cubit.changeBottomNav,
+              items: [
+                _item(context, AppAssets.iconHome, l10n.home,
+                    cubit.currentIndex == 0),
+                _item(context, AppAssets.iconBell, l10n.notifications,
+                    cubit.currentIndex == 1),
+                _item(context, AppAssets.iconAdsBox, l10n.myAds,
+                    cubit.currentIndex == 2),
+                _item(context, AppAssets.iconUser, l10n.profile,
+                    cubit.currentIndex == 3),
               ],
             ),
           ),
@@ -104,13 +87,18 @@ class LayoutView extends StatelessWidget {
     );
   }
 
-  void logOut(context) {
-    CachingHelper.remove(AppConstants.userIdCacheKey).then((value) {
-      if (value) {
-        navigateAndFinish(context, routeName: OnboardingView.routeName);
-        FirebaseAuth.instance.signOut();
-        SwapCubit.get(context).changeBottomNav(0);
-      }
-    });
+  BottomNavigationBarItem _item(
+    BuildContext context,
+    String icon,
+    String label,
+    bool selected,
+  ) {
+    return BottomNavigationBarItem(
+      icon: AppIcon(
+        icon,
+        color: selected ? context.colors.primary : context.colors.muted,
+      ),
+      label: label,
+    );
   }
 }

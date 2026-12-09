@@ -4,6 +4,9 @@ import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/routing/screen_args.dart';
 import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class AdImageView extends StatelessWidget {
   const AdImageView({super.key});
@@ -15,7 +18,7 @@ class AdImageView extends StatelessWidget {
         ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
     final ads = screenArgs?.adsModel;
     if (ads == null) {
-      return const Scaffold(body: Center(child: Text('لا توجد بيانات')));
+      return Scaffold(body: Center(child: Text(context.l10n.noData)));
     }
     return Scaffold(
       appBar: AppBar(
@@ -25,8 +28,8 @@ class AdImageView extends StatelessWidget {
             onPressed: () {
               Navigator.pop(context);
             },
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
+            icon: AppIcon(
+              AppAssets.iconBack,
             ),
           ),
         ],

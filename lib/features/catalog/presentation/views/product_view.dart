@@ -13,6 +13,9 @@ import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class ProductView extends StatelessWidget {
   const ProductView({super.key});
@@ -24,7 +27,7 @@ class ProductView extends StatelessWidget {
     final screenArgs =
         ModalRoute.of(context)?.settings.arguments as ScreenArgs?;
     if (screenArgs == null) {
-      return const Scaffold(body: Center(child: Text('لا توجد بيانات')));
+      return Scaffold(body: Center(child: Text(context.l10n.noData)));
     }
     return BlocConsumer<SwapCubit, SwapStates>(
       listener: (context, state) {},
@@ -37,8 +40,8 @@ class ProductView extends StatelessWidget {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
+                icon: AppIcon(
+                  AppAssets.iconBack,
                 ),
               ),
             ],
@@ -57,7 +60,7 @@ class ProductView extends StatelessWidget {
               children: [
                 ProductList(categoryMainModel: screenArgs.categoryMainModel),
                 AppButton.primary(
-                  label: 'أضف إعلان',
+                  label: context.l10n.addAd,
                   onPressed: () {
                     SwapCubit.get(context).getDataPro();
                     SwapCubit.get(context).getCategoryData();
@@ -88,7 +91,7 @@ class ProductList extends StatelessWidget {
       builder: (context, state) {
         final cubit = SwapCubit.get(context);
         if (cubit.productModel.isEmpty) {
-          return const Center(child: Text('لا توجد منتجات بعد'));
+          return Center(child: Text(context.l10n.noProductsYet));
         }
         return Column(
           children: [

@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:swap_me/features/splash/presentation/views/splash_gate_view.dart';
-import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/theming/app_spacing.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/features/splash/presentation/views/splash_gate_view.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 
+/// Splash: the 3D logo (the app's only 3D artwork) on navy.
 class SplashView extends StatefulWidget {
   static const String routeName = AppPaths.splash;
 
@@ -44,24 +47,23 @@ class _SplashViewState extends State<SplashView>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.colors.primary,
-      appBar: AppBar(
-        toolbarHeight: 0,
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: context.colors.primary,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-      ),
+      backgroundColor: context.colors.navy,
       body: Center(
         child: ScaleTransition(
           scale: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-          child: SvgPicture.asset(
-            'assets/images/Group 13.svg',
-            width: 200,
-            height: 200,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppLogo(size: 220, radius: 36),
+              Gaps.h20,
+              Text(
+                context.l10n.appTitle,
+                style: context.textStyles.display.copyWith(
+                  color: context.colors.onPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
       ),

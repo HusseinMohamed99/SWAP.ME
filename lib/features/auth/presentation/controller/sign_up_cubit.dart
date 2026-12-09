@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swap_me/features/auth/data/model/user_model.dart';
 import 'package:swap_me/features/auth/presentation/controller/sign_up_state.dart';
@@ -69,13 +68,10 @@ class SignUpCubit extends Cubit<SignUpStates> {
     });
   }
 
-  IconData suffix = Icons.visibility_outlined;
   bool isPassword = true;
 
   void showPassword() {
     isPassword = !isPassword;
-    suffix =
-        isPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined;
 
     emit(ChangePasswordSignUpState());
   }
