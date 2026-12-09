@@ -385,9 +385,11 @@ class _ProfileViewState extends State<ProfileView> {
                   color: context.colors.accent,
                 ),
                 title: Text(l10n.matchesForYou),
-                trailing: cubit.smartMatches.isNotEmpty
+                trailing: (cubit.smartMatches.isNotEmpty ||
+                        cubit.tripleChainProposals.isNotEmpty)
                     ? Badge(
-                        label: Text('${cubit.smartMatches.length}'),
+                        label: Text(
+                            '${cubit.smartMatches.length + cubit.tripleChainProposals.length}'),
                         child: AppIcon(
                           AppAssets.iconChevronDown,
                           color: context.colors.muted,

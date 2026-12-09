@@ -11,12 +11,35 @@ import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/deep_link/ad_link.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_by_id_view.dart';
 import 'package:swap_me/core/widgets/images/app_logo.dart';
 
 /// App shell: logo header, custom flat nav icons, accent add button.
-class LayoutView extends StatelessWidget {
+class LayoutView extends StatefulWidget {
   const LayoutView({super.key});
   static const String routeName = AppPaths.layout;
+
+  @override
+  State<LayoutView> createState() => _LayoutViewState();
+}
+
+class _LayoutViewState extends State<LayoutView> {
+  @override
+  void initState() {
+    super.initState();
+    // Phase E: a cold-start deep link parked its ad id; open it
+    // now that the signed-in shell is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adId = DeepLinkInbox.consume();
+      if (adId == null || !mounted) return;
+      Navigator.pushNamed(
+        context,
+        AdByIdView.routeName,
+        arguments: adId,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

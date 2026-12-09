@@ -56,6 +56,22 @@ rules_version = '2';
 //   average rating and successful-swap history, since profile
 //   documents themselves stay owner-only.
 //
+// - Phase E triple swaps: a chain is two linked swap requests
+//   (`{chainId}_1`, `{chainId}_2`) created by the initiator A for B
+//   and C, naming all three participants/ads in chain order. Every
+//   participant may read both legs (so chain state is honest for
+//   all three); creation validates the deterministic ids, the
+//   participant/ad order, blocked pairs (including the third
+//   party) and that none of the three ads is hidden. A leg may be
+//   accepted only while its sibling is not rejected/cancelled, a
+//   pending leg may be cancelled by any participant once its
+//   sibling was rejected/cancelled (the chain is broken), ads are
+//   marked `swapped` only when BOTH legs are accepted, a chain
+//   chat opens only then too, and chain legs never use the
+//   pairwise completion/confirmation flow. Acceptance across the
+//   two legs is not atomic — there is no server — so the client
+//   reconciles (cancel the pending leg of a broken chain, mark
+//   the ads of a fully-accepted one) on load.
 // - Phase D push/matching/saved searches: the owner stores FCM
 //   tokens (`fcmTokens`, capped list) and per-type
 //   `notificationPreferences` on their own user document — validated
@@ -278,18 +294,33 @@ service cloud.firestore {
         && request.resource.data.status == 'swapped'
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'swapRequestId'])
-        && get(/databases/$(database)/documents/swapRequests/$(requestId)).data.status in ['accepted', 'completed']
-        && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderAdId == adId
-            || get(/databases/$(database)/documents/swapRequests/$(requestId)).data.receiverAdId == adId)
-        && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderId == request.auth.uid
-            || get(/databases/$(database)/documents/swapRequests/$(requestId)).data.receiverId == request.auth.uid);
+        && marksSwappedRequestAllows(requestId, adId);
+    }
+
+    function marksSwappedRequestAllows(requestId, adId) {
+      let req = get(/databases/$(database)/documents/swapRequests/$(requestId)).data;
+      return req.status in ['accepted', 'completed']
+        && (req.senderAdId == adId || req.receiverAdId == adId)
+        && (req.senderId == request.auth.uid
+            || req.receiverId == request.auth.uid)
+        // Phase E: a chain ad is marked only when BOTH legs are
+        // accepted — one acceptance alone never swaps anything.
+        && (req.get('chainId', '') == ''
+            || (req.get('chainSiblingRequestId', '') != ''
+                && exists(/databases/$(database)/documents/swapRequests/$(req.chainSiblingRequestId))
+                && get(/databases/$(database)/documents/swapRequests/$(req.chainSiblingRequestId)).data.status
+                     in ['accepted', 'completed']));
     }
 
     // Swap requests between two users.
     match /swapRequests/{requestId} {
+      // Phase E: chain participants read both legs, so B and C see
+      // the sibling leg's state too, not only their own.
       allow read: if signedIn()
         && (resource.data.senderId == request.auth.uid
-            || resource.data.receiverId == request.auth.uid);
+            || resource.data.receiverId == request.auth.uid
+            || request.auth.uid
+                 in resource.data.get('chainParticipantIds', []));
       allow create: if signedIn()
         && request.resource.data.senderId == request.auth.uid
         && request.resource.data.receiverId != request.auth.uid
@@ -299,18 +330,30 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(request.resource.data.receiverId)/blocked/$(request.auth.uid))
         && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(request.resource.data.receiverId))
         && get(/databases/$(database)/documents/ADS/$(request.resource.data.receiverAdId)).data.get('status', 'available') != 'hidden'
-        && get(/databases/$(database)/documents/ADS/$(request.resource.data.senderAdId)).data.get('status', 'available') != 'hidden';
+        && get(/databases/$(database)/documents/ADS/$(request.resource.data.senderAdId)).data.get('status', 'available') != 'hidden'
+        && validChainFieldsOnCreate(requestId);
       allow update: if signedIn()
         && (
-          // Pending decisions: receiver accepts/rejects, sender cancels.
+          // Pending decisions: receiver accepts/rejects, sender
+          // cancels. Phase E chain legs: accepting is refused once
+          // the sibling leg was rejected/cancelled (the chain is
+          // already over), and any participant may cancel a pending
+          // leg of a broken chain so it ends honestly for everyone.
           (resource.data.status == 'pending'
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['status', 'updatedAt'])
             && (
               (resource.data.receiverId == request.auth.uid
-                && request.resource.data.status in ['accepted', 'rejected'])
+                && request.resource.data.status == 'rejected')
+              || (resource.data.receiverId == request.auth.uid
+                && request.resource.data.status == 'accepted'
+                && chainSiblingNotBroken())
               || (resource.data.senderId == request.auth.uid
                 && request.resource.data.status == 'cancelled')
+              || (request.resource.data.status == 'cancelled'
+                && request.auth.uid
+                     in resource.data.get('chainParticipantIds', [])
+                && chainSiblingBroken())
             ))
           // Completion confirmation: a party stamps only their own
           // confirmation on an accepted request; when the other
@@ -319,12 +362,95 @@ service cloud.firestore {
         );
       allow delete: if false;
 
+      function chainSiblingData() {
+        return get(/databases/$(database)/documents/swapRequests/$(resource.data.chainSiblingRequestId)).data;
+      }
+
+      function chainSiblingNotBroken() {
+        return resource.data.get('chainId', '') == ''
+          || (resource.data.get('chainSiblingRequestId', '') != ''
+              && exists(/databases/$(database)/documents/swapRequests/$(resource.data.chainSiblingRequestId))
+              && chainSiblingData().status
+                   in ['pending', 'accepted', 'completed']);
+      }
+
+      function chainSiblingBroken() {
+        return resource.data.get('chainId', '') != ''
+          && resource.data.get('chainSiblingRequestId', '') != ''
+          && exists(/databases/$(database)/documents/swapRequests/$(resource.data.chainSiblingRequestId))
+          && chainSiblingData().status in ['rejected', 'cancelled'];
+      }
+
+      // Phase E chain shape on create. A pairwise request carries
+      // empty chain fields (or none, from older clients); a chain
+      // leg must use the deterministic id, name the initiator
+      // first, address the right receiver for its leg, name the
+      // right give/receive ads, and reference three real,
+      // non-hidden ads owned by the three participants, with no
+      // blocked pair between the initiator and the third party
+      // either (the receiver pair is checked above).
+      function validChainFieldsOnCreate(requestId) {
+        let data = request.resource.data;
+        return data.get('chainId', '') == ''
+          ? data.get('chainLeg', '') == ''
+            && data.get('chainParticipantIds', []).size() == 0
+          : validChainLegOnCreate(requestId, data);
+      }
+
+      function validChainLegOnCreate(requestId, data) {
+        let participants = data.chainParticipantIds;
+        let adIds = data.chainAdIds;
+        let thirdId = data.chainLeg == '1'
+          ? participants[2] : participants[1];
+        let ad0 = get(/databases/$(database)/documents/ADS/$(adIds[0])).data;
+        let ad1 = get(/databases/$(database)/documents/ADS/$(adIds[1])).data;
+        let ad2 = get(/databases/$(database)/documents/ADS/$(adIds[2])).data;
+        return data.chainId is string
+          && data.chainId.size() > 0
+          && data.chainId.size() <= 80
+          && data.chainLeg in ['1', '2']
+          && requestId == data.chainId + '_' + data.chainLeg
+          && data.chainSiblingRequestId
+               == data.chainId + '_'
+                  + (data.chainLeg == '1' ? '2' : '1')
+          && data.chainInitiatorId == request.auth.uid
+          && participants is list
+          && participants.size() == 3
+          && participants[0] == request.auth.uid
+          && participants[1] != request.auth.uid
+          && participants[2] != request.auth.uid
+          && participants[1] != participants[2]
+          && data.receiverId
+               == (data.chainLeg == '1' ? participants[1] : participants[2])
+          && adIds is list
+          && adIds.size() == 3
+          && adIds[0] != adIds[1]
+          && adIds[1] != adIds[2]
+          && adIds[0] != adIds[2]
+          && data.chainAdNames is list
+          && data.chainAdNames.size() == 3
+          && data.receiverAdId
+               == (data.chainLeg == '1' ? adIds[1] : adIds[2])
+          && data.senderAdId
+               == (data.chainLeg == '1' ? adIds[2] : adIds[0])
+          && ad0.iD == participants[0]
+          && ad1.iD == participants[1]
+          && ad2.iD == participants[2]
+          && ad0.get('status', 'available') != 'hidden'
+          && ad1.get('status', 'available') != 'hidden'
+          && ad2.get('status', 'available') != 'hidden'
+          && !exists(/databases/$(database)/documents/users/$(thirdId)/blocked/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(thirdId));
+      }
+
       function confirmsCompletion() {
         let mine = resource.data.senderId == request.auth.uid
           ? 'senderConfirmedAt' : 'receiverConfirmedAt';
         let theirs = resource.data.senderId == request.auth.uid
           ? 'receiverConfirmedAt' : 'senderConfirmedAt';
         return resource.data.status == 'accepted'
+          // Phase E: chain legs never confirm pairwise.
+          && resource.data.get('chainId', '') == ''
           && (resource.data.senderId == request.auth.uid
               || resource.data.receiverId == request.auth.uid)
           && resource.data.get(mine, '') == ''
@@ -364,6 +490,15 @@ service cloud.firestore {
             || swapRequestData(requestId).receiverId == request.auth.uid);
     }
 
+    function chainChatAllowed(requestId) {
+      let req = swapRequestData(requestId);
+      return req.get('chainId', '') == ''
+        || (req.get('chainSiblingRequestId', '') != ''
+            && exists(/databases/$(database)/documents/swapRequests/$(req.chainSiblingRequestId))
+            && get(/databases/$(database)/documents/swapRequests/$(req.chainSiblingRequestId)).data.status
+                 in ['accepted', 'completed']);
+    }
+
     // Chat for one accepted/completed swap. The document id IS the
     // swap request id, so a request can never grow two chats.
     match /chats/{chatId} {
@@ -372,6 +507,9 @@ service cloud.firestore {
       allow create: if isSwapParty(chatId)
         && request.resource.data.swapRequestId == chatId
         && swapRequestData(chatId).status in ['accepted', 'completed']
+        // Phase E: a chain leg's chat opens only once BOTH legs
+        // are accepted, never on a single acceptance.
+        && chainChatAllowed(chatId)
         && request.resource.data.senderId == swapRequestData(chatId).senderId
         && request.resource.data.receiverId == swapRequestData(chatId).receiverId
         && request.resource.data.participantIds.size() == 2

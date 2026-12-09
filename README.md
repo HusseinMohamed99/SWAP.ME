@@ -317,6 +317,59 @@ Phase D (push receiving, smart matching, saved searches):
   rules must be published in the Firebase console** before token
   storage, settings and saved searches work live.
 
+Phase E (triple swaps, sharing and deep links):
+
+- Triple swaps («مقايضات ثلاثية مقترحة», inside «مطابقات لك»):
+  chains A (me) -> B -> C -> A computed in the app from the loaded
+  ads — my ad wants B's item, B wants C's, C wants mine (exact
+  product beats category per leg; all-same-city and all-pure-swap
+  add strength), strongest first. Hidden/swapped/own/blocked ads
+  never chain, and an ad already in an active chain cannot join
+  another. Starting a chain writes two linked swap requests in one
+  batch (deterministic ids `{chainId}_1`/`{chainId}_2`, shared
+  `chainId`, all three participants/ads named in chain order) and
+  notifies B and C in-app with what they give and receive. Each
+  party's accept/reject shows in the chain card and on the request
+  itself. **Honest limits:** acceptance is not atomic (no server):
+  ads are marked `swapped` only once BOTH legs are accepted (the
+  rules refuse the marking, and the chain chats, before that); if
+  a party rejects/cancels, the chain is cancelled as a whole, the
+  still-pending leg is cancelled by whichever participant's client
+  notices first (reconciliation on load), and an already-accepted
+  leg is shown as part of a cancelled chain — nothing is marked
+  swapped for it. Chain legs do not use the pairwise
+  confirm/complete/rate flow, and there is no direct B-C chat:
+  after both accept, A-B and A-C chats open to arrange handovers.
+- Sharing: the share button on ad details opens a sheet to share
+  localized text + link through the system share sheet
+  (`share_plus`, added by name for this phase) or copy the link.
+  The share link is
+  `https://husseinmohamed99.github.io/SWAP.ME/?ad=<adId>`: it
+  opens the landing page, whose shared-ad banner bridges into the
+  app. A verified https App Link is not possible on github.io (no
+  `/.well-known/assetlinks.json` at the domain root), and the
+  landing page cannot preview the ad (ads are signed-in-readable
+  only), so it says both things honestly.
+- Deep links: `baddilha://ad/<adId>` (Android intent filter + iOS
+  URL scheme) opens the ad through Flutter's built-in deep linking
+  — no extra package. A cold start parks the id until the
+  signed-in shell is on screen (splash/auth are never bypassed); a
+  warm start pushes the ad route directly. The landing URL and
+  `#ad=<id>` shapes parse to the same ad. A missing, hidden,
+  blocked-owner or malformed id shows the honest not-available
+  state with the shimmer loading state before it.
+- `firestore.rules` now validates chain legs on create
+  (deterministic ids, participant/ad order and ownership, blocked
+  pairs including the third party, no hidden ads), lets every
+  participant read both legs, refuses accepting a leg whose
+  sibling was rejected/cancelled, lets any participant cancel a
+  pending leg of a broken chain, and gates swapped-marking and
+  chain chats on both legs being accepted. **The updated rules
+  must be published in the Firebase console**; until then the app
+  degrades honestly (chain state from the party legs only, sibling
+  cleanup/marking may wait for the publish).
+
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid
@@ -342,6 +395,10 @@ Known limitations, honestly:
 - Firestore rules and the category seed are files in this repo;
   publishing/entering them in the console is a one-time owner step
   (documented above), after which the app works against live data.
+- Triple-swap acceptance is not atomic and there is no B-C chat
+  (phase E above); a verified https App Link for shared ads needs
+  a domain we control for `assetlinks.json`, so shared https links
+  bridge through the landing page into `baddilha://ad/<id>`.
 
 ## Build
 

@@ -365,3 +365,15 @@ class NotificationPreferencesErrorState extends SwapStates {
 class PushRegistrationChangedState extends SwapStates {}
 
 class DiscoveryAlertsCheckedState extends SwapStates {}
+
+class StartTripleSwapLoadingState extends SwapStates {}
+
+class StartTripleSwapSuccessState extends SwapStates {}
+
+class StartTripleSwapErrorState extends SwapStates {
+  final String error;
+
+  StartTripleSwapErrorState(this.error);
+}
+
+class TripleChainChangedState extends SwapStates {}

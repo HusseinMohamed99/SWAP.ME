@@ -18,6 +18,7 @@ import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
 import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
 import 'package:swap_me/features/ratings/presentation/widgets/swap_completion_actions.dart';
+import 'package:swap_me/features/matching/data/triple_swap.dart';
 
 /// Swap requests: incoming (accept/reject) and outgoing (cancel),
 /// in the Baddilha identity with honest loading/empty/error states.
@@ -179,6 +180,22 @@ class _RequestCard extends StatelessWidget {
   final SwapRequestModel request;
   final bool incoming;
 
+  String _chainNote(BuildContext context, SwapCubit cubit) {
+    final l10n = context.l10n;
+    final group = cubit.chainGroupFor(request);
+    final names = request.chainAdNames.map((name) => '«$name»').join(' ⇄ ');
+    final stateNote = switch (group?.state) {
+      TripleChainState.fullyAccepted => l10n.chainStateFullyAccepted,
+      TripleChainState.cancelled => l10n.chainStateCancelled,
+      TripleChainState.partiallyAccepted => request.isAccepted
+          ? l10n.chainWaitingOtherNote
+          : l10n.chainStatePartiallyAccepted,
+      TripleChainState.pending || null => l10n.chainStatePending,
+    };
+    return '${l10n.tripleSwapsTitle}: $names\n'
+        '${l10n.chainLegNote}\n$stateNote';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -230,6 +247,27 @@ class _RequestCard extends StatelessWidget {
               Gaps.h8,
               Text(request.message, style: context.textStyles.body),
             ],
+            if (request.isChainLeg) ...[
+              Gaps.h8,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppIcon(
+                    AppAssets.iconChain,
+                    size: 18,
+                    color: context.colors.accent,
+                  ),
+                  Gaps.w8,
+                  Expanded(
+                    child: Text(
+                      _chainNote(context, cubit),
+                      style: context.textStyles.caption
+                          .copyWith(color: context.colors.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             Gaps.h8,
             Row(
               children: [
@@ -246,7 +284,11 @@ class _RequestCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (request.isAccepted || request.isCompleted) ...[
+            // Chain legs: chat opens only once BOTH legs accepted,
+            // and there is no pairwise confirm/rate step.
+            if ((request.isAccepted || request.isCompleted) &&
+                (!request.isChainLeg ||
+                    cubit.isChainFullyAccepted(request))) ...[
               Gaps.h12,
               AppButton.accent(
                 iconPath: AppAssets.iconChat,
@@ -257,8 +299,10 @@ class _RequestCard extends StatelessWidget {
                   arguments: request,
                 ),
               ),
-              Gaps.h12,
-              SwapCompletionActions(request: request),
+              if (!request.isChainLeg) ...[
+                Gaps.h12,
+                SwapCompletionActions(request: request),
+              ],
             ],
             if (request.isPending) ...[
               Gaps.h12,

@@ -31,6 +31,22 @@ class SwapRequestModel {
   final String receiverConfirmedAt;
   final String completedAt;
 
+  /// Phase E triple-swap chain fields (''/empty on a plain pairwise
+  /// request). A started chain is two legs sharing [chainId], with
+  /// deterministic ids `{chainId}_1` and `{chainId}_2`; each leg
+  /// names its sibling in [chainSiblingRequestId] so the client and
+  /// the Firestore rules can check the other leg without a query.
+  /// [chainParticipantIds] and [chainAdIds]/[chainAdNames] are in
+  /// chain order [A (initiator), B, C]. See triple_swap.dart for
+  /// the goods flow and the honest non-atomic limits.
+  final String chainId;
+  final String chainLeg;
+  final String chainSiblingRequestId;
+  final String chainInitiatorId;
+  final List<String> chainParticipantIds;
+  final List<String> chainAdIds;
+  final List<String> chainAdNames;
+
   /// ISO-8601 timestamps, matching how ads store `dateTime`.
   final String createdAt;
   final String updatedAt;
@@ -52,6 +68,13 @@ class SwapRequestModel {
     this.completedAt = '',
     this.createdAt = '',
     this.updatedAt = '',
+    this.chainId = '',
+    this.chainLeg = '',
+    this.chainSiblingRequestId = '',
+    this.chainInitiatorId = '',
+    this.chainParticipantIds = const [],
+    this.chainAdIds = const [],
+    this.chainAdNames = const [],
   });
 
   static SwapRequestStatus statusFromName(String? name) {
@@ -79,7 +102,19 @@ class SwapRequestModel {
       completedAt: data['completedAt']?.toString() ?? '',
       createdAt: data['createdAt']?.toString() ?? '',
       updatedAt: data['updatedAt']?.toString() ?? '',
+      chainId: data['chainId']?.toString() ?? '',
+      chainLeg: data['chainLeg']?.toString() ?? '',
+      chainSiblingRequestId: data['chainSiblingRequestId']?.toString() ?? '',
+      chainInitiatorId: data['chainInitiatorId']?.toString() ?? '',
+      chainParticipantIds: _stringList(data['chainParticipantIds']),
+      chainAdIds: _stringList(data['chainAdIds']),
+      chainAdNames: _stringList(data['chainAdNames']),
     );
+  }
+
+  static List<String> _stringList(Object? value) {
+    if (value is! List) return const [];
+    return value.map((item) => item.toString()).toList();
   }
 
   Map<String, dynamic> toFireStore() {
@@ -99,8 +134,22 @@ class SwapRequestModel {
       'completedAt': completedAt,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
+      // Always written (empty on pairwise requests) so the rules
+      // can validate one stable shape.
+      'chainId': chainId,
+      'chainLeg': chainLeg,
+      'chainSiblingRequestId': chainSiblingRequestId,
+      'chainInitiatorId': chainInitiatorId,
+      'chainParticipantIds': chainParticipantIds,
+      'chainAdIds': chainAdIds,
+      'chainAdNames': chainAdNames,
     };
   }
+
+  bool get isChainLeg => chainId.isNotEmpty;
+
+  bool isChainParticipant(String? uid) =>
+      uid != null && uid.isNotEmpty && chainParticipantIds.contains(uid);
 
   bool get isPending => status == SwapRequestStatus.pending;
 
@@ -128,8 +177,11 @@ class SwapRequestModel {
       senderConfirmedAt.isNotEmpty && receiverConfirmedAt.isNotEmpty;
 
   /// A party who has not confirmed yet may confirm an accepted swap.
+  /// Chain legs never confirm pairwise: a three-way handover has
+  /// no single "the swap happened" pair, so completion/ratings
+  /// stay a pairwise-only flow (rules enforce this too).
   bool canConfirmBy(String? uid) =>
-      isAccepted && isParty(uid) && !confirmedBy(uid);
+      !isChainLeg && isAccepted && isParty(uid) && !confirmedBy(uid);
 
   /// Rating opens only after completion, once per party; whether
   /// this party already rated is checked against the ratings
@@ -206,6 +258,13 @@ class SwapRequestModel {
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      chainId: chainId,
+      chainLeg: chainLeg,
+      chainSiblingRequestId: chainSiblingRequestId,
+      chainInitiatorId: chainInitiatorId,
+      chainParticipantIds: chainParticipantIds,
+      chainAdIds: chainAdIds,
+      chainAdNames: chainAdNames,
     );
   }
 }

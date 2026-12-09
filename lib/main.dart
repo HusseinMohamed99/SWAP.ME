@@ -25,6 +25,8 @@ import 'package:swap_me/features/notifications/presentation/views/notifications_
 import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
 import 'package:swap_me/features/ads/presentation/views/saved_searches_view.dart';
 import 'package:swap_me/core/notifications/push_payload.dart';
+import 'package:swap_me/core/deep_link/ad_link.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_by_id_view.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/profile/presentation/views/profile_view.dart';
@@ -90,7 +92,28 @@ Future<void> _bootstrap() async {
     values: gateValues,
   );
 
+  // Phase E cold-start deep link (`baddilha://ad/<id>`): park the
+  // ad id until the shell is on screen (LayoutView consumes it),
+  // so splash/auth flow is never bypassed.
+  DeepLinkInbox.pendingAdId = _deepLinkAdId(
+    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+  );
+
   runApp(MyApp(gateDecision: decision));
+}
+
+/// Extracts an ad id from a platform route name, but only when it
+/// really looks like a link/path — plain in-app route names such
+/// as `splash` must never be mistaken for an ad id.
+String? _deepLinkAdId(String? routeName) {
+  if (routeName == null) return null;
+  final looksLikeLink = routeName.contains('://') ||
+      routeName.startsWith('/') ||
+      routeName.contains('?') ||
+      routeName.contains('#') ||
+      routeName.startsWith('ad/');
+  if (!looksLikeLink) return null;
+  return AdLink.parseAdId(routeName);
 }
 
 class MyApp extends StatelessWidget {
@@ -178,7 +201,24 @@ class MyApp extends StatelessWidget {
               AdminView.routeName: (_) => const AdminView(),
               MatchesView.routeName: (_) => const MatchesView(),
               SavedSearchesView.routeName: (_) => const SavedSearchesView(),
+              AdByIdView.routeName: (_) => const AdByIdView(),
             },
+            // Phase E warm-start deep links: Flutter's built-in
+            // deep linking pushes the link path as a route name
+            // (`/ad/<id>`); anything else unknown lands on splash
+            // instead of crashing.
+            onGenerateRoute: (settings) {
+              final adId = _deepLinkAdId(settings.name);
+              if (adId == null) return null;
+              return MaterialPageRoute<void>(
+                settings: settings,
+                builder: (_) => AdByIdView(adId: adId),
+              );
+            },
+            onUnknownRoute: (settings) => MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => const SplashView(),
+            ),
             initialRoute: SplashView.routeName,
           );
         },

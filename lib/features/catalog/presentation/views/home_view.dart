@@ -40,9 +40,10 @@ class HomeView extends StatelessWidget {
           );
         }
         final matches = cubit.smartMatches;
+        final tripleCount = cubit.tripleChainProposals.length;
         return Column(
           children: [
-            if (matches.isNotEmpty)
+            if (matches.isNotEmpty || tripleCount > 0)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: Card(
@@ -53,7 +54,7 @@ class HomeView extends StatelessWidget {
                       color: context.colors.accent,
                     ),
                     title: Text(
-                      '${context.l10n.matchesForYou} (${matches.length})',
+                      '${context.l10n.matchesForYou} (${matches.length + tripleCount})',
                       style: context.textStyles.title,
                     ),
                     subtitle: Text(context.l10n.matchesForYouBody),

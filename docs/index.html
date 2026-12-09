@@ -104,6 +104,13 @@
   .honest{background:linear-gradient(150deg, var(--navy), #23247A); color:#E6EBFF; border:none}
   .honest h3{color:#fff; margin-bottom:10px; font-size:1.2rem}
   .honest ul.clean li::before{background:linear-gradient(135deg, #8FB2FF, #B79CFF)}
+  .shared-ad{display:none; margin-bottom:52px}
+  .shared-ad.show{display:block}
+  .shared-ad .card{background:linear-gradient(150deg,var(--navy),#23247A); color:#E6EBFF; border:none}
+  .shared-ad h2{color:#fff}
+  .shared-ad .sub{color:#C9D6FF}
+  .open-app{display:inline-block; background:linear-gradient(90deg,var(--blue),var(--violet)); color:#fff; font-weight:800; padding:13px 36px; border-radius:999px; text-decoration:none; box-shadow:0 10px 26px rgba(47,107,255,.4); overflow-wrap:anywhere}
+  .shared-note{margin-top:12px; color:#AEBBEE; font-size:.92rem; overflow-wrap:anywhere}
   .rating{text-align:center; padding:34px 22px}
   .rating .stars{font-size:1.7rem; letter-spacing:6px; color:#C4CDEE}
   .rating p{color:var(--muted); margin-top:8px}
@@ -150,6 +157,21 @@
 
 <main>
   <div class="wrap">
+
+    <!-- Phase E: shared-ad bridge. Share links look like
+         https://husseinmohamed99.github.io/SWAP.ME/?ad=<adId> and
+         land here; the button opens baddilha://ad/<adId> in the
+         app. The landing page cannot show the ad itself: ads are
+         readable only by signed-in users (Firestore rules), so it
+         says so honestly instead of inventing a preview. -->
+    <section class="shared-ad" id="sharedAd">
+      <div class="card">
+        <h2 data-i18n="sharedTitle">وصلّك رابط إعلان مقايضة</h2>
+        <p class="sub" data-i18n="sharedBody">حد شارك معاك إعلان من «بدّلها». افتحه في التطبيق عشان تشوف تفاصيله وتطلب مقايضته — لازم تكون مسجّل دخول.</p>
+        <a class="open-app" id="openInApp" href="#" data-i18n="sharedOpen">افتح الإعلان في التطبيق</a>
+        <p class="shared-note" data-i18n="sharedNote">لو التطبيق مش متثبّت على جهازك، الزرار مش هيعمل حاجة — التطبيق لسه مش منشور على أي متجر. ومش بنعرض بيانات الإعلان هنا لأن الإعلانات بتتشاف بس بعد تسجيل الدخول.</p>
+      </div>
+    </section>
 
     <section>
       <h2 data-i18n="whatsNewTitle">ما الجديد</h2>
@@ -199,6 +221,16 @@
           <h3 data-i18n="f6t">إعلاناتك تحت إيدك</h3>
           <p data-i18n="f6p">عدّل إعلانك أو احذفه بتأكيد، وتابع طلباتك الواردة والصادرة وحالتها من مكان واحد.</p>
         </div>
+        <div class="card feature">
+          <div class="dot">△</div>
+          <h3 data-i18n="f7t">مقايضة ثلاثية</h3>
+          <p data-i18n="f7p">لو مفيش اتنين مناسبين لبعض مباشرة، التطبيق بيقترح سلسلة من تلاتة: كل واحد بيدي حاجته لحد وبياخد حاجة من حد تاني، ومفيش إعلان بيتميّز كمُقايَض غير لما الطرفين يقبلوا.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">↗</div>
+          <h3 data-i18n="f8t">شارك إعلان برابط</h3>
+          <p data-i18n="f8p">شارك أي إعلان بنص ورابط، واللي يستلم الرابط يفتحه في التطبيق على طول بعد تسجيل الدخول.</p>
+        </div>
       </div>
     </section>
 
@@ -244,6 +276,7 @@
           <li data-i18n="h3">بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.</li>
           <li data-i18n="h4">المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.</li>
           <li data-i18n="h5">أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.</li>
+          <li data-i18n="h6">المقايضة الثلاثية مش ذرّية: قبول الطرفين بيحصل على خطوتين، ولو طرف رفض السلسلة كلها بتتلغي ومفيش إعلان بيتميّز كمُقايَض. ومفيش شات مباشر بين الطرفين التانيين — كل واحد فيهم بيكلّم اللي بدأ السلسلة.</li>
         </ul>
       </div>
     </section>
@@ -298,6 +331,13 @@ const I18N = {
     h3:"بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.",
     h4:"المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.",
     h5:"أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.",
+    sharedTitle:"وصلّك رابط إعلان مقايضة",
+    sharedBody:"حد شارك معاك إعلان من «بدّلها». افتحه في التطبيق عشان تشوف تفاصيله وتطلب مقايضته — لازم تكون مسجّل دخول.",
+    sharedOpen:"افتح الإعلان في التطبيق",
+    sharedNote:"لو التطبيق مش متثبّت على جهازك، الزرار مش هيعمل حاجة — التطبيق لسه مش منشور على أي متجر. ومش بنعرض بيانات الإعلان هنا لأن الإعلانات بتتشاف بس بعد تسجيل الدخول.",
+    f7t:"مقايضة ثلاثية", f7p:"لو مفيش اتنين مناسبين لبعض مباشرة، التطبيق بيقترح سلسلة من تلاتة: كل واحد بيدي حاجته لحد وبياخد حاجة من حد تاني، ومفيش إعلان بيتميّز كمُقايَض غير لما الطرفين يقبلوا.",
+    f8t:"شارك إعلان برابط", f8p:"شارك أي إعلان بنص ورابط، واللي يستلم الرابط يفتحه في التطبيق على طول بعد تسجيل الدخول.",
+    h6:"المقايضة الثلاثية مش ذرّية: قبول الطرفين بيحصل على خطوتين، ولو طرف رفض السلسلة كلها بتتلغي ومفيش إعلان بيتميّز كمُقايَض. ومفيش شات مباشر بين الطرفين التانيين — كل واحد فيهم بيكلّم اللي بدأ السلسلة.",
     support:"للدعم والملاحظات:",
     footerNote:"بدّلها | SWAP.ME — قايض حاجتك بحاجة تانية."
   },
@@ -337,6 +377,13 @@ const I18N = {
     h3:"Ads, requests and notifications live on Firebase (Firestore), and the security rules block public reads: each user only sees and edits their own data.",
     h4:"The swap itself is an agreement between you and the other party outside the app — SWAP.ME only connects you; there is no payment, shipping or guarantee inside the app.",
     h5:"Any pre-store APK build will be debug-signed for now, and that will be stated plainly next to its link.",
+    sharedTitle:"You received a swap ad link",
+    sharedBody:"Someone shared a Baddilha ad with you. Open it in the app to see its details and request a swap — you need to be signed in.",
+    sharedOpen:"Open the ad in the app",
+    sharedNote:"If the app is not installed on your device, the button will do nothing — the app is not on any store yet. We do not show the ad here because ads are visible only after signing in.",
+    f7t:"Triple swaps", f7p:"When no pair fits directly, the app suggests a chain of three: everyone gives their item to one person and receives from another, and no ad is marked swapped until both other parties accept.",
+    f8t:"Share an ad with a link", f8p:"Share any ad as text plus a link, and whoever receives it opens the ad right in the app after signing in.",
+    h6:"A triple swap is not atomic: the two acceptances happen in two steps, and if one party rejects the whole chain is cancelled and no ad is marked swapped. There is no direct chat between the two other parties — each of them talks to whoever started the chain.",
     support:"Support and feedback:",
     footerNote:"SWAP.ME | بدّلها — swap your stuff for something else."
   }
@@ -358,6 +405,21 @@ function applyLang(next){
 document.getElementById("langToggle").addEventListener("click", () => {
   applyLang(lang === "ar" ? "en" : "ar");
 });
+// Phase E shared-ad bridge: ?ad=<adId> (or #ad=<adId>) shows the
+// banner and points its button at baddilha://ad/<adId>. The id
+// shape is validated so a crafted link cannot smuggle a path.
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  let adId = params.get('ad');
+  if (!adId && window.location.hash.length > 1) {
+    adId = new URLSearchParams(window.location.hash.slice(1)).get('ad');
+  }
+  if (adId && /^[A-Za-z0-9_-]{1,128}$/.test(adId)) {
+    document.getElementById('openInApp').href =
+      'baddilha://ad/' + encodeURIComponent(adId);
+    document.getElementById('sharedAd').classList.add('show');
+  }
+})();
 </script>
 </body>
 </html>
