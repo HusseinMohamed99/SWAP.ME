@@ -29,3 +29,18 @@ subprojects {
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
+
+// Older plugins pin low compileSdk values (fluttertoast 8.x: 33,
+// firebase_auth/sentry_flutter: 34) while their androidx dependencies
+// require compiling against API 34+ (:fluttertoast:checkReleaseAarMetadata
+// failed on that mismatch). Raise every Android subproject to the app's
+// compileSdk (Flutter 3.50 default: 36) so plugin metadata checks pass.
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            project.android {
+                compileSdk = 36
+            }
+        }
+    }
+}
