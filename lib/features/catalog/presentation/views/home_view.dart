@@ -5,10 +5,11 @@ import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/routing/screen_args.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
-import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
+import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -25,20 +26,16 @@ class HomeView extends StatelessWidget {
       listener: (context, state) {},
       builder: (context, state) {
         final cubit = SwapCubit.get(context);
+        if (cubit.categoriesLoading && cubit.category.isEmpty) {
+          return const AppShimmerList();
+        }
+        if (cubit.categoriesError != null && cubit.category.isEmpty) {
+          return AppErrorView(onRetry: cubit.getCategoryData);
+        }
         if (cubit.category.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIcon(
-                  AppAssets.iconCategories,
-                  size: 72,
-                  color: context.colors.secondary,
-                ),
-                Gaps.h16,
-                Text(context.l10n.noCategoriesYet),
-              ],
-            ),
+          return AppEmptyView(
+            iconPath: AppAssets.iconCategories,
+            title: context.l10n.noCategoriesYet,
           );
         }
         return GridView.builder(

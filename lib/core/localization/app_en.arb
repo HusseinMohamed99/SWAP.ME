@@ -102,5 +102,21 @@
   "daysUnit": "d ago",
   "requestSwap": "Request swap",
   "searchHint": "What are you looking for?",
-  "allCategories": "All"
+  "allCategories": "All",
+  "retry": "Retry",
+  "searchAds": "Search ads",
+  "noSearchResults": "No matching ads",
+  "noSearchResultsBody": "Try a different word or category",
+  "favorites": "My favorites",
+  "noFavoritesYet": "No favorites yet",
+  "noFavoritesBody": "Tap the heart on any ad to keep it here",
+  "addToFavorites": "Add to favorites",
+  "removeFromFavorites": "Remove from favorites",
+  "editProfile": "Edit profile",
+  "saveChanges": "Save changes",
+  "profileSaved": "Your profile was saved",
+  "phone": "Phone number",
+  "markAllRead": "Mark all read",
+  "unreadNotifications": "unread",
+  "wantsToSwapWith": "Wants:"
 }

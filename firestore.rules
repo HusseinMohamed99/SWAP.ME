@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Baddilha (baddilha-4073f) Firestore security rules.
+//
+// Model:
+// - Nothing is readable without signing in.
+// - Categories/products are read-only for signed-in users; they are
+//   managed from the Firebase console (seed: tool/firestore_seed/).
+// - An ad can be created/edited/deleted only by its owner (`iD`).
+// - A user document, its favorites and its notifications belong to
+//   that user only. Another signed-in user may *create* a
+//   notification in someone's inbox (swap requests, phase 4) as long
+//   as it honestly names themselves as `senderId` and starts unread;
+//   they can never read, edit or delete it afterwards.
+//
+// Deploy: Firebase console > Firestore Database > Rules > paste this
+// file > Publish. Or with the Firebase CLI: `firebase deploy
+// --only firestore:rules` (firebase.json in this repo points here).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Categories and their products: signed-in read, console-only write.
+    match /categoryMain/{categoryId} {
+      allow read: if signedIn();
+      allow write: if false;
+
+      match /product/{productId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+
+    // The add-ad dropdowns use a collection-group query over every
+    // category's `product` subcollection; collection-group reads need
+    // this wildcard match in addition to the nested one above.
+    match /{path=**}/product/{productId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Ads: signed-in read; only the owner writes, and ownership can
+    // never be transferred by an update.
+    match /ADS/{adId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.iD == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.iD == request.auth.uid
+        && request.resource.data.iD == resource.data.iD;
+      allow delete: if signedIn()
+        && resource.data.iD == request.auth.uid;
+    }
+
+    // User profile and everything under it.
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid);
+
+      // Favorite ad snapshots: owner only, in every direction.
+      match /favorites/{adId} {
+        allow read, create, update, delete: if isOwner(uid);
+      }
+
+      // In-app notifications: the owner reads, marks read and deletes.
+      // Another signed-in user may create one (a swap request) only
+      // if it names them as sender and starts unread.
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          || (signedIn()
+            && request.resource.data.senderId == request.auth.uid
+            && request.resource.data.isRead == false);
+      }
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

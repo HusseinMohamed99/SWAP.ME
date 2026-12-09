@@ -21,6 +21,16 @@ abstract final class AppConstants {
   /// Consumed by: SwapCubit ads loading/creation.
   static const String adsCollection = 'ADS';
 
+  /// Subcollection of a user's favorite ads:
+  /// `users/{uid}/favorites/{adId}` (ad snapshot). Owner-only.
+  /// Consumed by: SwapCubit favorites loading/toggling.
+  static const String favoritesSubcollection = 'favorites';
+
+  /// Subcollection of a user's in-app notifications:
+  /// `users/{uid}/notifications/{id}`. Owner reads/marks read.
+  /// Consumed by: SwapCubit notifications loading.
+  static const String notificationsSubcollection = 'notifications';
+
   /// Firebase Storage folder for ad images.
   /// Consumed by: SwapCubit image upload.
   static const String adsImagesFolder = 'adsImage';

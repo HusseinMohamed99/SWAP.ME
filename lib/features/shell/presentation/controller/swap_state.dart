@@ -89,3 +89,45 @@ class GetMyAdsDataErrorState extends SwapStates {
 
   GetMyAdsDataErrorState(this.error);
 }
+
+class UpdateProfileLoadingState extends SwapStates {}
+
+class UpdateProfileSuccessState extends SwapStates {}
+
+class UpdateProfileErrorState extends SwapStates {
+  final String error;
+
+  UpdateProfileErrorState(this.error);
+}
+
+class GetFavoritesLoadingState extends SwapStates {}
+
+class GetFavoritesSuccessState extends SwapStates {}
+
+class GetFavoritesErrorState extends SwapStates {
+  final String error;
+
+  GetFavoritesErrorState(this.error);
+}
+
+class ToggleFavoriteSuccessState extends SwapStates {}
+
+class ToggleFavoriteErrorState extends SwapStates {
+  final String error;
+
+  ToggleFavoriteErrorState(this.error);
+}
+
+class GetNotificationsLoadingState extends SwapStates {}
+
+class GetNotificationsSuccessState extends SwapStates {}
+
+class GetNotificationsErrorState extends SwapStates {
+  final String error;
+
+  GetNotificationsErrorState(this.error);
+}
+
+class MarkNotificationReadState extends SwapStates {}
+
+class AdsSearchChangedState extends SwapStates {}

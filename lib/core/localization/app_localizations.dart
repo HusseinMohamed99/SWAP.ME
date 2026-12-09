@@ -718,6 +718,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allCategories;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @searchAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ads'**
+  String get searchAds;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching ads'**
+  String get noSearchResults;
+
+  /// No description provided for @noSearchResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different word or category'**
+  String get noSearchResultsBody;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'My favorites'**
+  String get favorites;
+
+  /// No description provided for @noFavoritesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get noFavoritesYet;
+
+  /// No description provided for @noFavoritesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any ad to keep it here'**
+  String get noFavoritesBody;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addToFavorites;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFromFavorites;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile was saved'**
+  String get profileSaved;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phone;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @unreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get unreadNotifications;
+
+  /// No description provided for @wantsToSwapWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants:'**
+  String get wantsToSwapWith;
 }
 
 class _AppLocalizationsDelegate

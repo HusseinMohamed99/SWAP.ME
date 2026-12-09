@@ -21,4 +21,6 @@ abstract final class AppPaths {
   static const String myAds = 'my-ads';
   static const String notifications = 'notifications';
   static const String profile = 'profile';
+  static const String adsSearch = 'ads-search';
+  static const String favorites = 'favorites';
 }
