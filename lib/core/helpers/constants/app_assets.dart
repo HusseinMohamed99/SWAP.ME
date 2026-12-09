@@ -55,6 +55,7 @@ abstract final class AppAssets {
   static const String iconShield = 'assets/icons/shield.svg';
   static const String iconMatch = 'assets/icons/match.svg';
   static const String iconBookmark = 'assets/icons/bookmark.svg';
+  static const String iconChain = 'assets/icons/chain.svg';
 
   /// Every custom icon asset; used by tests to prove none is missing.
   static const List<String> allIcons = [
@@ -106,5 +107,6 @@ abstract final class AppAssets {
     iconShield,
     iconMatch,
     iconBookmark,
+    iconChain,
   ];
 }

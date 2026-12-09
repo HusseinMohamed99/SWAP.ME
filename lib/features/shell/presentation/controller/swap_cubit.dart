@@ -32,6 +32,7 @@ import 'package:swap_me/core/notifications/push_notification_service.dart';
 import 'package:swap_me/core/notifications/push_payload.dart';
 import 'package:swap_me/features/ads/data/saved_search_model.dart';
 import 'package:swap_me/features/matching/data/smart_matching.dart';
+import 'package:swap_me/features/matching/data/triple_swap.dart';
 import 'package:swap_me/features/notifications/data/notification_preferences.dart';
 
 class SwapCubit extends Cubit<SwapStates> {
@@ -820,6 +821,11 @@ class SwapCubit extends Cubit<SwapStates> {
   /// (sorted locally so no composite index is needed).
   List<SwapRequestModel> incomingSwapRequests = [];
   List<SwapRequestModel> outgoingSwapRequests = [];
+
+  /// Phase E: every triple-swap leg I participate in, including the
+  /// sibling leg I am not a direct party to (readable under the
+  /// phase E rules), so chain state is honest for all three parties.
+  List<SwapRequestModel> chainSwapRequests = [];
   bool swapRequestsLoading = false;
   String? swapRequestsError;
   bool swapRequestSending = false;
@@ -843,6 +849,7 @@ class SwapCubit extends Cubit<SwapStates> {
     if (id == null || id.isEmpty) {
       incomingSwapRequests = [];
       outgoingSwapRequests = [];
+      chainSwapRequests = [];
       emit(GetSwapRequestsSuccessState());
       return;
     }
@@ -856,6 +863,27 @@ class SwapCubit extends Cubit<SwapStates> {
       final incoming =
           await collection.where('receiverId', isEqualTo: id).get();
       final outgoing = await collection.where('senderId', isEqualTo: id).get();
+      // Phase E chain legs where I am a participant (this also
+      // returns the sibling leg between the initiator and the other
+      // party, which the party queries above cannot see).
+      // Until the phase E rules are published in the console this
+      // query is refused; chain state then falls back to the party
+      // legs above instead of breaking the whole requests load.
+      try {
+        final chainLegs = await collection
+            .where('chainParticipantIds', arrayContains: id)
+            .get();
+        chainSwapRequests = chainLegs.docs
+            .map(
+              (element) =>
+                  SwapRequestModel.fromFireStore(element.id, element.data()),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      } catch (error) {
+        AppLogs.error('chain legs load failed', error);
+        chainSwapRequests = [];
+      }
       incomingSwapRequests = incoming.docs
           .map(
             (element) =>
@@ -872,6 +900,9 @@ class SwapCubit extends Cubit<SwapStates> {
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       swapRequestsLoading = false;
       emit(GetSwapRequestsSuccessState());
+      // Phase E: self-heal chain state (cancel a pending leg whose
+      // sibling was rejected, mark ads of a fully-accepted chain).
+      await _reconcileTripleChains();
       await getMyRatingsData();
       // Backfill the public record for any completed swap whose
       // record write failed at completion time.
@@ -980,7 +1011,9 @@ class SwapCubit extends Cubit<SwapStates> {
           .collection(AppConstants.swapRequestsCollection)
           .doc(request.id)
           .update({'status': next.name, 'updatedAt': now});
-      if (next == SwapRequestStatus.accepted) {
+      if (request.isChainLeg) {
+        await _afterChainLegDecision(request, next, id!);
+      } else if (next == SwapRequestStatus.accepted) {
         final batch = firestore.batch();
         for (final adId in [request.senderAdId, request.receiverAdId]) {
           batch.update(
@@ -1019,7 +1052,7 @@ class SwapCubit extends Cubit<SwapStates> {
           ),
         SwapRequestStatus.pending || SwapRequestStatus.completed => ('', ''),
       };
-      if (title.isNotEmpty) {
+      if (title.isNotEmpty && !request.isChainLeg) {
         await _notifyUser(
           receiverId: otherId,
           senderId: id!,
@@ -1030,20 +1063,104 @@ class SwapCubit extends Cubit<SwapStates> {
         );
       }
       final updated = request.copyWith(status: next, updatedAt: now);
-      incomingSwapRequests = incomingSwapRequests
-          .map((item) => item.id == request.id ? updated : item)
-          .toList();
-      outgoingSwapRequests = outgoingSwapRequests
-          .map((item) => item.id == request.id ? updated : item)
-          .toList();
+      _replaceSwapRequestLocally(updated);
       swapRequestRespondingId = null;
       emit(RespondSwapRequestSuccessState());
+      if (request.isChainLeg) {
+        // Sync the sibling leg's fresh state for the chain views.
+        await getSwapRequestsData();
+      }
       return true;
     } catch (error) {
       AppLogs.error('operation failed', error);
       swapRequestRespondingId = null;
       emit(RespondSwapRequestErrorState(error.toString()));
       return false;
+    }
+  }
+
+  /// Phase E chain decision side effects, after a leg's status was
+  /// written. Accepting one leg alone marks nothing and opens no
+  /// chat: only when the sibling leg is also accepted are the three
+  /// ads marked swapped and this leg's chat created. Rejecting or
+  /// cancelling cancels the still-pending sibling leg, so the
+  /// chain ends honestly for everyone. All participants except the
+  /// decider are notified.
+  Future<void> _afterChainLegDecision(
+    SwapRequestModel request,
+    SwapRequestStatus next,
+    String myId,
+  ) async {
+    final sibling = await _freshSwapRequest(request.chainSiblingRequestId);
+    final decided = request.copyWith(status: next);
+    final legs = [decided, if (sibling != null) sibling];
+    final group = TripleChainGroup(chainId: request.chainId, legs: legs);
+    final chainNames = request.chainAdNames.join('» و«');
+
+    if (next == SwapRequestStatus.accepted &&
+        group.state == TripleChainState.fullyAccepted) {
+      await _markChainAdsSwapped(group);
+      _chainMarkAttempted.add(request.chainId);
+      try {
+        await ensureChatForRequest(decided);
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+    }
+    if ((next == SwapRequestStatus.rejected ||
+            next == SwapRequestStatus.cancelled) &&
+        sibling != null &&
+        sibling.isPending) {
+      try {
+        final now = DateTime.now().toIso8601String();
+        await FirebaseFirestore.instance
+            .collection(AppConstants.swapRequestsCollection)
+            .doc(sibling.id)
+            .update({'status': 'cancelled', 'updatedAt': now});
+        _replaceSwapRequestLocally(sibling.copyWith(
+          status: SwapRequestStatus.cancelled,
+          updatedAt: now,
+        ));
+      } catch (error) {
+        // Reconciliation on any participant's next load retries it.
+        AppLogs.error('operation failed', error);
+      }
+    }
+
+    final (title, body) = switch ((next, group.state)) {
+      (SwapRequestStatus.accepted, TripleChainState.fullyAccepted) => (
+          'اكتمل قبول المقايضة الثلاثية',
+          'الطرفين قبلوا سلسلة «$chainNames» والإعلانات اتميّزت '
+              'كمُقايَضة — رتّبوا التسليم في الشات',
+        ),
+      (SwapRequestStatus.accepted, _) => (
+          'طرف قبل المقايضة الثلاثية',
+          'واحد من الطرفين قبل سلسلة «$chainNames» — '
+              'لسه مستنيين قبول الطرف التاني، ومفيش إعلان اتقايض لسه',
+        ),
+      (SwapRequestStatus.rejected, _) => (
+          'اترفضت المقايضة الثلاثية',
+          'طرف رفض سلسلة «$chainNames» فالسلسلة كلها اتلغت، '
+              'ومفيش إعلان اتقايض',
+        ),
+      (SwapRequestStatus.cancelled, _) => (
+          'اتلغت المقايضة الثلاثية',
+          'سلسلة «$chainNames» اتلغت، ومفيش إعلان اتقايض',
+        ),
+      _ => ('', ''),
+    };
+    if (title.isEmpty) return;
+    for (final otherId
+        in request.chainParticipantIds.where((uid) => uid != myId)) {
+      await _tryNotify(
+        receiverId: otherId,
+        senderId: myId,
+        type: 'swap_request_triple_${next.name}',
+        adId: request.receiverAdId,
+        swapRequestId: request.id,
+        title: title,
+        body: body,
+      );
     }
   }
 
@@ -1054,6 +1171,374 @@ class SwapCubit extends Cubit<SwapStates> {
           ad.status = 'swapped';
         }
       }
+    }
+  }
+
+  // ---- Phase E: triple swaps (chains) + ad deep link ----
+
+  bool tripleSwapStarting = false;
+  final Set<String> _chainMarkAttempted = {};
+  final Set<String> _chainCancelAttempted = {};
+  bool _reconcilingChains = false;
+
+  /// Started chains I participate in, newest first, grouped from
+  /// every leg we loaded (party + participant queries, de-duplicated).
+  List<TripleChainGroup> get tripleChainGroups {
+    final byId = <String, SwapRequestModel>{};
+    for (final request in [
+      ...chainSwapRequests,
+      ...incomingSwapRequests,
+      ...outgoingSwapRequests,
+    ]) {
+      if (request.isChainLeg) byId[request.id] = request;
+    }
+    return TripleSwap.groupChains(byId.values);
+  }
+
+  /// Ads already inside an active (pending/partially accepted)
+  /// chain; they cannot start or join another chain meanwhile, so
+  /// one item can never be promised to two chains at once.
+  Set<String> get activeChainAdIds => {
+        for (final group in tripleChainGroups)
+          if (group.isActive) ...group.adIds,
+      };
+
+  /// Proposed A->B->C->A chains, excluding any trio touching an ad
+  /// that is already in an active chain.
+  List<TripleChainProposal> get tripleChainProposals {
+    final busy = activeChainAdIds;
+    return TripleSwap.findChains(
+      myAds: userAds,
+      allAds: ads,
+      viewerId: AppSession.userId,
+      blockedIds: blockedIds,
+    ).where((chain) => !chain.adIds.any(busy.contains)).toList();
+  }
+
+  TripleChainGroup? chainGroupFor(SwapRequestModel request) {
+    if (!request.isChainLeg) return null;
+    for (final group in tripleChainGroups) {
+      if (group.chainId == request.chainId) return group;
+    }
+    return null;
+  }
+
+  bool isChainFullyAccepted(SwapRequestModel request) =>
+      chainGroupFor(request)?.state == TripleChainState.fullyAccepted;
+
+  /// Starts a proposed chain: two linked requests (A->B, A->C)
+  /// written in one batch, then an in-app notification to each of
+  /// the other owners explaining what they give and receive.
+  /// Returns 'started', 'already_active' or 'failed'.
+  Future<String> startTripleSwap(TripleChainProposal chain) async {
+    final id = AppSession.userId;
+    final mine = chain.myAd;
+    final second = chain.secondAd;
+    final third = chain.thirdAd;
+    if (id == null ||
+        id.isEmpty ||
+        mine.iD != id ||
+        second.iD == id ||
+        third.iD == id ||
+        second.iD == third.iD ||
+        chain.ads.any((ad) => !ad.isAvailable || ad.adId.isEmpty) ||
+        blockedIds.contains(second.iD) ||
+        blockedIds.contains(third.iD)) {
+      _emitIfOpen(StartTripleSwapErrorState('Invalid triple swap'));
+      return 'failed';
+    }
+    if (chain.adIds.any(activeChainAdIds.contains)) {
+      _emitIfOpen(StartTripleSwapErrorState('already_active'));
+      return 'already_active';
+    }
+    tripleSwapStarting = true;
+    _emitIfOpen(StartTripleSwapLoadingState());
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final collection =
+          firestore.collection(AppConstants.swapRequestsCollection);
+      final chainId = collection.doc().id;
+      final now = DateTime.now().toIso8601String();
+      final participantIds = [id, second.iD, third.iD];
+      final adIds = chain.adIds;
+      final adNames = chain.ads.map((ad) => ad.name).toList();
+      SwapRequestModel leg({
+        required String legNumber,
+        required AdsModel receiverAd,
+        required AdsModel receivesAd,
+        required String message,
+      }) {
+        return SwapRequestModel(
+          id: '${chainId}_$legNumber',
+          senderId: id,
+          receiverId: receiverAd.iD,
+          // senderAd = what the receiver receives in the chain,
+          // receiverAd = what they give (see triple_swap.dart).
+          senderAdId: receivesAd.adId,
+          receiverAdId: receiverAd.adId,
+          senderAdName: receivesAd.name,
+          receiverAdName: receiverAd.name,
+          senderAdImage: receivesAd.image,
+          receiverAdImage: receiverAd.image,
+          message: message,
+          createdAt: now,
+          updatedAt: now,
+          chainId: chainId,
+          chainLeg: legNumber,
+          chainSiblingRequestId: '${chainId}_${legNumber == '1' ? '2' : '1'}',
+          chainInitiatorId: id,
+          chainParticipantIds: participantIds,
+          chainAdIds: adIds,
+          chainAdNames: adNames,
+        );
+      }
+
+      final legToSecond = leg(
+        legNumber: '1',
+        receiverAd: second,
+        receivesAd: third,
+        message: 'مقايضة ثلاثية: هتدي «${second.name}» '
+            'وهتاخد «${third.name}». الإعلانات بتتميّز كمُقايَضة '
+            'بس لما الطرفين يقبلوا.',
+      );
+      final legToThird = leg(
+        legNumber: '2',
+        receiverAd: third,
+        receivesAd: mine,
+        message: 'مقايضة ثلاثية: هتدي «${third.name}» '
+            'وهتاخد «${mine.name}». الإعلانات بتتميّز كمُقايَضة '
+            'بس لما الطرفين يقبلوا.',
+      );
+      final batch = firestore.batch();
+      batch.set(collection.doc(legToSecond.id), legToSecond.toFireStore());
+      batch.set(collection.doc(legToThird.id), legToThird.toFireStore());
+      await batch.commit();
+      chainSwapRequests = [legToSecond, legToThird, ...chainSwapRequests];
+      outgoingSwapRequests = [
+        legToSecond,
+        legToThird,
+        ...outgoingSwapRequests,
+      ];
+      // Notifications are best-effort after the batch: the requests
+      // themselves are the source of truth in «طلبات المقايضة».
+      await _tryNotify(
+        receiverId: second.iD,
+        senderId: id,
+        type: 'swap_request_triple',
+        adId: second.adId,
+        swapRequestId: legToSecond.id,
+        title: 'طلب مقايضة ثلاثية',
+        body: 'هتدي «${second.name}» وهتاخد «${third.name}» '
+            'ضمن مقايضة ثلاثية — اقبل أو ارفض من طلبات المقايضة',
+      );
+      await _tryNotify(
+        receiverId: third.iD,
+        senderId: id,
+        type: 'swap_request_triple',
+        adId: third.adId,
+        swapRequestId: legToThird.id,
+        title: 'طلب مقايضة ثلاثية',
+        body: 'هتدي «${third.name}» وهتاخد «${mine.name}» '
+            'ضمن مقايضة ثلاثية — اقبل أو ارفض من طلبات المقايضة',
+      );
+      tripleSwapStarting = false;
+      _emitIfOpen(StartTripleSwapSuccessState());
+      return 'started';
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      tripleSwapStarting = false;
+      _emitIfOpen(StartTripleSwapErrorState(error.toString()));
+      return 'failed';
+    }
+  }
+
+  /// Cancels a whole chain I started (or participate in): every
+  /// still-pending leg is cancelled; an already-accepted leg stays
+  /// accepted in the data but the chain reads cancelled everywhere,
+  /// and no ad is marked swapped for it.
+  Future<bool> cancelTripleChain(TripleChainGroup group) async {
+    final id = AppSession.userId;
+    if (id == null || !group.participantIds.contains(id)) return false;
+    var cancelledAny = false;
+    for (final leg in group.legs.where((leg) => leg.isPending)) {
+      // The initiator is the sender of both legs; any participant
+      // may cancel a pending leg once the chain is broken (rules).
+      if (leg.senderId != id && group.state != TripleChainState.cancelled) {
+        continue;
+      }
+      try {
+        final now = DateTime.now().toIso8601String();
+        await FirebaseFirestore.instance
+            .collection(AppConstants.swapRequestsCollection)
+            .doc(leg.id)
+            .update({'status': 'cancelled', 'updatedAt': now});
+        _replaceSwapRequestLocally(
+          leg.copyWith(status: SwapRequestStatus.cancelled, updatedAt: now),
+        );
+        cancelledAny = true;
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+    }
+    if (cancelledAny) {
+      for (final otherId in group.participantIds.where((uid) => uid != id)) {
+        await _tryNotify(
+          receiverId: otherId,
+          senderId: id,
+          type: 'swap_request_triple_cancelled',
+          adId: group.adIds.isEmpty ? '' : group.adIds.first,
+          title: 'اتلغت المقايضة الثلاثية',
+          body: 'السلسلة اللي فيها «${group.adNames.join('» و«')}» '
+              'اتلغت، ومفيش إعلان اتقايض',
+        );
+      }
+      _emitIfOpen(TripleChainChangedState());
+      await getSwapRequestsData();
+    }
+    return cancelledAny;
+  }
+
+  Future<SwapRequestModel?> _freshSwapRequest(String requestId) async {
+    if (requestId.isEmpty) return null;
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection(AppConstants.swapRequestsCollection)
+          .doc(requestId)
+          .get();
+      final data = snapshot.data();
+      if (data == null) return null;
+      return SwapRequestModel.fromFireStore(snapshot.id, data);
+    } catch (error) {
+      // Pre-phase-E published rules refuse reading the sibling leg;
+      // the decision itself is already written either way.
+      AppLogs.error('operation failed', error);
+      return null;
+    }
+  }
+
+  Future<void> _tryNotify({
+    required String receiverId,
+    required String senderId,
+    required String type,
+    required String adId,
+    required String title,
+    required String body,
+    String swapRequestId = '',
+  }) async {
+    try {
+      await _notifyUser(
+        receiverId: receiverId,
+        senderId: senderId,
+        type: type,
+        adId: adId,
+        title: title,
+        body: body,
+        swapRequestId: swapRequestId,
+      );
+    } catch (error) {
+      // e.g. the receiver blocked me meanwhile: the request/chain
+      // state itself is already written and stays honest.
+      AppLogs.error('operation failed', error);
+    }
+  }
+
+  /// Marks the three chain ads `swapped`, each through a leg that
+  /// names it and that I am a party to (the rules require both
+  /// legs accepted). The initiator is a party to both legs and can
+  /// mark all three; B covers B+C, C covers A+C, and reconciliation
+  /// on the initiator's next load covers any remainder.
+  Future<void> _markChainAdsSwapped(TripleChainGroup group) async {
+    final id = AppSession.userId;
+    if (id == null || group.state != TripleChainState.fullyAccepted) return;
+    final firestore = FirebaseFirestore.instance;
+    for (final adId in group.adIds) {
+      SwapRequestModel? viaLeg;
+      for (final leg in group.legs) {
+        if (leg.isParty(id) &&
+            (leg.senderAdId == adId || leg.receiverAdId == adId)) {
+          viaLeg = leg;
+          break;
+        }
+      }
+      if (viaLeg == null) continue;
+      try {
+        await firestore.collection(AppConstants.adsCollection).doc(adId).update(
+          {'status': 'swapped', 'swapRequestId': viaLeg.id},
+        );
+        for (final list in [ads, adsNewModel, userAds, favorites]) {
+          for (final ad in list) {
+            if (ad.adId == adId) ad.status = 'swapped';
+          }
+        }
+      } catch (error) {
+        AppLogs.error('operation failed', error);
+      }
+    }
+  }
+
+  /// Self-healing after loading requests: a pending leg whose
+  /// sibling was rejected/cancelled gets cancelled (any participant
+  /// may, per the rules), and a fully-accepted chain's ads get
+  /// marked swapped. Each is attempted once per session per chain
+  /// so ordinary reloads do not rewrite Firestore.
+  Future<void> _reconcileTripleChains() async {
+    if (_reconcilingChains) return;
+    _reconcilingChains = true;
+    try {
+      for (final group in tripleChainGroups) {
+        if (group.state == TripleChainState.cancelled) {
+          for (final leg in group.legs.where((leg) => leg.isPending)) {
+            if (!_chainCancelAttempted.add(leg.id)) continue;
+            try {
+              final now = DateTime.now().toIso8601String();
+              await FirebaseFirestore.instance
+                  .collection(AppConstants.swapRequestsCollection)
+                  .doc(leg.id)
+                  .update({'status': 'cancelled', 'updatedAt': now});
+              _replaceSwapRequestLocally(leg.copyWith(
+                status: SwapRequestStatus.cancelled,
+                updatedAt: now,
+              ));
+            } catch (error) {
+              AppLogs.error('operation failed', error);
+            }
+          }
+        }
+        if (group.state == TripleChainState.fullyAccepted &&
+            _chainMarkAttempted.add(group.chainId)) {
+          await _markChainAdsSwapped(group);
+        }
+      }
+    } finally {
+      _reconcilingChains = false;
+    }
+  }
+
+  /// Phase E deep link: loads one ad by id for `baddilha://ad/<id>`
+  /// and the landing share link. Returns null when the ad does not
+  /// exist, is hidden (and not mine / not the admin's view), or its
+  /// owner is blocked by me — the caller shows the honest
+  /// not-available state for all of those.
+  Future<AdsModel?> fetchAdById(String adId) async {
+    if (adId.isEmpty) return null;
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(adId)
+          .get();
+      final data = snapshot.data();
+      if (data == null) return null;
+      final ad = AdsModel.fromFireStore({...data, 'adId': snapshot.id});
+      if (ad.isHidden && ad.iD != AppSession.userId && !isAdmin) {
+        return null;
+      }
+      if (ad.iD != AppSession.userId && blockedIds.contains(ad.iD)) {
+        return null;
+      }
+      return ad;
+    } catch (error) {
+      AppLogs.error('operation failed', error);
+      rethrow;
     }
   }
 
@@ -1638,7 +2123,11 @@ class SwapCubit extends Cubit<SwapStates> {
   /// an already-completed swap only backfills a missing record.
   Future<bool> confirmSwapCompletion(SwapRequestModel request) async {
     final id = AppSession.userId;
-    if (id == null || id.isEmpty || !request.isParty(id)) {
+    if (id == null ||
+        id.isEmpty ||
+        !request.isParty(id) ||
+        request.isChainLeg) {
+      // Chain legs have no pairwise confirmation (see triple_swap).
       _emitIfOpen(ConfirmSwapErrorState('Not a party to this swap'));
       return false;
     }
@@ -1719,6 +2208,9 @@ class SwapCubit extends Cubit<SwapStates> {
         .map((item) => item.id == updated.id ? updated : item)
         .toList();
     outgoingSwapRequests = outgoingSwapRequests
+        .map((item) => item.id == updated.id ? updated : item)
+        .toList();
+    chainSwapRequests = chainSwapRequests
         .map((item) => item.id == updated.id ? updated : item)
         .toList();
   }

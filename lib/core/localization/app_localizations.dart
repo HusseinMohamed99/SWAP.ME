@@ -2152,6 +2152,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save notification settings, try again'**
   String get notificationSettingsFailed;
+
+  /// No description provided for @tripleSwapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested triple swaps'**
+  String get tripleSwapsTitle;
+
+  /// No description provided for @tripleSwapsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You want the second ad, its owner wants the third, and the third owner wants yours — everyone gives one item and receives another.'**
+  String get tripleSwapsBody;
+
+  /// No description provided for @noTripleSwapsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No triple swap fits right now. It appears when your ad, a second ad and a third ad each want the next one in the chain.'**
+  String get noTripleSwapsYet;
+
+  /// No description provided for @tripleChainStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Chain strength {score}'**
+  String tripleChainStrength(int score);
+
+  /// No description provided for @tripleReasonExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact items wanted all the way round'**
+  String get tripleReasonExact;
+
+  /// No description provided for @tripleReasonCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories wanted all the way round'**
+  String get tripleReasonCategory;
+
+  /// No description provided for @tripleReasonSameCity.
+  ///
+  /// In en, this message translates to:
+  /// **'All three in the same city'**
+  String get tripleReasonSameCity;
+
+  /// No description provided for @tripleReasonPureSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure swap on all three sides'**
+  String get tripleReasonPureSwap;
+
+  /// No description provided for @tripleYourAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad'**
+  String get tripleYourAd;
+
+  /// No description provided for @tripleSecondAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Second ad'**
+  String get tripleSecondAd;
+
+  /// No description provided for @tripleThirdAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Third ad'**
+  String get tripleThirdAd;
+
+  /// No description provided for @tripleWants.
+  ///
+  /// In en, this message translates to:
+  /// **'wants'**
+  String get tripleWants;
+
+  /// No description provided for @startTripleSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Start triple swap'**
+  String get startTripleSwap;
+
+  /// No description provided for @startTripleSwapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this triple swap?'**
+  String get startTripleSwapTitle;
+
+  /// No description provided for @startTripleSwapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a linked request to each of the other two owners. Nothing is marked swapped until BOTH accept; if either rejects, the whole chain is cancelled. After both accept, chats open between you and each of them to arrange the handovers (the other two have no direct chat).'**
+  String get startTripleSwapBody;
+
+  /// No description provided for @tripleSwapStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Triple swap started — both owners got a request'**
+  String get tripleSwapStarted;
+
+  /// No description provided for @tripleSwapStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the triple swap, try again'**
+  String get tripleSwapStartFailed;
+
+  /// No description provided for @tripleSwapAlreadyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these ads is already in an active triple swap'**
+  String get tripleSwapAlreadyActive;
+
+  /// No description provided for @myTripleChains.
+  ///
+  /// In en, this message translates to:
+  /// **'My triple swaps'**
+  String get myTripleChains;
+
+  /// No description provided for @chainStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for both owners'**
+  String get chainStatePending;
+
+  /// No description provided for @chainStatePartiallyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'One owner accepted — waiting for the other'**
+  String get chainStatePartiallyAccepted;
+
+  /// No description provided for @chainStateFullyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Both accepted — arrange the handovers in chat'**
+  String get chainStateFullyAccepted;
+
+  /// No description provided for @chainStateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled — a party rejected or withdrew, nothing was swapped'**
+  String get chainStateCancelled;
+
+  /// No description provided for @chainInitiator.
+  ///
+  /// In en, this message translates to:
+  /// **'Initiator'**
+  String get chainInitiator;
+
+  /// No description provided for @chainSecondParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Second party'**
+  String get chainSecondParty;
+
+  /// No description provided for @chainThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Third party'**
+  String get chainThirdParty;
+
+  /// No description provided for @chainConsented.
+  ///
+  /// In en, this message translates to:
+  /// **'Consented by starting'**
+  String get chainConsented;
+
+  /// No description provided for @cancelTripleChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel chain'**
+  String get cancelTripleChain;
+
+  /// No description provided for @chainLegNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a triple swap: you give your ad\'s item and receive the other item shown. Ads are marked swapped only when both other parties accept; if one rejects, the whole chain is cancelled.'**
+  String get chainLegNote;
+
+  /// No description provided for @chainWaitingOtherNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted. The ads stay available until the other party accepts too.'**
+  String get chainWaitingOtherNote;
+
+  /// No description provided for @shareAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Share ad'**
+  String get shareAd;
+
+  /// No description provided for @copyAdLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy ad link'**
+  String get copyAdLink;
+
+  /// No description provided for @adLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad link copied'**
+  String get adLinkCopied;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open sharing, try copying the link'**
+  String get shareFailed;
+
+  /// No description provided for @adNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This ad is not available'**
+  String get adNotFoundTitle;
+
+  /// No description provided for @adNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link may be wrong, or the ad was deleted, hidden or already swapped. Check the link and try again.'**
+  String get adNotFoundBody;
+
+  /// No description provided for @openingSharedAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the shared ad…'**
+  String get openingSharedAd;
 }
 
 class _AppLocalizationsDelegate

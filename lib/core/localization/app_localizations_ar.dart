@@ -1079,4 +1079,127 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notificationSettingsFailed =>
       'تعذّر حفظ إعدادات الإشعارات، حاول تاني';
+
+  @override
+  String get tripleSwapsTitle => 'مقايضات ثلاثية مقترحة';
+
+  @override
+  String get tripleSwapsBody =>
+      'انت عاوز الإعلان التاني، وصاحبه عاوز التالت، وصاحب التالت عاوز إعلانك — كل واحد بيدي حاجة وبياخد حاجة تانية.';
+
+  @override
+  String get noTripleSwapsYet =>
+      'مفيش مقايضة ثلاثية مناسبة دلوقتي. بتظهر لما إعلانك وإعلان تاني وإعلان تالت كل واحد فيهم عاوز اللي بعده في السلسلة.';
+
+  @override
+  String tripleChainStrength(int score) {
+    return 'قوة السلسلة $score';
+  }
+
+  @override
+  String get tripleReasonExact => 'كل واحد عاوز المنتج نفسه بالظبط';
+
+  @override
+  String get tripleReasonCategory => 'كل واحد عاوز قسم اللي بعده';
+
+  @override
+  String get tripleReasonSameCity => 'التلاتة في نفس المدينة';
+
+  @override
+  String get tripleReasonPureSwap => 'مقايضة صافية من التلات جهات';
+
+  @override
+  String get tripleYourAd => 'إعلانك';
+
+  @override
+  String get tripleSecondAd => 'الإعلان التاني';
+
+  @override
+  String get tripleThirdAd => 'الإعلان التالت';
+
+  @override
+  String get tripleWants => 'عاوز';
+
+  @override
+  String get startTripleSwap => 'ابدأ المقايضة الثلاثية';
+
+  @override
+  String get startTripleSwapTitle => 'تبدأ المقايضة الثلاثية دي؟';
+
+  @override
+  String get startTripleSwapBody =>
+      'هنبعت طلب مرتبط لكل واحد من الطرفين التانيين. مفيش إعلان هيتميّز كمُقايَض غير لما الاتنين يقبلوا؛ ولو واحد رفض، السلسلة كلها بتتلغي. بعد قبول الاتنين، هيتفتح شات بينك وبين كل واحد فيهم لترتيب التسليم (الطرفين التانيين مفيش بينهم شات مباشر).';
+
+  @override
+  String get tripleSwapStarted => 'بدأت المقايضة الثلاثية — وصل طلب للطرفين';
+
+  @override
+  String get tripleSwapStartFailed =>
+      'معرفناش نبدأ المقايضة الثلاثية، جرّب تاني';
+
+  @override
+  String get tripleSwapAlreadyActive =>
+      'واحد من الإعلانات دي داخل مقايضة ثلاثية شغالة بالفعل';
+
+  @override
+  String get myTripleChains => 'مقايضاتي الثلاثية';
+
+  @override
+  String get chainStatePending => 'مستنيين قبول الطرفين';
+
+  @override
+  String get chainStatePartiallyAccepted => 'طرف قبل — مستنيين الطرف التاني';
+
+  @override
+  String get chainStateFullyAccepted =>
+      'الاتنين قبلوا — رتّبوا التسليم في الشات';
+
+  @override
+  String get chainStateCancelled =>
+      'اتلغت — طرف رفض أو انسحب، ومفيش حاجة اتقايضت';
+
+  @override
+  String get chainInitiator => 'اللي بدأ السلسلة';
+
+  @override
+  String get chainSecondParty => 'الطرف التاني';
+
+  @override
+  String get chainThirdParty => 'الطرف التالت';
+
+  @override
+  String get chainConsented => 'وافق ببدء السلسلة';
+
+  @override
+  String get cancelTripleChain => 'إلغاء السلسلة';
+
+  @override
+  String get chainLegNote =>
+      'ده جزء من مقايضة ثلاثية: انت بتدي حاجة إعلانك وبتاخد الحاجة التانية المعروضة. الإعلانات بتتميّز كمُقايَضة بس لما الطرفين التانيين يقبلوا؛ ولو واحد رفض، السلسلة كلها بتتلغي.';
+
+  @override
+  String get chainWaitingOtherNote =>
+      'انت قبلت. الإعلانات هتفضل متاحة لحد ما الطرف التاني يقبل كمان.';
+
+  @override
+  String get shareAd => 'مشاركة الإعلان';
+
+  @override
+  String get copyAdLink => 'نسخ رابط الإعلان';
+
+  @override
+  String get adLinkCopied => 'اتنسخ رابط الإعلان';
+
+  @override
+  String get shareFailed => 'معرفناش نفتح المشاركة، جرّب تنسخ الرابط';
+
+  @override
+  String get adNotFoundTitle => 'الإعلان ده مش متاح';
+
+  @override
+  String get adNotFoundBody =>
+      'ممكن الرابط يكون غلط، أو الإعلان اتحذف أو اتخفى أو اتقايض بالفعل. اتأكد من الرابط وجرّب تاني.';
+
+  @override
+  String get openingSharedAd => 'بنفتح الإعلان المشترك…';
 }

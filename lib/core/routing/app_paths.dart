@@ -31,4 +31,5 @@ abstract final class AppPaths {
   static const String admin = 'admin';
   static const String matches = 'matches';
   static const String savedSearches = 'saved-searches';
+  static const String adById = 'ad-by-id';
 }

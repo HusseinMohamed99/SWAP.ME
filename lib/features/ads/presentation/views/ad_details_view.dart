@@ -1,6 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:swap_me/core/deep_link/ad_link.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/routing/screen_args.dart';
@@ -601,7 +604,10 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                       child: FavoriteButton(ad: ads),
                     ),
                     IconButton(
-                      onPressed: () {},
+                      tooltip: context.l10n.shareAd,
+                      onPressed: ads.adId.isEmpty
+                          ? null
+                          : () => _showShareSheet(context, ads),
                       icon: Container(
                         decoration: BoxDecoration(
                           color: context.colors.surface,
@@ -661,6 +667,75 @@ double? _distanceFromMyAd(BuildContext context, AdsModel ad) {
     if (distance != null) return distance;
   }
   return null;
+}
+
+/// Phase E share sheet: share the ad (localized text + landing
+/// link `?ad=<id>`) through the system share sheet via share_plus,
+/// or copy the same link. The link opens the landing page, whose
+/// shared-ad banner bridges into the app (`baddilha://ad/<id>`).
+void _showShareSheet(BuildContext context, AdsModel ad) {
+  final l10n = context.l10n;
+  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.shareAd, style: sheetContext.textStyles.title),
+              Gaps.h12,
+              ListTile(
+                leading: AppIcon(
+                  AppAssets.iconShare,
+                  color: sheetContext.colors.accent,
+                ),
+                title: Text(l10n.shareAd),
+                subtitle: Text(AdLink.landingUrl(ad.adId)),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  try {
+                    await SharePlus.instance.share(
+                      ShareParams(
+                        text: AdLink.shareText(ad, isArabic: isArabic),
+                        subject: AdLink.shareSubject(ad, isArabic: isArabic),
+                      ),
+                    );
+                  } catch (_) {
+                    showAppToast(
+                      text: l10n.shareFailed,
+                      state: AppToastState.error,
+                    );
+                  }
+                },
+              ),
+              ListTile(
+                leading: AppIcon(
+                  AppAssets.iconBookmark,
+                  color: sheetContext.colors.accent,
+                ),
+                title: Text(l10n.copyAdLink),
+                onTap: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: AdLink.landingUrl(ad.adId)),
+                  );
+                  if (!sheetContext.mounted) return;
+                  Navigator.pop(sheetContext);
+                  showAppToast(
+                    text: l10n.adLinkCopied,
+                    state: AppToastState.success,
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// Bottom sheet to send a swap request for [targetAd]: pick one of

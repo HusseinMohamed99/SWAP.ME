@@ -1090,4 +1090,129 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationSettingsFailed =>
       'Could not save notification settings, try again';
+
+  @override
+  String get tripleSwapsTitle => 'Suggested triple swaps';
+
+  @override
+  String get tripleSwapsBody =>
+      'You want the second ad, its owner wants the third, and the third owner wants yours — everyone gives one item and receives another.';
+
+  @override
+  String get noTripleSwapsYet =>
+      'No triple swap fits right now. It appears when your ad, a second ad and a third ad each want the next one in the chain.';
+
+  @override
+  String tripleChainStrength(int score) {
+    return 'Chain strength $score';
+  }
+
+  @override
+  String get tripleReasonExact => 'Exact items wanted all the way round';
+
+  @override
+  String get tripleReasonCategory => 'Categories wanted all the way round';
+
+  @override
+  String get tripleReasonSameCity => 'All three in the same city';
+
+  @override
+  String get tripleReasonPureSwap => 'Pure swap on all three sides';
+
+  @override
+  String get tripleYourAd => 'Your ad';
+
+  @override
+  String get tripleSecondAd => 'Second ad';
+
+  @override
+  String get tripleThirdAd => 'Third ad';
+
+  @override
+  String get tripleWants => 'wants';
+
+  @override
+  String get startTripleSwap => 'Start triple swap';
+
+  @override
+  String get startTripleSwapTitle => 'Start this triple swap?';
+
+  @override
+  String get startTripleSwapBody =>
+      'We will send a linked request to each of the other two owners. Nothing is marked swapped until BOTH accept; if either rejects, the whole chain is cancelled. After both accept, chats open between you and each of them to arrange the handovers (the other two have no direct chat).';
+
+  @override
+  String get tripleSwapStarted =>
+      'Triple swap started — both owners got a request';
+
+  @override
+  String get tripleSwapStartFailed =>
+      'Could not start the triple swap, try again';
+
+  @override
+  String get tripleSwapAlreadyActive =>
+      'One of these ads is already in an active triple swap';
+
+  @override
+  String get myTripleChains => 'My triple swaps';
+
+  @override
+  String get chainStatePending => 'Waiting for both owners';
+
+  @override
+  String get chainStatePartiallyAccepted =>
+      'One owner accepted — waiting for the other';
+
+  @override
+  String get chainStateFullyAccepted =>
+      'Both accepted — arrange the handovers in chat';
+
+  @override
+  String get chainStateCancelled =>
+      'Cancelled — a party rejected or withdrew, nothing was swapped';
+
+  @override
+  String get chainInitiator => 'Initiator';
+
+  @override
+  String get chainSecondParty => 'Second party';
+
+  @override
+  String get chainThirdParty => 'Third party';
+
+  @override
+  String get chainConsented => 'Consented by starting';
+
+  @override
+  String get cancelTripleChain => 'Cancel chain';
+
+  @override
+  String get chainLegNote =>
+      'Part of a triple swap: you give your ad\'s item and receive the other item shown. Ads are marked swapped only when both other parties accept; if one rejects, the whole chain is cancelled.';
+
+  @override
+  String get chainWaitingOtherNote =>
+      'You accepted. The ads stay available until the other party accepts too.';
+
+  @override
+  String get shareAd => 'Share ad';
+
+  @override
+  String get copyAdLink => 'Copy ad link';
+
+  @override
+  String get adLinkCopied => 'Ad link copied';
+
+  @override
+  String get shareFailed => 'Could not open sharing, try copying the link';
+
+  @override
+  String get adNotFoundTitle => 'This ad is not available';
+
+  @override
+  String get adNotFoundBody =>
+      'The link may be wrong, or the ad was deleted, hidden or already swapped. Check the link and try again.';
+
+  @override
+  String get openingSharedAd => 'Opening the shared ad…';
 }

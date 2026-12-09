@@ -51,7 +51,9 @@ abstract final class SmartMatching {
   /// How much [wanter] wants [offer]: 50 exact product, 30 category,
   /// 0 no interest. An empty swap target means "not specified" and
   /// never counts as interest.
-  static int _wantScore(AdsModel wanter, AdsModel offer) {
+  /// Public for phase E triple chains, which score each leg of
+  /// A->B->C->A with exactly the same want rules.
+  static int wantScore(AdsModel wanter, AdsModel offer) {
     final swapProduct = _norm(wanter.swapProductName);
     final swapCategory = _norm(wanter.swapCategoryName);
     if (swapProduct.isNotEmpty && swapProduct == _norm(offer.productName)) {
@@ -77,8 +79,8 @@ abstract final class SmartMatching {
     if (blockedIds.contains(theirAd.iD)) return null;
     if (myAd.adId.isEmpty || theirAd.adId.isEmpty) return null;
 
-    final iWant = _wantScore(myAd, theirAd);
-    final theyWant = _wantScore(theirAd, myAd);
+    final iWant = wantScore(myAd, theirAd);
+    final theyWant = wantScore(theirAd, myAd);
     if (iWant == 0 || theyWant == 0) return null;
 
     var score = iWant + theyWant;

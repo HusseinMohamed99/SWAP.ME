@@ -386,5 +386,49 @@
   "pushPermissionDenied": "Push notifications are off for this device. Allow them from system settings to receive alerts outside the app.",
   "pushPermissionNote": "In-app alerts always work here. Push delivery outside the app needs the server sender, which is not enabled yet.",
   "notificationSettingsSaved": "Notification settings saved",
-  "notificationSettingsFailed": "Could not save notification settings, try again"
+  "notificationSettingsFailed": "Could not save notification settings, try again",
+  "tripleSwapsTitle": "Suggested triple swaps",
+  "tripleSwapsBody": "You want the second ad, its owner wants the third, and the third owner wants yours — everyone gives one item and receives another.",
+  "noTripleSwapsYet": "No triple swap fits right now. It appears when your ad, a second ad and a third ad each want the next one in the chain.",
+  "tripleChainStrength": "Chain strength {score}",
+  "@tripleChainStrength": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "tripleReasonExact": "Exact items wanted all the way round",
+  "tripleReasonCategory": "Categories wanted all the way round",
+  "tripleReasonSameCity": "All three in the same city",
+  "tripleReasonPureSwap": "Pure swap on all three sides",
+  "tripleYourAd": "Your ad",
+  "tripleSecondAd": "Second ad",
+  "tripleThirdAd": "Third ad",
+  "tripleWants": "wants",
+  "startTripleSwap": "Start triple swap",
+  "startTripleSwapTitle": "Start this triple swap?",
+  "startTripleSwapBody": "We will send a linked request to each of the other two owners. Nothing is marked swapped until BOTH accept; if either rejects, the whole chain is cancelled. After both accept, chats open between you and each of them to arrange the handovers (the other two have no direct chat).",
+  "tripleSwapStarted": "Triple swap started — both owners got a request",
+  "tripleSwapStartFailed": "Could not start the triple swap, try again",
+  "tripleSwapAlreadyActive": "One of these ads is already in an active triple swap",
+  "myTripleChains": "My triple swaps",
+  "chainStatePending": "Waiting for both owners",
+  "chainStatePartiallyAccepted": "One owner accepted — waiting for the other",
+  "chainStateFullyAccepted": "Both accepted — arrange the handovers in chat",
+  "chainStateCancelled": "Cancelled — a party rejected or withdrew, nothing was swapped",
+  "chainInitiator": "Initiator",
+  "chainSecondParty": "Second party",
+  "chainThirdParty": "Third party",
+  "chainConsented": "Consented by starting",
+  "cancelTripleChain": "Cancel chain",
+  "chainLegNote": "Part of a triple swap: you give your ad's item and receive the other item shown. Ads are marked swapped only when both other parties accept; if one rejects, the whole chain is cancelled.",
+  "chainWaitingOtherNote": "You accepted. The ads stay available until the other party accepts too.",
+  "shareAd": "Share ad",
+  "copyAdLink": "Copy ad link",
+  "adLinkCopied": "Ad link copied",
+  "shareFailed": "Could not open sharing, try copying the link",
+  "adNotFoundTitle": "This ad is not available",
+  "adNotFoundBody": "The link may be wrong, or the ad was deleted, hidden or already swapped. Check the link and try again.",
+  "openingSharedAd": "Opening the shared ad…"
 }
