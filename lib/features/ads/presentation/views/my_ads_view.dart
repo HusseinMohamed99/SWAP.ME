@@ -8,6 +8,9 @@ import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class MyAdsView extends StatelessWidget {
   const MyAdsView({super.key});
@@ -26,7 +29,7 @@ class MyAdsView extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'الإعلانات :',
+                    context.l10n.adsLabel,
                     style: GoogleFonts.cairo(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
@@ -103,12 +106,12 @@ class MyAdsView extends StatelessWidget {
                                 SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    const Icon(
-                                      Icons.watch_later_outlined,
+                                    AppIcon(
+                                      AppAssets.iconClock,
                                     ),
                                     SizedBox(width: 5),
                                     Text(
-                                      ' منذ ساعه',
+                                      context.l10n.anHourAgo,
                                       style: GoogleFonts.cairo(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w400,
@@ -118,12 +121,12 @@ class MyAdsView extends StatelessWidget {
                                 ),
                                 Row(
                                   children: [
-                                    const Icon(
-                                      Icons.location_on_outlined,
+                                    AppIcon(
+                                      AppAssets.iconLocation,
                                     ),
                                     SizedBox(width: 5),
                                     Text(
-                                      'القاهره ،مصر',
+                                      context.l10n.cairoEgypt,
                                       style: GoogleFonts.cairo(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w400,
@@ -153,9 +156,10 @@ class MyAdsView extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Icon(Icons.edit, color: context.colors.muted),
+                                AppIcon(AppAssets.iconEdit,
+                                    color: context.colors.muted),
                                 Text(
-                                  'تعديل',
+                                  context.l10n.edit,
                                   style: GoogleFonts.cairo(
                                     color: context.colors.muted,
                                   ),
@@ -173,12 +177,12 @@ class MyAdsView extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Icon(
-                                  Icons.delete_forever,
+                                AppIcon(
+                                  AppAssets.iconTrash,
                                   color: context.colors.error,
                                 ),
                                 Text(
-                                  'حذف',
+                                  context.l10n.delete,
                                   style: GoogleFonts.cairo(
                                     color: context.colors.error,
                                   ),
@@ -196,8 +200,8 @@ class MyAdsView extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Icon(
-                                  Icons.remove_red_eye_outlined,
+                                AppIcon(
+                                  AppAssets.iconEye,
                                   color: context.colors.muted,
                                 ),
                                 Text(
@@ -219,12 +223,12 @@ class MyAdsView extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Icon(
-                                  Icons.share_sharp,
+                                AppIcon(
+                                  AppAssets.iconShare,
                                   color: context.colors.muted,
                                 ),
                                 Text(
-                                  'مشاركه',
+                                  context.l10n.share,
                                   style: GoogleFonts.cairo(
                                     color: context.colors.muted,
                                   ),
@@ -241,20 +245,20 @@ class MyAdsView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Icon(
-                            Icons.star_border,
+                          AppIcon(
+                            AppAssets.iconStar,
                           ),
-                          Icon(
-                            Icons.star_border,
+                          AppIcon(
+                            AppAssets.iconStar,
                           ),
-                          Icon(
-                            Icons.star_border,
+                          AppIcon(
+                            AppAssets.iconStar,
                           ),
-                          Icon(
-                            Icons.star_border,
+                          AppIcon(
+                            AppAssets.iconStar,
                           ),
-                          Icon(
-                            Icons.star_border,
+                          AppIcon(
+                            AppAssets.iconStar,
                           ),
                         ],
                       ),

@@ -1,26 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:swap_me/features/onboarding/presentation/views/welcome_view.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/theming/app_spacing.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
+import 'package:swap_me/core/widgets/buttons/app_button.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/features/onboarding/presentation/views/welcome_view.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 
-class BoardingModel {
-  final String image;
-  final String imageTitle;
-  final String? body;
-  final String title;
-
-  BoardingModel({
-    required this.image,
-    required this.imageTitle,
-    this.body,
-    required this.title,
-  });
-}
-
+/// Onboarding: logo hero, then flat custom-icon feature pages.
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
 
@@ -31,72 +22,49 @@ class OnboardingView extends StatefulWidget {
 }
 
 class _OnboardingViewState extends State<OnboardingView> {
-  var pageController = PageController();
+  final _pageController = PageController();
+  bool _isLast = false;
 
-  List<BoardingModel> boarding = [
-    BoardingModel(
-      image: 'assets/images/Group 30.svg',
-      imageTitle: 'assets/images/Group 16.svg',
-      title: 'هو تطبيق  للأشخاص الذين يرغبون في إعطاء',
-      body: ' أو مبادلة أغراضهم',
-    ),
-    BoardingModel(
-      image: 'assets/images/Group 34.svg',
-      imageTitle: 'assets/images/Group 23.svg',
-      title: 'من بين كل الأشياء التي لا تحتاجها',
-    ),
-    BoardingModel(
-      image: 'assets/images/Group 24.svg',
-      imageTitle: 'assets/images/Group 26.svg',
-      title: 'وقم التواصل مع المقايض',
-    ),
-    BoardingModel(
-      image: 'assets/images/Group 27.svg',
-      imageTitle: 'assets/images/Group 28.svg',
-      title: ' عرض وتبادل ما لا تحتاجه',
-    ),
-  ];
-  bool isLast = false;
-
-  void submit() {
+  void _submit() {
     CachingHelper.saveBool('onBoarding', true).then((value) {
-      if (value) {
-        Navigator.of(context).pushReplacementNamed(
-          WelcomeView.routeName,
-        );
+      if (value && mounted) {
+        Navigator.of(context).pushReplacementNamed(WelcomeView.routeName);
       }
     });
   }
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pages = <({String? icon, String title, String body})>[
+      (icon: null, title: l10n.onboarding1Title, body: l10n.onboarding1Body),
+      (
+        icon: AppAssets.iconCategories,
+        title: l10n.onboarding2Title,
+        body: l10n.onboarding2Body
+      ),
+      (
+        icon: AppAssets.iconSwap,
+        title: l10n.onboarding3Title,
+        body: l10n.onboarding3Body
+      ),
+      (
+        icon: AppAssets.iconGift,
+        title: l10n.onboarding4Title,
+        body: l10n.onboarding4Body
+      ),
+    ];
     return Scaffold(
-      backgroundColor: context.colors.surface,
       appBar: AppBar(
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: context.colors.surface,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
-        elevation: 0,
-        backgroundColor: context.colors.surface,
-        title: TextButton(
-          onPressed: () {
-            submit();
-          },
-          child: Text(
-            isLast ? '' : 'تخطي',
-            textDirection: TextDirection.ltr,
-            style: GoogleFonts.cairo(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-
-            // style: TextStyle(
-
-            // ),
-          ),
-        ),
+        actions: [
+          if (!_isLast) TextButton(onPressed: _submit, child: Text(l10n.skip)),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,131 +72,77 @@ class _OnboardingViewState extends State<OnboardingView> {
           Expanded(
             child: PageView.builder(
               physics: const BouncingScrollPhysics(),
-              onPageChanged: (int index) {
-                if (index == boarding.length - 1) {
-                  setState(() {
-                    isLast = true;
-                  });
-                } else {
-                  setState(() {
-                    isLast = false;
-                  });
-                }
+              controller: _pageController,
+              onPageChanged: (index) =>
+                  setState(() => _isLast = index == pages.length - 1),
+              itemCount: pages.length,
+              itemBuilder: (context, index) {
+                final page = pages[index];
+                return Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (page.icon == null)
+                        const AppLogo(size: 220, radius: 36)
+                      else
+                        AppIcon(
+                          page.icon!,
+                          size: 140,
+                          color: context.colors.primary,
+                        ),
+                      Gaps.h32,
+                      Text(
+                        page.title,
+                        textAlign: TextAlign.center,
+                        style: context.textStyles.headline
+                            .copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      Gaps.h12,
+                      Text(
+                        page.body,
+                        textAlign: TextAlign.center,
+                        style: context.textStyles.body
+                            .copyWith(color: context.colors.muted),
+                      ),
+                    ],
+                  ),
+                );
               },
-              controller: pageController,
-              itemBuilder: (context, index) =>
-                  buildBoardingItem(boarding[index]),
-              itemCount: boarding.length,
             ),
           ),
-          SizedBox(height: 35),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SmoothPageIndicator(
-                textDirection: TextDirection.ltr,
-                controller: pageController,
-                count: boarding.length,
-                effect: ExpandingDotsEffect(
-                  dotWidth: 10.0,
-                  dotHeight: 10.0,
-                  dotColor: Color.fromARGB(255, 189, 211, 208),
-                  activeDotColor: context.colors.primary,
-                  radius: 20.0,
-                  spacing: 6,
-                  expansionFactor: 1.01,
-                ),
+          Center(
+            child: SmoothPageIndicator(
+              controller: _pageController,
+              count: pages.length,
+              effect: ExpandingDotsEffect(
+                dotWidth: 10,
+                dotHeight: 10,
+                dotColor: context.colors.border,
+                activeDotColor: context.colors.accent,
+                radius: 20,
+                spacing: 6,
               ),
-              SizedBox(height: 40),
-              isLast
-                  ? SizedBox(
-                      width: 354,
-                      height: 44,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.colors.primary,
-                        ),
-                        onPressed: () {
-                          Navigator.pushNamed(context, WelcomeView.routeName);
-                        },
-                        child: Text(
-                          'ابدأ',
-                          style: GoogleFonts.cairo(
-                            fontSize: 18,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Align(
-                      alignment: Alignment.topRight,
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 40),
-                        ),
-                        child: Text(
-                          'التالي',
-                          style: GoogleFonts.cairo(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        onPressed: () {
-                          if (isLast) {
-                            submit();
-                          } else {
-                            pageController.nextPage(
-                              duration: const Duration(
-                                milliseconds: 780,
-                              ),
-                              curve: Curves.bounceInOut,
-                            );
-                          }
-                        },
-                      ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: _isLast
+                ? AppButton.accent(
+                    label: l10n.start,
+                    iconPath: AppAssets.iconSwap,
+                    onPressed: _submit,
+                  )
+                : AppButton.primary(
+                    label: l10n.next,
+                    onPressed: () => _pageController.nextPage(
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeOut,
                     ),
-              SizedBox(height: 40),
-            ],
+                  ),
           ),
         ],
       ),
     );
   }
-
-  Widget buildBoardingItem(BoardingModel model) => SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              height: 400,
-              child: SvgPicture.asset(model.image),
-            ),
-            SizedBox(
-              height: 75,
-              child: SvgPicture.asset(model.imageTitle),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  model.title,
-                  style: GoogleFonts.cairo(
-                    fontSize: 19,
-                    color: const Color.fromARGB(255, 152, 150, 150),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  model.body ?? '',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w400,
-                    color: const Color.fromARGB(255, 152, 150, 150),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
 }

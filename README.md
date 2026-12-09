@@ -1,4 +1,4 @@
-# SWAP.ME
+# بدّلها | SWAP.ME
 
 SWAP.ME is a product-swapping app: publish an ad for an item you own,
 choose its category and product type, say what you want to swap it for,
@@ -7,6 +7,15 @@ and browse other users' ads by category.
 Original demo video: https://user-images.githubusercontent.com/84459939/219055225-677f69ff-1a62-498c-88c3-73f71c49339c.mp4
 
 ## Status
+
+Phase 2 (identity) applied the approved «بدّلها» identity: navy/blue/
+violet palette tokens in light and dark, the 3D hands logo (the only
+3D artwork, also the app icon/splash), flat custom creative icons
+under `assets/icons/` (chunky rounded strokes with a violet swap
+dot, never standard library icons), localized display name
+(بدّلها / SWAP.ME), and the preview design across splash,
+onboarding, auth, home, ads, ad details, add ad, my ads, profile
+and notifications.
 
 This is a 2023 project being revived in phases. Phase 1 (foundation)
 modernized the toolchain and fixed crash-level bugs without changing
@@ -18,10 +27,9 @@ the app's identity or adding features:
   The unused `bot_toast` package was removed, and `animated_splash_screen`
   was dropped in favour of a small in-house splash animation (it was
   only used through a transitive `page_transition` import).
-- Arabic + English localization files (`lib/core/localization/app_ar.arb`,
-  `lib/core/localization/app_en.arb`, 11 keys each) with `l10n.yaml`
-  generating into `lib/core/localization`. Most UI strings are still hardcoded Arabic; full wiring
-  and a language toggle come with the identity/UI phase.
+- Arabic + English localization (`lib/core/localization/app_ar.arb`,
+  `app_en.arb`, 104 keys each) wired through every screen, with a
+  language + theme toggle in the profile tab (Phase 2 identity).
 - Removed hardcoded Firestore document IDs that the home screen
   depended on, and null-force-unwraps that crashed when data had not
   loaded yet. Empty states are shown instead.
@@ -52,7 +60,7 @@ the app's identity or adding features:
   facade (plain storage only; no secure-storage package yet),
   `AppLogs` with redaction, central `AppPaths`, and an
   `AppPreferencesCubit` (synchronous state from cache, optimistic
-  updates with rollback; no toggle UI yet).
+  updates with rollback; toggle UI in the profile tab).
 - CI workflow (`.github/workflows/ci.yml`): format check, analyze,
   test on Linux, with concurrency cancellation and docs-only changes
   ignored.

@@ -8,6 +8,9 @@ import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/features/auth/presentation/controller/reset_password_cubit.dart';
 import 'package:swap_me/features/auth/presentation/controller/reset_password_state.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class ForgotPasswordView extends StatelessWidget {
   const ForgotPasswordView({super.key});
@@ -34,8 +37,8 @@ class ForgotPasswordView extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
+                  icon: AppIcon(
+                    AppAssets.iconBack,
                   ),
                 ),
               ],
@@ -49,12 +52,12 @@ class ForgotPasswordView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'هل نسيت كلمه السر',
+                      context.l10n.forgotPasswordTitle,
                       style: Theme.of(context).textTheme.displayMedium,
                     ),
                     Gaps.h20,
                     Text(
-                      'سنرسل اليك  رابط عبر البريد الالكتروني لاعاده\n تعيين كلمه المرور',
+                      context.l10n.forgotPasswordBody,
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -67,12 +70,12 @@ class ForgotPasswordView extends StatelessWidget {
                       keyboardType: TextInputType.emailAddress,
                       validator: (String? value) {
                         if (value == null || value.isEmpty) {
-                          return 'برجاء إدخال البريد الإلكترونى';
+                          return context.l10n.enterEmail;
                         }
                         return null;
                       },
-                      hintText: 'البريد الالكتروني',
-                      suffixIcon: Icons.alternate_email,
+                      hintText: context.l10n.email,
+                      suffixIconPath: AppAssets.iconMail,
                     ),
                     const Spacer(),
                     AppButton.primary(
@@ -84,7 +87,7 @@ class ForgotPasswordView extends StatelessWidget {
                             emailController.clear();
                           }
                         },
-                        label: 'ارسال'),
+                        label: context.l10n.send),
                   ],
                 ),
               ),

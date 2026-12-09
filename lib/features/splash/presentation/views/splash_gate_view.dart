@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:swap_me/features/shell/presentation/views/layout_view.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/core/helpers/constants/app_constants.dart';
@@ -9,6 +8,7 @@ import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 
 class SplashGateView extends StatefulWidget {
   static const String routeName = AppPaths.splashGate;
@@ -50,14 +50,14 @@ class _SplashGateViewState extends State<SplashGateView> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: context.colors.primary,
+          statusBarColor: context.colors.navy,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
       ),
-      backgroundColor: context.colors.primary,
+      backgroundColor: context.colors.navy,
       body: Center(
-        child: SvgPicture.asset("assets/images/Group 411.svg"),
+        child: AppLogo(size: 220, radius: 36),
       ),
     );
   }

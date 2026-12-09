@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/app_divider.dart';
@@ -13,6 +12,9 @@ import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/helpers/constants/app_assets.dart';
+import 'package:swap_me/core/widgets/icons/app_icon.dart';
 
 class AddAdView extends StatefulWidget {
   const AddAdView({super.key});
@@ -47,11 +49,12 @@ class _AddAdViewState extends State<AddAdView> {
       listener: (context, state) {
         if (state is CreateAdsSuccessState) {
           showAppToast(
-              text: 'تم إنشاء إعلانك بنجاح', state: AppToastState.success);
+              text: context.l10n.adCreatedSuccess,
+              state: AppToastState.success);
         }
         if (state is CreateAdsErrorState) {
           showAppToast(
-              text: 'تأكد من مراجعة بعض البيانات', state: AppToastState.error);
+              text: context.l10n.checkSomeData, state: AppToastState.error);
         }
       },
       builder: (context, state) {
@@ -68,13 +71,13 @@ class _AddAdViewState extends State<AddAdView> {
                   Navigator.pop(context);
                   cubit.removePostImage();
                 },
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
+                icon: AppIcon(
+                  AppAssets.iconBack,
                 ),
               ),
             ],
             title: Text(
-              'ضع اعلانك',
+              context.l10n.postYourAd,
               style: GoogleFonts.cairo(
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
@@ -90,7 +93,7 @@ class _AddAdViewState extends State<AddAdView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ادخل بيانات المنتج',
+                      context.l10n.enterProductData,
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -113,7 +116,8 @@ class _AddAdViewState extends State<AddAdView> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (adsImage == null)
-                              SvgPicture.asset('assets/images/Group 339.svg'),
+                              AppIcon(AppAssets.iconUpload,
+                                  size: 56, color: context.colors.secondary),
                             if (adsImage != null)
                               CircleAvatar(
                                 backgroundImage: FileImage(adsImage),
@@ -121,7 +125,7 @@ class _AddAdViewState extends State<AddAdView> {
                                 backgroundColor: Colors.transparent,
                               ),
                             Text(
-                              'اضف صوره',
+                              context.l10n.addPhoto,
                               style: GoogleFonts.cairo(
                                 color: context.colors.muted,
                                 fontWeight: FontWeight.w400,
@@ -138,11 +142,11 @@ class _AddAdViewState extends State<AddAdView> {
                       keyboardType: TextInputType.text,
                       validator: (String? value) {
                         if (value == null || value.isEmpty) {
-                          return 'برجاء إدخال اسم المنتج';
+                          return context.l10n.enterProductName;
                         }
                         return null;
                       },
-                      hintText: 'اسم المنتج',
+                      hintText: context.l10n.productName,
                     ),
                     Gaps.h16,
                     Container(
@@ -157,13 +161,13 @@ class _AddAdViewState extends State<AddAdView> {
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
-                            value == null ? 'برجاء إدخال الحقل' : null,
+                            value == null ? context.l10n.enterField : null,
                         isExpanded: true,
                         iconSize: 20,
                         hint: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Text(
-                            'اختر الفئه',
+                            context.l10n.chooseCategory,
                             style: GoogleFonts.cairo(
                               locale: const Locale('en'),
                               color: context.colors.muted,
@@ -172,7 +176,7 @@ class _AddAdViewState extends State<AddAdView> {
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
+                        icon: AppIcon(AppAssets.iconChevronDown),
                         items: cubit.newProduct.map((e) {
                           return DropdownMenuItem(
                             value: e.name,
@@ -205,13 +209,13 @@ class _AddAdViewState extends State<AddAdView> {
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
-                            value == null ? 'برجاء إدخال الحقل' : null,
+                            value == null ? context.l10n.enterField : null,
                         isExpanded: true,
                         iconSize: 20,
                         hint: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Text(
-                            'اختر القسم',
+                            context.l10n.chooseSection,
                             style: GoogleFonts.cairo(
                               color: context.colors.muted,
                               fontSize: 17,
@@ -220,7 +224,7 @@ class _AddAdViewState extends State<AddAdView> {
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
+                        icon: AppIcon(AppAssets.iconChevronDown),
                         items: cubit.category.map((e) {
                           return DropdownMenuItem(
                             value: e.name,
@@ -247,11 +251,11 @@ class _AddAdViewState extends State<AddAdView> {
                       keyboardType: TextInputType.text,
                       validator: (String? value) {
                         if (value == null || value.isEmpty) {
-                          return 'برجاء إدخال الوصف';
+                          return context.l10n.enterDescription;
                         }
                         return null;
                       },
-                      hintText: 'الوصف',
+                      hintText: context.l10n.description,
                     ),
                     Gaps.h16,
                     Row(
@@ -259,18 +263,15 @@ class _AddAdViewState extends State<AddAdView> {
                         const AppDivider(
                           width: 150,
                         ),
-                        SvgPicture.asset(
-                          'assets/images/Group 33.svg',
-                          width: 20,
-                          height: 35,
-                        ),
+                        AppIcon(AppAssets.iconSwap,
+                            size: 32, color: context.colors.accent),
                         const AppDivider(
                           width: 150,
                         ),
                       ],
                     ),
                     Text(
-                      'ادخل بيانات منتج المقايضه',
+                      context.l10n.enterSwapProductData,
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -289,13 +290,13 @@ class _AddAdViewState extends State<AddAdView> {
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
-                            value == null ? 'برجاء إدخال الحقل' : null,
+                            value == null ? context.l10n.enterField : null,
                         isExpanded: true,
                         iconSize: 20,
                         hint: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Text(
-                            'اختر الفئه للمقايضه معه',
+                            context.l10n.chooseSwapCategory,
                             style: GoogleFonts.cairo(
                               color: context.colors.muted,
                               height: 1,
@@ -304,7 +305,7 @@ class _AddAdViewState extends State<AddAdView> {
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
+                        icon: AppIcon(AppAssets.iconChevronDown),
                         items: cubit.newProduct.map((e) {
                           return DropdownMenuItem(
                             value: e.name,
@@ -337,13 +338,13 @@ class _AddAdViewState extends State<AddAdView> {
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
-                            value == null ? 'برجاء إدخال الحقل' : null,
+                            value == null ? context.l10n.enterField : null,
                         isExpanded: true,
                         iconSize: 20,
                         hint: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Text(
-                            'اختر القسم',
+                            context.l10n.chooseSection,
                             style: GoogleFonts.cairo(
                               color: context.colors.muted,
                               height: 1,
@@ -352,7 +353,7 @@ class _AddAdViewState extends State<AddAdView> {
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
+                        icon: AppIcon(AppAssets.iconChevronDown),
                         items: cubit.category.map((e) {
                           return DropdownMenuItem(
                             value: e.name,
@@ -373,13 +374,14 @@ class _AddAdViewState extends State<AddAdView> {
                       ),
                     ),
                     Gaps.h20,
-                    AppButton.primary(
-                      label: 'نشر الإعلان',
+                    AppButton.accent(
+                      iconPath: AppAssets.iconAdd,
+                      label: context.l10n.publishAd,
                       onPressed: () {
                         if (formKey.currentState?.validate() ?? false) {
                           if (cubit.adsImagePicked == null) {
                             showAppToast(
-                              text: 'برجاء إضافة صورة للإعلان',
+                              text: context.l10n.addAdPhotoPlease,
                               state: AppToastState.error,
                             );
                             return;

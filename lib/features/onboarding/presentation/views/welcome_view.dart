@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:swap_me/core/localization/app_localizations_x.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/features/auth/presentation/views/sign_in_view.dart';
 import 'package:swap_me/features/auth/presentation/views/sign_up_view.dart';
@@ -7,6 +8,7 @@ import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
+import 'package:swap_me/core/widgets/images/app_logo.dart';
 
 class WelcomeView extends StatelessWidget {
   const WelcomeView({super.key});
@@ -26,28 +28,25 @@ class WelcomeView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              'assets/images/Group 33.svg',
-              width: double.infinity,
-              height: 100,
-            ),
+            AppLogo(size: 200, radius: 36),
             SizedBox(height: 46),
             Text(
-              'مرحبا بكم في قايضني',
-              style: Theme.of(context).textTheme.displaySmall,
+              context.l10n.welcomeTitle,
+              style: context.textStyles.headline
+                  .copyWith(fontWeight: FontWeight.bold),
             ),
             Gaps.h16,
             Text(
-              'هو تطبيق يمكن من الأشخاص تبادل/ مبادله اغراضهم',
+              context.l10n.welcomeBody,
               style: GoogleFonts.cairo(
-                color: const Color.fromARGB(255, 152, 150, 150),
+                color: context.colors.muted,
                 fontSize: 15,
                 fontWeight: FontWeight.normal,
               ),
             ),
             SizedBox(height: 113),
             AppButton.secondary(
-              label: 'تسجيل الدخول',
+              label: context.l10n.signIn,
               onPressed: () {
                 Navigator.pushNamed(context, SignInView.routeName);
               },
@@ -57,7 +56,7 @@ class WelcomeView extends StatelessWidget {
               onPressed: () {
                 Navigator.pushNamed(context, SignUpView.routeName);
               },
-              label: 'انشاء حساب',
+              label: context.l10n.signUp,
             )
           ],
         ),

@@ -40,4 +40,288 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get somethingWentWrong => 'Something went wrong';
+
+  @override
+  String get welcomeTitle => 'Welcome to SWAP.ME';
+
+  @override
+  String get welcomeBody =>
+      'Swap what you have for what you need, no money involved';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Create account';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get onboarding1Title => 'Got something you don\'t need?';
+
+  @override
+  String get onboarding1Body => 'Post it and swap it for something useful';
+
+  @override
+  String get onboarding2Title => 'Browse categories and ads';
+
+  @override
+  String get onboarding2Body => 'Plenty of things are waiting for a new owner';
+
+  @override
+  String get onboarding3Title => 'Request a swap';
+
+  @override
+  String get onboarding3Body => 'And connect with the ad owner';
+
+  @override
+  String get onboarding4Title => 'Just swap it';
+
+  @override
+  String get onboarding4Body =>
+      'Your old thing could be someone else\'s treasure';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get noProductsYet => 'No products yet';
+
+  @override
+  String get signUpSuccess => 'Your account was created successfully';
+
+  @override
+  String get joinBaddilha => 'Enter your details to join SWAP.ME';
+
+  @override
+  String get enterFirstName => 'Please enter your first name';
+
+  @override
+  String get firstName => 'First name';
+
+  @override
+  String get enterLastName => 'Please enter your last name';
+
+  @override
+  String get lastName => 'Last name';
+
+  @override
+  String get enterEmail => 'Please enter your email';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get enterPassword => 'Please enter your password';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get enterBirthDate => 'Please enter your birth date';
+
+  @override
+  String get birthDate => 'Birth date';
+
+  @override
+  String get enterPhone => 'Please enter your phone number';
+
+  @override
+  String get phoneMustBe11 => 'Phone number must be 11 digits';
+
+  @override
+  String get enterPhoneHint => 'Enter your phone number';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account? Sign in now';
+
+  @override
+  String get signInSuccess => 'Signed in successfully';
+
+  @override
+  String get signInBody => 'Enter your details to sign in to your account';
+
+  @override
+  String get forgotPasswordQ => 'Forgot your password?';
+
+  @override
+  String get noAccount => 'Don\'t have an account? Create one';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordBody =>
+      'We will email you a link to reset your password';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get verifyEmailSent => 'A confirmation email was sent';
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email';
+
+  @override
+  String get verifyEmailBody =>
+      'Check your email and tap the link to activate your account';
+
+  @override
+  String get didntReceiveCode => 'Didn\'t receive the code?';
+
+  @override
+  String get homePage => 'Home page';
+
+  @override
+  String get adsLabel => 'Ads:';
+
+  @override
+  String get anHourAgo => 'An hour ago';
+
+  @override
+  String get cairoEgypt => 'Cairo, Egypt';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get since => 'Since';
+
+  @override
+  String get adCreatedSuccess => 'Your ad was created successfully';
+
+  @override
+  String get checkSomeData => 'Please review some of the details';
+
+  @override
+  String get postYourAd => 'Post your ad';
+
+  @override
+  String get enterProductData => 'Enter the product details';
+
+  @override
+  String get addPhoto => 'Add a photo';
+
+  @override
+  String get enterProductName => 'Please enter the product name';
+
+  @override
+  String get productName => 'Product name';
+
+  @override
+  String get enterField => 'Please fill in this field';
+
+  @override
+  String get chooseCategory => 'Choose the category';
+
+  @override
+  String get chooseSection => 'Choose the section';
+
+  @override
+  String get enterDescription => 'Please enter a description';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get enterSwapProductData => 'Enter the swap product details';
+
+  @override
+  String get chooseSwapCategory => 'Choose the category to swap with';
+
+  @override
+  String get publishAd => 'Publish ad';
+
+  @override
+  String get addAdPhotoPlease => 'Please add a photo for the ad';
+
+  @override
+  String get mainDetails => 'Main details';
+
+  @override
+  String get section => 'Section';
+
+  @override
+  String get subSection => 'Sub-section';
+
+  @override
+  String get ratingZero => 'Rating (0.0)';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get theme => 'Appearance';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get systemTheme => 'System';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get noNotificationsBody =>
+      'Swap requests and alerts will show up here';
+
+  @override
+  String get profileGuest => 'SWAP.ME guest';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get minutesUnit => 'min ago';
+
+  @override
+  String get hoursUnit => 'h ago';
+
+  @override
+  String get daysUnit => 'd ago';
+
+  @override
+  String get requestSwap => 'Request swap';
+
+  @override
+  String get searchHint => 'What are you looking for?';
+
+  @override
+  String get allCategories => 'All';
 }
