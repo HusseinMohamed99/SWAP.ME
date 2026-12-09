@@ -1202,4 +1202,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openingSharedAd => 'بنفتح الإعلان المشترك…';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountSubtitle => 'احذف حسابك وبياناتك نهائيًا';
+
+  @override
+  String get deleteAccountTitle => 'تحذف حسابك نهائيًا؟';
+
+  @override
+  String get deleteAccountBody =>
+      'هيتحذف نهائيًا: بروفايلك وصورتك، كل إعلاناتك، مفضلتك، بحوثك المحفوظة، قائمة الحظر، إشعاراتك، وحساب تسجيل الدخول نفسه. طلبات المقايضة المعلّقة هتتلغي أو تترفض. الحساب ده مش هيرجع تاني.';
+
+  @override
+  String get deleteAccountLimits =>
+      'بكل وضوح، اللي ممكن يفضل: صورك على Cloudinary (الرفع غير الموقّع ما يقدرش يحذفها)، سجلات المقايضات المقبولة والمكتملة والتقييمات والمحادثات عند الطرف التاني، نسخ إعلاناتك المحفوظة في مفضلة غيرك، وبلاغاتك عند الإدارة.';
+
+  @override
+  String get deleteAccountConfirm => 'احذف حسابي نهائيًا';
+
+  @override
+  String get deleteAccountPasswordTitle => 'أكّد بكلمة المرور';
+
+  @override
+  String get deleteAccountPasswordBody =>
+      'عشان نحذف حسابك، دخّل كلمة المرور الحالية. لو بياناتك اتحذفت خلاص، الخطوة دي بتحذف حساب تسجيل الدخول نفسه.';
+
+  @override
+  String get deleteAccountWrongPassword => 'كلمة المرور غلط، جرّب تاني';
+
+  @override
+  String get deletingAccount => 'جارٍ حذف حسابك وبياناتك…';
+
+  @override
+  String get deleteAccountPartial =>
+      'الحذف ما كمّلش: جزء من بياناتك ممكن يكون اتحذف خلاص. جرّب تاني وهيكمّل من حيث وقف.';
+
+  @override
+  String get deleteAccountSuccess => 'تم حذف حسابك وبياناتك';
+
+  @override
+  String get deleteAccountFailed => 'ما قدرناش نحذف الحساب، جرّب تاني';
 }

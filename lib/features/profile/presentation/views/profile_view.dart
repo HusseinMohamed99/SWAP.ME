@@ -32,6 +32,7 @@ import 'package:swap_me/features/ratings/presentation/widgets/rate_swap_sheet.da
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
+import 'package:swap_me/features/profile/data/account_deletion.dart';
 
 /// Profile tab: the real signed-in profile from Firestore with
 /// editable name/phone (saved back to `users/{uid}`), a favorites
@@ -82,10 +83,7 @@ class _ProfileViewState extends State<ProfileView> {
     return BlocConsumer<SwapCubit, SwapStates>(
       listener: (context, state) {
         if (state is UpdateProfileSuccessState) {
-          showAppToast(
-            text: l10n.profileSaved,
-            state: AppToastState.success,
-          );
+          showAppToast(text: l10n.profileSaved, state: AppToastState.success);
         }
         if (state is UpdateProfileErrorState) {
           showAppToast(
@@ -193,14 +191,16 @@ class _ProfileViewState extends State<ProfileView> {
                           if (user != null) ...[
                             Text(
                               user.email,
-                              style: context.textStyles.caption
-                                  .copyWith(color: context.colors.muted),
+                              style: context.textStyles.caption.copyWith(
+                                color: context.colors.muted,
+                              ),
                             ),
                             if (user.phone.isNotEmpty)
                               Text(
                                 user.phone,
-                                style: context.textStyles.caption
-                                    .copyWith(color: context.colors.muted),
+                                style: context.textStyles.caption.copyWith(
+                                  color: context.colors.muted,
+                                ),
                               ),
                           ],
                         ],
@@ -210,10 +210,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
             ),
-            if (user != null) ...[
-              Gaps.h20,
-              _MyStatsCard(cubit: cubit),
-            ],
+            if (user != null) ...[Gaps.h20, _MyStatsCard(cubit: cubit)],
             if (user != null) ...[
               Gaps.h20,
               Text(l10n.editProfile, style: context.textStyles.title),
@@ -389,7 +386,8 @@ class _ProfileViewState extends State<ProfileView> {
                         cubit.tripleChainProposals.isNotEmpty)
                     ? Badge(
                         label: Text(
-                            '${cubit.smartMatches.length + cubit.tripleChainProposals.length}'),
+                          '${cubit.smartMatches.length + cubit.tripleChainProposals.length}',
+                        ),
                         child: AppIcon(
                           AppAssets.iconChevronDown,
                           color: context.colors.muted,
@@ -423,10 +421,8 @@ class _ProfileViewState extends State<ProfileView> {
                         AppAssets.iconChevronDown,
                         color: context.colors.muted,
                       ),
-                onTap: () => Navigator.pushNamed(
-                  context,
-                  SavedSearchesView.routeName,
-                ),
+                onTap: () =>
+                    Navigator.pushNamed(context, SavedSearchesView.routeName),
               ),
             ),
             if (user != null) ...[
@@ -548,6 +544,40 @@ class _ProfileViewState extends State<ProfileView> {
                 );
               },
             ),
+
+            // Phase F: account deletion. Shown whenever a session
+            // exists — even if the profile document is already gone
+            // (a retry after a partial deletion) — so finishing the
+            // deletion is always reachable.
+            if (AppSession.isSignedIn) ...[
+              Gaps.h12,
+              Card(
+                child: ListTile(
+                  leading: AppIcon(
+                    AppAssets.iconTrash,
+                    color: context.colors.error,
+                  ),
+                  title: Text(
+                    l10n.deleteAccount,
+                    style: TextStyle(color: context.colors.error),
+                  ),
+                  subtitle: Text(l10n.deleteAccountSubtitle),
+                  trailing: cubit.accountDeleting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : AppIcon(
+                          AppAssets.iconChevronDown,
+                          color: context.colors.muted,
+                        ),
+                  onTap: cubit.accountDeleting
+                      ? null
+                      : () => _confirmDeleteAccount(context),
+                ),
+              ),
+            ],
             Gaps.h20,
             Card(
               child: ListTile(
@@ -566,6 +596,186 @@ class _ProfileViewState extends State<ProfileView> {
         );
       },
     );
+  }
+
+  /// Phase F account-deletion flow: an explicit confirmation that
+  /// names what is deleted and what may honestly remain, then the
+  /// deletion itself. A stale sign-in (or a surprise
+  /// `requires-recent-login`) asks for the password and retries;
+  /// a partial failure says so and offers a retry that resumes.
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final l10n = context.l10n;
+    final cubit = SwapCubit.get(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: AppIcon(
+          AppAssets.iconTrash,
+          size: 36,
+          color: dialogContext.colors.error,
+        ),
+        title: Text(l10n.deleteAccountTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.deleteAccountBody),
+              Gaps.h12,
+              Text(
+                l10n.deleteAccountLimits,
+                style: dialogContext.textStyles.body.copyWith(
+                  color: dialogContext.colors.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          AppButton.destructive(
+            label: l10n.deleteAccountConfirm,
+            iconPath: AppAssets.iconTrash,
+            onPressed: () => Navigator.pop(dialogContext, true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    String? password;
+    // Ask up front when the sign-in is already stale, so the data
+    // is not deleted before discovering the login cannot go yet.
+    if (cubit.accountDeletionNeedsPassword) {
+      password = await _askDeletionPassword(context);
+      if (password == null || !context.mounted) return;
+    }
+
+    while (true) {
+      if (!context.mounted) return;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              Gaps.w16,
+              Expanded(child: Text(l10n.deletingAccount)),
+            ],
+          ),
+        ),
+      );
+      final result = await cubit.deleteAccount(password: password);
+      if (!context.mounted) return;
+      Navigator.pop(context); // the progress dialog
+
+      switch (result.status) {
+        case AccountDeletionStatus.success:
+          showAppToast(
+            text: l10n.deleteAccountSuccess,
+            state: AppToastState.success,
+          );
+          navigateAndFinish(context, routeName: OnboardingView.routeName);
+          cubit.changeBottomNav(0);
+          return;
+        case AccountDeletionStatus.needsReauth:
+          password = await _askDeletionPassword(context);
+          if (password == null || !context.mounted) return;
+        case AccountDeletionStatus.wrongPassword:
+          showAppToast(
+            text: l10n.deleteAccountWrongPassword,
+            state: AppToastState.error,
+          );
+          password = await _askDeletionPassword(context);
+          if (password == null || !context.mounted) return;
+        case AccountDeletionStatus.partialFailure:
+          final retry = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(l10n.deleteAccountTitle),
+              content: Text(l10n.deleteAccountPartial),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(l10n.cancel),
+                ),
+                AppButton.destructive(
+                  label: l10n.retry,
+                  iconPath: AppAssets.iconTrash,
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                ),
+              ],
+            ),
+          );
+          if (retry != true || !context.mounted) return;
+        case AccountDeletionStatus.noSession:
+          showAppToast(
+            text: l10n.deleteAccountFailed,
+            state: AppToastState.error,
+          );
+          return;
+      }
+    }
+  }
+
+  /// Password prompt for re-authentication. Returns null when the
+  /// user backs out — nothing is deleted by backing out here.
+  Future<String?> _askDeletionPassword(BuildContext context) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: AppIcon(
+          AppAssets.iconLock,
+          size: 36,
+          color: dialogContext.colors.accent,
+        ),
+        title: Text(l10n.deleteAccountPasswordTitle),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.deleteAccountPasswordBody),
+              Gaps.h16,
+              AppTextField(
+                controller: controller,
+                labelText: l10n.password,
+                obscureText: true,
+                suffixIconPath: AppAssets.iconLock,
+                validator: (value) => (value == null || value.isEmpty)
+                    ? l10n.enterPassword
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+          AppButton.destructive(
+            label: l10n.deleteAccountConfirm,
+            iconPath: AppAssets.iconTrash,
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, controller.text);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return password;
   }
 
   void _logOut(BuildContext context) {
@@ -599,7 +809,8 @@ class _MyStatsCard extends StatelessWidget {
     if (stats == null) {
       if (uid != null && cubit.userStatsErrorIds.contains(uid)) {
         return AppErrorView(
-            onRetry: () => cubit.loadUserStats(uid, force: true));
+          onRetry: () => cubit.loadUserStats(uid, force: true),
+        );
       }
       return const AppShimmerList(itemCount: 2);
     }
@@ -635,8 +846,9 @@ class _MyStatsCard extends StatelessWidget {
                   Gaps.h12,
                   Text(
                     l10n.noRatingsYet,
-                    style: context.textStyles.body
-                        .copyWith(color: context.colors.muted),
+                    style: context.textStyles.body.copyWith(
+                      color: context.colors.muted,
+                    ),
                   ),
                 ],
               ],
@@ -665,8 +877,9 @@ class _MyStatsCard extends StatelessWidget {
                   Text(
                     l10n.noSuccessfulSwapsBody,
                     textAlign: TextAlign.center,
-                    style: context.textStyles.body
-                        .copyWith(color: context.colors.muted),
+                    style: context.textStyles.body.copyWith(
+                      color: context.colors.muted,
+                    ),
                   ),
                 ],
               ),
@@ -687,8 +900,9 @@ class _MyStatsCard extends StatelessWidget {
                 ),
                 subtitle: Text(
                   swap.completedAt.split('T').first,
-                  style: context.textStyles.caption
-                      .copyWith(color: context.colors.muted),
+                  style: context.textStyles.caption.copyWith(
+                    color: context.colors.muted,
+                  ),
                 ),
               ),
             ),
@@ -707,10 +921,7 @@ class _MyStatsCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        StarRatingRow(
-                          stars: rating.stars.toDouble(),
-                          size: 20,
-                        ),
+                        StarRatingRow(stars: rating.stars.toDouble(), size: 20),
                         Gaps.w8,
                         Expanded(
                           child: Text(
@@ -758,8 +969,9 @@ class _StatValue extends StatelessWidget {
         Text(value, style: context.textStyles.headline),
         Text(
           label,
-          style:
-              context.textStyles.caption.copyWith(color: context.colors.muted),
+          style: context.textStyles.caption.copyWith(
+            color: context.colors.muted,
+          ),
         ),
       ],
     );

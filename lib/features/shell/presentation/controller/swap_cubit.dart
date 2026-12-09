@@ -34,6 +34,8 @@ import 'package:swap_me/features/ads/data/saved_search_model.dart';
 import 'package:swap_me/features/matching/data/smart_matching.dart';
 import 'package:swap_me/features/matching/data/triple_swap.dart';
 import 'package:swap_me/features/notifications/data/notification_preferences.dart';
+import 'package:swap_me/features/profile/data/account_deletion.dart';
+import 'package:swap_me/core/caching/caching_helper.dart';
 
 class SwapCubit extends Cubit<SwapStates> {
   SwapCubit({CloudinaryImageService? imageService})
@@ -875,8 +877,10 @@ class SwapCubit extends Cubit<SwapStates> {
             .get();
         chainSwapRequests = chainLegs.docs
             .map(
-              (element) =>
-                  SwapRequestModel.fromFireStore(element.id, element.data()),
+              (element) => SwapRequestModel.fromFireStore(
+                element.id,
+                element.data(),
+              ),
             )
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -1117,10 +1121,9 @@ class SwapCubit extends Cubit<SwapStates> {
             .collection(AppConstants.swapRequestsCollection)
             .doc(sibling.id)
             .update({'status': 'cancelled', 'updatedAt': now});
-        _replaceSwapRequestLocally(sibling.copyWith(
-          status: SwapRequestStatus.cancelled,
-          updatedAt: now,
-        ));
+        _replaceSwapRequestLocally(
+          sibling.copyWith(status: SwapRequestStatus.cancelled, updatedAt: now),
+        );
       } catch (error) {
         // Reconciliation on any participant's next load retries it.
         AppLogs.error('operation failed', error);
@@ -1150,8 +1153,9 @@ class SwapCubit extends Cubit<SwapStates> {
       _ => ('', ''),
     };
     if (title.isEmpty) return;
-    for (final otherId
-        in request.chainParticipantIds.where((uid) => uid != myId)) {
+    for (final otherId in request.chainParticipantIds.where(
+      (uid) => uid != myId,
+    )) {
       await _tryNotify(
         receiverId: otherId,
         senderId: myId,
@@ -1255,8 +1259,9 @@ class SwapCubit extends Cubit<SwapStates> {
     _emitIfOpen(StartTripleSwapLoadingState());
     try {
       final firestore = FirebaseFirestore.instance;
-      final collection =
-          firestore.collection(AppConstants.swapRequestsCollection);
+      final collection = firestore.collection(
+        AppConstants.swapRequestsCollection,
+      );
       final chainId = collection.doc().id;
       final now = DateTime.now().toIso8601String();
       final participantIds = [id, second.iD, third.iD];
@@ -1314,11 +1319,7 @@ class SwapCubit extends Cubit<SwapStates> {
       batch.set(collection.doc(legToThird.id), legToThird.toFireStore());
       await batch.commit();
       chainSwapRequests = [legToSecond, legToThird, ...chainSwapRequests];
-      outgoingSwapRequests = [
-        legToSecond,
-        legToThird,
-        ...outgoingSwapRequests,
-      ];
+      outgoingSwapRequests = [legToSecond, legToThird, ...outgoingSwapRequests];
       // Notifications are best-effort after the batch: the requests
       // themselves are the source of truth in «طلبات المقايضة».
       await _tryNotify(
@@ -1495,10 +1496,12 @@ class SwapCubit extends Cubit<SwapStates> {
                   .collection(AppConstants.swapRequestsCollection)
                   .doc(leg.id)
                   .update({'status': 'cancelled', 'updatedAt': now});
-              _replaceSwapRequestLocally(leg.copyWith(
-                status: SwapRequestStatus.cancelled,
-                updatedAt: now,
-              ));
+              _replaceSwapRequestLocally(
+                leg.copyWith(
+                  status: SwapRequestStatus.cancelled,
+                  updatedAt: now,
+                ),
+              );
             } catch (error) {
               AppLogs.error('operation failed', error);
             }
@@ -2770,8 +2773,9 @@ class SwapCubit extends Cubit<SwapStates> {
     adminActionBusy = true;
     emit(GetAdminCategoriesLoadingState());
     try {
-      final collection = FirebaseFirestore.instance
-          .collection(AppConstants.categoriesCollection);
+      final collection = FirebaseFirestore.instance.collection(
+        AppConstants.categoriesCollection,
+      );
       if (categoryId == null || categoryId.isEmpty) {
         final ref = collection.doc();
         await ref.set({
@@ -3034,9 +3038,7 @@ class SwapCubit extends Cubit<SwapStates> {
       await FirebaseFirestore.instance
           .collection(AppConstants.usersCollection)
           .doc(id)
-          .update({
-        'notificationPreferences.${category.name}': value,
-      });
+          .update({'notificationPreferences.${category.name}': value});
     } catch (error) {
       AppLogs.error('operation failed', error);
       user.notificationPreferences = previous;
@@ -3228,8 +3230,10 @@ class SwapCubit extends Cubit<SwapStates> {
       var created = 0;
       final now = DateTime.now().toIso8601String();
 
-      final freshMatches =
-          SmartMatching.newMatches(smartMatches, existingIds).take(20);
+      final freshMatches = SmartMatching.newMatches(
+        smartMatches,
+        existingIds,
+      ).take(20);
       for (final match in freshMatches) {
         final notification = NotificationModel(
           id: match.notificationId,
@@ -3293,6 +3297,249 @@ class SwapCubit extends Cubit<SwapStates> {
     } finally {
       _discoveryCheckRunning = false;
     }
+  }
+
+  // ---- Phase F: account deletion ----
+
+  bool accountDeleting = false;
+
+  /// True when Firebase Auth will probably demand the password
+  /// again before deleting the account (sign-in older than
+  /// [accountDeletionReauthWindow]), so the UI can ask up front
+  /// instead of after the data is already gone.
+  bool get accountDeletionNeedsPassword => accountDeletionNeedsReauth(
+        lastSignInTime:
+            FirebaseAuth.instance.currentUser?.metadata.lastSignInTime,
+        now: DateTime.now(),
+      );
+
+  /// Deletes my account and my data, in the safe order documented
+  /// in `account_deletion.dart`: pending requests cancelled/
+  /// rejected, my ads, my subcollections (favorites, saved
+  /// searches, blocked, notifications), my profile document, and
+  /// only then the Firebase Auth account. Every stage re-queries,
+  /// so retrying after a partial failure or a
+  /// `requires-recent-login` simply resumes where it stopped.
+  ///
+  /// When [password] is supplied it is verified (re-authentication)
+  /// BEFORE anything is deleted, so a wrong password deletes
+  /// nothing. Without it, a stale sign-in surfaces as
+  /// [AccountDeletionStatus.needsReauth] after the data stages —
+  /// the UI then asks for the password and calls this again.
+  ///
+  /// Shared records stay, honestly: accepted/completed requests,
+  /// chats/messages, completed-swap records and ratings remain as
+  /// the other party's history, reports I filed remain for the
+  /// admin, favorite snapshots of my ads remain in other users'
+  /// lists, and Cloudinary photos cannot be deleted unsigned.
+  Future<AccountDeletionResult> deleteAccount({String? password}) async {
+    final authUser = FirebaseAuth.instance.currentUser;
+    final uid = AppSession.userId ?? authUser?.uid;
+    if (authUser == null || uid == null || uid.isEmpty || authUser.uid != uid) {
+      return const AccountDeletionResult(AccountDeletionStatus.noSession);
+    }
+    if (accountDeleting) {
+      return const AccountDeletionResult(AccountDeletionStatus.partialFailure);
+    }
+    accountDeleting = true;
+    _emitIfOpen(DeleteAccountLoadingState());
+    var stage = AccountDeletionStage.requests;
+    try {
+      if (password != null && password.isNotEmpty) {
+        final email = authUser.email;
+        if (email == null || email.isEmpty) {
+          accountDeleting = false;
+          _emitIfOpen(DeleteAccountErrorState('No email on account'));
+          return const AccountDeletionResult(
+            AccountDeletionStatus.partialFailure,
+            failedStage: AccountDeletionStage.auth,
+          );
+        }
+        try {
+          await authUser.reauthenticateWithCredential(
+            EmailAuthProvider.credential(email: email, password: password),
+          );
+        } on FirebaseAuthException catch (error) {
+          accountDeleting = false;
+          if (error.code == 'wrong-password' ||
+              error.code == 'invalid-credential' ||
+              error.code == 'invalid-login-credentials') {
+            _emitIfOpen(DeleteAccountErrorState(error.code));
+            return const AccountDeletionResult(
+              AccountDeletionStatus.wrongPassword,
+            );
+          }
+          rethrow;
+        }
+      }
+
+      final firestore = FirebaseFirestore.instance;
+      final requestsCollection = firestore.collection(
+        AppConstants.swapRequestsCollection,
+      );
+
+      // Stage 1: pending requests. Three queries (sender, receiver,
+      // chain participant) merged by id; the pure plan orders my
+      // cancellations/rejections before broken-chain-leg cancels,
+      // and each group commits separately so a chain leg is only
+      // cancelled once its sibling is really broken on the server.
+      final requestDocs = <String, Map<String, dynamic>>{};
+      for (final query in [
+        requestsCollection.where('senderId', isEqualTo: uid),
+        requestsCollection.where('receiverId', isEqualTo: uid),
+        requestsCollection.where('chainParticipantIds', arrayContains: uid),
+      ]) {
+        final snapshot = await query.get();
+        for (final doc in snapshot.docs) {
+          requestDocs[doc.id] = doc.data();
+        }
+      }
+      final plan = planRequestActions(
+        uid: uid,
+        requests: [
+          for (final entry in requestDocs.entries)
+            DeletionRequestInfo(
+              id: entry.key,
+              senderId: entry.value['senderId']?.toString() ?? '',
+              receiverId: entry.value['receiverId']?.toString() ?? '',
+              status: entry.value['status']?.toString() ?? '',
+              chainId: entry.value['chainId']?.toString() ?? '',
+              chainSiblingRequestId:
+                  entry.value['chainSiblingRequestId']?.toString() ?? '',
+              chainParticipantIds: [
+                for (final id in (entry.value['chainParticipantIds'] as List? ??
+                    const []))
+                  id.toString(),
+              ],
+            ),
+        ],
+      );
+      final now = DateTime.now().toIso8601String();
+      for (final group in [
+        plan
+            .where(
+              (action) =>
+                  action.action != RequestDeletionAction.cancelBrokenChainLeg,
+            )
+            .toList(),
+        plan
+            .where(
+              (action) =>
+                  action.action == RequestDeletionAction.cancelBrokenChainLeg,
+            )
+            .toList(),
+      ]) {
+        for (final batchActions in deletionBatches(group)) {
+          final batch = firestore.batch();
+          for (final action in batchActions) {
+            batch.update(requestsCollection.doc(action.requestId), {
+              'status': action.newStatus,
+              'updatedAt': now,
+            });
+          }
+          await batch.commit();
+        }
+      }
+
+      // Stage 2: my ads (owner-only delete in the rules).
+      stage = AccountDeletionStage.ads;
+      final myAds = await firestore
+          .collection(AppConstants.adsCollection)
+          .where('iD', isEqualTo: uid)
+          .get();
+      for (final docs in deletionBatches(myAds.docs)) {
+        final batch = firestore.batch();
+        for (final doc in docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      }
+
+      // Stage 3: everything under users/{uid}. Firestore does not
+      // cascade, so each subcollection is emptied explicitly.
+      stage = AccountDeletionStage.subcollections;
+      final userRef =
+          firestore.collection(AppConstants.usersCollection).doc(uid);
+      for (final subcollection in [
+        AppConstants.favoritesSubcollection,
+        AppConstants.savedSearchesSubcollection,
+        AppConstants.blockedSubcollection,
+        AppConstants.notificationsSubcollection,
+      ]) {
+        final snapshot = await userRef.collection(subcollection).get();
+        for (final docs in deletionBatches(snapshot.docs)) {
+          final batch = firestore.batch();
+          for (final doc in docs) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit();
+        }
+      }
+
+      // Stage 4: the profile document (name/phone/photo, FCM
+      // tokens, notification preferences).
+      stage = AccountDeletionStage.profile;
+      await userRef.delete();
+
+      // Stage 5: the Auth account itself, last. A stale sign-in
+      // throws requires-recent-login; the data is already gone and
+      // only the login remains, so the UI asks for the password
+      // and retries — stages 1-4 then find nothing left.
+      stage = AccountDeletionStage.auth;
+      try {
+        await authUser.delete();
+      } on FirebaseAuthException catch (error) {
+        if (error.code == 'requires-recent-login') {
+          accountDeleting = false;
+          _emitIfOpen(DeleteAccountErrorState(error.code));
+          return const AccountDeletionResult(AccountDeletionStatus.needsReauth);
+        }
+        rethrow;
+      }
+
+      // Gone. Clear the local session and every account-scoped
+      // list so nothing of the deleted account lingers on screen.
+      await CachingHelper.remove(AppConstants.userIdCacheKey);
+      AppSession.clear();
+      _clearDeletedAccountLocalState(uid);
+      accountDeleting = false;
+      _emitIfOpen(DeleteAccountSuccessState());
+      return const AccountDeletionResult(AccountDeletionStatus.success);
+    } catch (error) {
+      AppLogs.error('account deletion failed at $stage', error);
+      accountDeleting = false;
+      _emitIfOpen(DeleteAccountErrorState(error.toString()));
+      return AccountDeletionResult(
+        AccountDeletionStatus.partialFailure,
+        failedStage: stage,
+      );
+    }
+  }
+
+  void _clearDeletedAccountLocalState(String uid) {
+    userModel = null;
+    userAds = [];
+    ads.removeWhere((ad) => ad.iD == uid);
+    adsNewModel.removeWhere((ad) => ad.iD == uid);
+    favorites = [];
+    favoriteIds = {};
+    notifications = [];
+    incomingSwapRequests = [];
+    outgoingSwapRequests = [];
+    chainSwapRequests = [];
+    chats = [];
+    chatMessages = [];
+    openChatRequestId = null;
+    blockedUsers = [];
+    savedSearches = [];
+    userStatsById.remove(uid);
+    userStatsErrorIds.remove(uid);
+    _pushRegistrationStarted = false;
+    _adsLoaded = false;
+    _myAdsLoaded = false;
+    _notificationsLoaded = false;
+    _blockedLoaded = false;
+    _savedSearchesLoaded = false;
   }
 
   @override

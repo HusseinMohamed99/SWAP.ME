@@ -430,5 +430,18 @@
   "shareFailed": "Could not open sharing, try copying the link",
   "adNotFoundTitle": "This ad is not available",
   "adNotFoundBody": "The link may be wrong, or the ad was deleted, hidden or already swapped. Check the link and try again.",
-  "openingSharedAd": "Opening the shared ad…"
+  "openingSharedAd": "Opening the shared ad…",
+  "deleteAccount": "Delete account",
+  "deleteAccountSubtitle": "Permanently delete your account and data",
+  "deleteAccountTitle": "Delete your account permanently?",
+  "deleteAccountBody": "This permanently deletes your profile and photo, all your ads, your favorites, saved searches, blocked list, notifications, and the sign-in account itself. Pending swap requests will be cancelled or rejected. This account cannot be restored.",
+  "deleteAccountLimits": "In all honesty, what may remain: your photos on Cloudinary (unsigned uploads cannot delete them), accepted/completed swap records, ratings and chats on the other party's side, snapshots of your ads saved in other users' favorites, and reports you filed with the admin.",
+  "deleteAccountConfirm": "Delete my account permanently",
+  "deleteAccountPasswordTitle": "Confirm with your password",
+  "deleteAccountPasswordBody": "Enter your current password to delete your account. If your data is already deleted, this step deletes the sign-in account itself.",
+  "deleteAccountWrongPassword": "Wrong password, try again",
+  "deletingAccount": "Deleting your account and data…",
+  "deleteAccountPartial": "Deletion did not finish: some of your data may already be deleted. Try again and it will resume where it stopped.",
+  "deleteAccountSuccess": "Your account and data were deleted",
+  "deleteAccountFailed": "We could not delete the account, try again"
 }

@@ -28,7 +28,7 @@ the app's identity or adding features:
   was dropped in favour of a small in-house splash animation (it was
   only used through a transitive `page_transition` import).
 - Arabic + English localization (`lib/core/localization/app_ar.arb`,
-  `app_en.arb`, 168 keys each) wired through every screen, with a
+  `app_en.arb`, 393 keys each at 2.1.0) wired through every screen, with a
   language + theme toggle in the profile tab (Phase 2 identity).
 - Removed hardcoded Firestore document IDs that the home screen
   depended on, and null-force-unwraps that crashed when data had not
@@ -370,6 +370,66 @@ Phase E (triple swaps, sharing and deep links):
   cleanup/marking may wait for the publish).
 
 
+
+Phase F (account deletion + 2.1.0) completes the feature bundle
+(phases A-F) and bumps the app to **2.1.0+3**:
+
+- Delete account, from the profile (danger zone under the
+  settings, above log out; visible whenever a session exists, so
+  a retry after a partial deletion is always reachable). The
+  confirmation names exactly what is deleted and what may
+  honestly remain before anything happens. Deletion then runs in
+  a safe order — data before Auth, every stage re-queried so a
+  retry resumes where it stopped:
+  1. Pending swap requests: mine are cancelled, incoming ones
+     rejected, and a pending triple-swap leg I only participate
+     in is cancelled once its sibling leg is broken (the rules
+     allow exactly that), so nobody can accept a request while
+     the account is disappearing.
+  2. All my ads.
+  3. Everything under `users/{uid}`: favorites, saved searches,
+     blocked list and notifications (Firestore does not cascade).
+  4. The profile document itself (name/phone/photo, FCM tokens,
+     notification preferences).
+  5. The Firebase Auth account, last, because every step above
+     needs the signed-in session; then the local session/cache
+     is cleared and the app returns to onboarding.
+- Re-authentication: when the sign-in is older than about five
+  minutes the app asks for the password up front and verifies it
+  before deleting anything (a wrong password deletes nothing).
+  A surprise `requires-recent-login` from Firebase Auth is also
+  handled: the data stages are already done, only the login
+  remains, and entering the password retries idempotently. A
+  failure partway is reported honestly ("some of your data may
+  already be deleted") with a retry that resumes.
+- Honest limits of deletion, stated in the confirmation dialog:
+  Cloudinary photos cannot be deleted by an unsigned client and
+  stay unreferenced; accepted/completed swap requests, chats and
+  their messages, completed-swap records and ratings are shared
+  records and stay as the other party's history (the rules make
+  them undeletable by design); favorite snapshots of my ads stay
+  in other users' favorites; reports I filed stay for the admin.
+- `firestore.rules` needed no new write paths for this: the
+  owner could already delete their ads, user document and
+  subcollections and cancel/reject pending requests, and nobody
+  can delete anyone else's data. Phase F only documents that
+  model in the rules file — but the bundled rules from phases
+  A-E still must be published in the Firebase console (one
+  paste, Firestore Database > Rules > Publish) for those phases
+  to work live.
+- Version 2.1.0+3 everywhere it lives: `pubspec.yaml`,
+  `AppConstants.appVersion`/`appBuildNumber`, and the Remote
+  Config in-app defaults (`latest_version` 2.1.0,
+  `min_supported_version` 2.0.0, `force_update` false), so the
+  defaults never force an update on 2.1.0 or on the previous
+  2.0.0. The console should publish the same latest/minimum/force
+  values when 2.1.0 is released. The landing page
+  (`docs/index.html`) now describes the whole A-F bundle in
+  "What's new" / "About" / "In all honesty" with version 2.1.0;
+  its download button stays "Coming soon" and size/date stay
+  "updated at release" until a verified APK exists, and there
+  are still no drawn/generated screenshots.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid
@@ -387,7 +447,10 @@ Known limitations, honestly:
   screenshots and store submission are owner steps on his machine.
 - Remote Config parameters and the Sentry project/DSN secret are
   not created yet (owner steps above); the app runs safely on
-  defaults with Sentry off until they are.
+  defaults with Sentry off until they are. For 2.1.0 the console
+  values to publish are `latest_version` 2.1.0,
+  `min_supported_version` 2.0.0, `force_update` false (the in-app
+  defaults already match, so nothing is forced either way).
 - Push sending does not exist yet (phase D above): the app is
   receive-ready, and end-to-end push needs a trusted server /
   Cloud Functions sender plus, on iOS, the Push Notifications
@@ -399,6 +462,11 @@ Known limitations, honestly:
   (phase E above); a verified https App Link for shared ads needs
   a domain we control for `assetlinks.json`, so shared https links
   bridge through the landing page into `baddilha://ad/<id>`.
+- Account deletion (phase F above) cannot remove Cloudinary
+  photos (unsigned), shared swap/chat/rating records on the other
+  party's side, favorite snapshots of my ads in other users'
+  lists, or reports filed with the admin; the confirmation dialog
+  says so before deleting.
 
 ## Build
 

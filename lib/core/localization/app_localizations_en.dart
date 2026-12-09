@@ -1215,4 +1215,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingSharedAd => 'Opening the shared ad…';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Permanently delete your account and data';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account permanently?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your profile and photo, all your ads, your favorites, saved searches, blocked list, notifications, and the sign-in account itself. Pending swap requests will be cancelled or rejected. This account cannot be restored.';
+
+  @override
+  String get deleteAccountLimits =>
+      'In all honesty, what may remain: your photos on Cloudinary (unsigned uploads cannot delete them), accepted/completed swap records, ratings and chats on the other party\'s side, snapshots of your ads saved in other users\' favorites, and reports you filed with the admin.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete my account permanently';
+
+  @override
+  String get deleteAccountPasswordTitle => 'Confirm with your password';
+
+  @override
+  String get deleteAccountPasswordBody =>
+      'Enter your current password to delete your account. If your data is already deleted, this step deletes the sign-in account itself.';
+
+  @override
+  String get deleteAccountWrongPassword => 'Wrong password, try again';
+
+  @override
+  String get deletingAccount => 'Deleting your account and data…';
+
+  @override
+  String get deleteAccountPartial =>
+      'Deletion did not finish: some of your data may already be deleted. Try again and it will resume where it stopped.';
+
+  @override
+  String get deleteAccountSuccess => 'Your account and data were deleted';
+
+  @override
+  String get deleteAccountFailed =>
+      'We could not delete the account, try again';
 }

@@ -377,3 +377,15 @@ class StartTripleSwapErrorState extends SwapStates {
 }
 
 class TripleChainChangedState extends SwapStates {}
+
+// ---- Phase F: account deletion ----
+
+class DeleteAccountLoadingState extends SwapStates {}
+
+class DeleteAccountSuccessState extends SwapStates {}
+
+class DeleteAccountErrorState extends SwapStates {
+  final String error;
+
+  DeleteAccountErrorState(this.error);
+}
