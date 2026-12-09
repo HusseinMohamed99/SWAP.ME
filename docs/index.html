@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بدّلها | SWAP.ME — قايض حاجتك بحاجة تانية</title>
+<meta name="description" content="بدّلها (SWAP.ME): انشر إعلان عن حاجة عندك، وقايضها بحاجة من عند غيرك. عربي وإنجليزي، فاتح وغامق.">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/HusseinMohamed99/SWAP.ME/master/assets/branding/baddilha_logo.png">
+<style>
+  :root{
+    --navy:#0E0F4F; --blue:#2F6BFF; --violet:#7B4CF0;
+    --bg:#EEF2FF; --surface:#FFFFFF; --ink:#141736; --muted:#626A94;
+    --border:#D6DEFA; --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+    background:var(--bg); color:var(--ink);
+    line-height:1.75; overflow-x:hidden;
+  }
+  img{max-width:100%; height:auto; display:block}
+  .wrap{width:100%; max-width:1080px; margin:0 auto; padding:0 20px}
+  header{
+    background:linear-gradient(150deg, var(--navy) 0%, #1B1E6E 55%, var(--violet) 130%);
+    color:#fff; padding:28px 0 64px; position:relative; overflow:hidden;
+  }
+  header::after{
+    content:""; position:absolute; inset:auto -120px -180px auto;
+    width:380px; height:380px; border-radius:50%;
+    background:radial-gradient(circle, rgba(47,107,255,.55), transparent 70%);
+    pointer-events:none;
+  }
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; position:relative; z-index:1}
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .brand img{width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.65)}
+  .brand span{font-weight:800; font-size:1.15rem; overflow-wrap:anywhere}
+  .lang-btn{
+    background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.55);
+    border-radius:999px; padding:8px 20px; font-size:.95rem; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .lang-btn:hover{background:rgba(255,255,255,.28)}
+  .hero{text-align:center; padding:52px 0 8px; position:relative; z-index:1}
+  .hero img.logo{
+    width:168px; height:168px; margin:0 auto 26px; border-radius:38px;
+    object-fit:cover; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .hero h1{font-size:clamp(2.2rem, 8vw, 3.6rem); font-weight:900; line-height:1.25}
+  .hero .tagline{font-size:clamp(1.05rem, 4vw, 1.35rem); color:#C9D6FF; max-width:640px; margin:14px auto 30px}
+  .cta{
+    display:inline-block; background:linear-gradient(90deg, var(--blue), var(--violet));
+    color:#fff; font-weight:800; font-size:1.1rem; padding:15px 44px;
+    border-radius:999px; border:none; cursor:not-allowed; opacity:.92;
+    box-shadow:0 14px 34px rgba(47,107,255,.45); font-family:inherit;
+  }
+  .cta-note{margin-top:14px; color:#AEBBEE; font-size:.92rem}
+  .badges{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px}
+  .badge{
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35);
+    color:#E6EBFF; border-radius:999px; padding:5px 16px; font-size:.88rem; font-weight:600;
+  }
+  main{padding:56px 0 20px}
+  section{margin-bottom:52px}
+  h2{
+    font-size:clamp(1.5rem, 5vw, 2rem); font-weight:900; color:var(--navy);
+    margin-bottom:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  h2::before{
+    content:""; width:12px; height:12px; border-radius:50%; flex:none;
+    background:linear-gradient(135deg, var(--blue), var(--violet));
+  }
+  .sub{color:var(--muted); margin-bottom:24px; max-width:720px}
+  .card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px; box-shadow:0 8px 28px rgba(14,15,79,.07);
+  }
+  .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(250px,100%),1fr)); gap:18px}
+  .feature h3{font-size:1.12rem; color:var(--navy); margin-bottom:6px}
+  .feature p{color:var(--muted); font-size:.98rem}
+  .dot{
+    width:44px; height:44px; border-radius:14px; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--blue), var(--violet));
+    color:#fff; font-weight:900; font-size:1.15rem;
+  }
+  ul.clean{list-style:none}
+  ul.clean li{padding:7px 0; padding-inline-start:28px; position:relative; overflow-wrap:anywhere}
+  ul.clean li::before{
+    content:""; position:absolute; inset-inline-start:2px; top:17px;
+    width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(135deg, var(--blue), var(--violet));
+  }
+  .shots{
+    border:2px dashed var(--border); border-radius:var(--radius);
+    background:var(--surface); text-align:center; padding:44px 22px; color:var(--muted);
+  }
+  .shots strong{color:var(--navy); display:block; font-size:1.15rem; margin-bottom:6px}
+  .data{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); gap:0}
+  .data div{padding:13px 4px; border-bottom:1px solid var(--border); overflow-wrap:anywhere}
+  .data div:nth-child(odd){color:var(--muted); font-weight:600}
+  .data div:nth-child(even){font-weight:800; color:var(--navy); text-align:end}
+  .data div:nth-last-child(-n+2){border-bottom:none}
+  .honest{background:linear-gradient(150deg, var(--navy), #23247A); color:#E6EBFF; border:none}
+  .honest h3{color:#fff; margin-bottom:10px; font-size:1.2rem}
+  .honest ul.clean li::before{background:linear-gradient(135deg, #8FB2FF, #B79CFF)}
+  .rating{text-align:center; padding:34px 22px}
+  .rating .stars{font-size:1.7rem; letter-spacing:6px; color:#C4CDEE}
+  .rating p{color:var(--muted); margin-top:8px}
+  footer{
+    background:var(--navy); color:#C9D6FF; padding:40px 0; text-align:center;
+  }
+  footer img{width:64px; height:64px; border-radius:50%; object-fit:cover; margin:0 auto 16px; border:2px solid rgba(255,255,255,.5)}
+  footer a{color:#fff; font-weight:700; overflow-wrap:anywhere}
+  footer .small{font-size:.88rem; color:#8E9BD6; margin-top:14px}
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .card{padding:20px}
+    .hero img.logo{width:136px; height:136px; border-radius:32px}
+    .cta{width:100%; padding:15px 20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img src="https://raw.githubusercontent.com/HusseinMohamed99/SWAP.ME/master/assets/branding/baddilha_logo.png" alt="بدّلها">
+        <span data-i18n="brand">بدّلها | SWAP.ME</span>
+      </div>
+      <button class="lang-btn" id="langToggle" type="button">English</button>
+    </div>
+    <div class="hero">
+      <img class="logo" src="https://raw.githubusercontent.com/HusseinMohamed99/SWAP.ME/master/assets/branding/baddilha_logo.png" alt="شعار بدّلها">
+      <h1 data-i18n="heroTitle">بدّلها</h1>
+      <p class="tagline" data-i18n="tagline">حاجة عندك مش محتاجها؟ انشرها، وقول عاوز تقايضها بإيه، وبدّلها مع حد محتاجها فعلًا — من غير بيع وشراء.</p>
+      <button class="cta" type="button" disabled data-i18n="comingSoon">قريبًا</button>
+      <p class="cta-note" data-i18n="ctaNote">التطبيق لسه مش منشور على أي متجر — أول ما يبقى متاح، زرار التحميل هيبقى هنا.</p>
+      <div class="badges">
+        <span class="badge" data-i18n="badgeLang">عربي + English</span>
+        <span class="badge" data-i18n="badgeTheme">فاتح وغامق</span>
+        <span class="badge" data-i18n="badgeAds">من غير إعلانات</span>
+        <span class="badge" data-i18n="badgeVersion">الإصدار 2.0.0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section>
+      <h2 data-i18n="whatsNewTitle">ما الجديد</h2>
+      <p class="sub" data-i18n="whatsNewSub">الإصدار 2.0.0 هو إطلاق الهوية الجديدة بعد إعادة بناء التطبيق على مراحل:</p>
+      <div class="card">
+        <ul class="clean">
+          <li data-i18n="new1">هوية «بدّلها» الكاملة: كحلي وأزرق وبنفسجي، أيقونات مخصصة، عربي وإنجليزي، ووضع فاتح وغامق.</li>
+          <li data-i18n="new2">طلبات مقايضة حقيقية: ابعت طلب على إعلان، وصاحبه يقبل أو يرفض، والإعلانين بيتميّزوا كمُقايَضين بعد القبول.</li>
+          <li data-i18n="new3">حتى ٦ صور لكل إعلان، بترتيب بالسحب، والأولى هي الغلاف.</li>
+          <li data-i18n="new4">بحث وتصنيفات ومفضلة وإشعارات داخل التطبيق بعدّاد غير المقروء.</li>
+          <li data-i18n="new5">بوابة تحديث عن بُعد ورسائل صيانة، وتقارير أعطال اختيارية لتحسين الاستقرار.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="aboutTitle">لمحة عن التطبيق</h2>
+      <p class="sub" data-i18n="aboutSub">بدّلها تطبيق مقايضة: تنشر حاجة تملكها، تختار تصنيفها ونوعها، وتقول عاوز تقايضها بإيه، وتتصفح إعلانات غيرك بالتصنيف.</p>
+      <div class="grid">
+        <div class="card feature">
+          <div class="dot">⇄</div>
+          <h3 data-i18n="f1t">قايض، ما تبيعش</h3>
+          <p data-i18n="f1p">كل إعلان بيقول صاحبه عاوز إيه في المقابل، وطلب المقايضة بيربط إعلانك بإعلانه مباشرة.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">▦</div>
+          <h3 data-i18n="f2t">تصنيفات وبحث</h3>
+          <p data-i18n="f2p">٨ تصنيفات رئيسية و٢٧ تصنيفًا فرعيًا بالعربي والإنجليزي، مع بحث وفلترة وحالات فارغة صادقة.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">♥</div>
+          <h3 data-i18n="f3t">مفضلة وإشعارات</h3>
+          <p data-i18n="f3p">احفظ الإعلانات اللي تعجبك، ويوصلك إشعار داخل التطبيق لما حد يبعتلك طلب مقايضة أو يرد عليك.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">▣</div>
+          <h3 data-i18n="f4t">صور متعددة</h3>
+          <p data-i18n="f4p">حتى ٦ صور للإعلان مع معاينة وإعادة ترتيب بالضغط المطوّل والسحب، وصورة بروفايل كمان.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">◐</div>
+          <h3 data-i18n="f5t">عربي وإنجليزي، فاتح وغامق</h3>
+          <p data-i18n="f5p">اللغة والمظهر بيتبدّلوا من البروفايل وبيتخزّنوا على جهازك، والتطبيق عربي أولًا.</p>
+        </div>
+        <div class="card feature">
+          <div class="dot">✎</div>
+          <h3 data-i18n="f6t">إعلاناتك تحت إيدك</h3>
+          <p data-i18n="f6p">عدّل إعلانك أو احذفه بتأكيد، وتابع طلباتك الواردة والصادرة وحالتها من مكان واحد.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="shotsTitle">لقطات من التطبيق</h2>
+      <div class="shots">
+        <strong data-i18n="shotsSoon">لقطات حقيقية قريبًا</strong>
+        <span data-i18n="shotsNote">مش هنحط صور مرسومة أو مولّدة — أول ما ناخد لقطات حقيقية من التطبيق على جهاز فعلي، هتظهر هنا.</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="dataTitle">بيانات التطبيق</h2>
+      <div class="card">
+        <div class="data">
+          <div data-i18n="dVersion">الإصدار</div><div>2.0.0</div>
+          <div data-i18n="dSize">الحجم</div><div data-i18n="dAtRelease">يُحدَّث عند الإصدار</div>
+          <div data-i18n="dUpdated">آخر تحديث</div><div data-i18n="dAtRelease2">يُحدَّث عند الإصدار</div>
+          <div data-i18n="dAndroid">أقل نسخة أندرويد</div><div>Android 7.0 (API 24)</div>
+          <div data-i18n="dIos">أقل نسخة iOS</div><div>iOS 13.0</div>
+          <div data-i18n="dDownloads">التنزيلات</div><div data-i18n="dNotPublished">لسه مش منشور</div>
+          <div data-i18n="dIap">مشتريات داخل التطبيق</div><div data-i18n="dNone">لا يوجد</div>
+          <div data-i18n="dAds">إعلانات</div><div data-i18n="dNone2">لا يوجد</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="ratingTitle">التقييمات</h2>
+      <div class="card rating">
+        <div class="stars" aria-hidden="true">★★★★★</div>
+        <p data-i18n="ratingNone">لا توجد تقييمات بعد — التطبيق لسه ما اتنشرش على أي متجر.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="honestTitle">بكل وضوح</h2>
+      <div class="card honest">
+        <h3 data-i18n="honestHead">قبل ما تنزّله، اعرف ده:</h3>
+        <ul class="clean">
+          <li data-i18n="h1">لازم حساب (بريد إلكتروني وكلمة مرور) عشان تنشر وتقايض — مفيش تصفح من غير تسجيل دخول.</li>
+          <li data-i18n="h2">صور الإعلانات والبروفايل بتترفع على خدمة Cloudinary (الخطة المجانية) مش على خوادمنا، وبرفع غير موقّع (unsigned preset): اللي يستخرج اسم الحساب والـpreset من التطبيق ممكن يرفع صور على الحساب، والصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع لأن الرفع غير الموقّع ما يقدرش يحذف.</li>
+          <li data-i18n="h3">بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.</li>
+          <li data-i18n="h4">المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.</li>
+          <li data-i18n="h5">أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="https://raw.githubusercontent.com/HusseinMohamed99/SWAP.ME/master/assets/branding/baddilha_logo.png" alt="بدّلها">
+    <p data-i18n="support">للدعم والملاحظات:</p>
+    <p><a href="mailto:hussein.mohamed.software@gmail.com">hussein.mohamed.software@gmail.com</a></p>
+    <p class="small" data-i18n="footerNote">بدّلها | SWAP.ME — قايض حاجتك بحاجة تانية.</p>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  ar: {
+    brand:"بدّلها | SWAP.ME", heroTitle:"بدّلها",
+    tagline:"حاجة عندك مش محتاجها؟ انشرها، وقول عاوز تقايضها بإيه، وبدّلها مع حد محتاجها فعلًا — من غير بيع وشراء.",
+    comingSoon:"قريبًا",
+    ctaNote:"التطبيق لسه مش منشور على أي متجر — أول ما يبقى متاح، زرار التحميل هيبقى هنا.",
+    badgeLang:"عربي + English", badgeTheme:"فاتح وغامق", badgeAds:"من غير إعلانات", badgeVersion:"الإصدار 2.0.0",
+    whatsNewTitle:"ما الجديد",
+    whatsNewSub:"الإصدار 2.0.0 هو إطلاق الهوية الجديدة بعد إعادة بناء التطبيق على مراحل:",
+    new1:"هوية «بدّلها» الكاملة: كحلي وأزرق وبنفسجي، أيقونات مخصصة، عربي وإنجليزي، ووضع فاتح وغامق.",
+    new2:"طلبات مقايضة حقيقية: ابعت طلب على إعلان، وصاحبه يقبل أو يرفض، والإعلانين بيتميّزوا كمُقايَضين بعد القبول.",
+    new3:"حتى ٦ صور لكل إعلان، بترتيب بالسحب، والأولى هي الغلاف.",
+    new4:"بحث وتصنيفات ومفضلة وإشعارات داخل التطبيق بعدّاد غير المقروء.",
+    new5:"بوابة تحديث عن بُعد ورسائل صيانة، وتقارير أعطال اختيارية لتحسين الاستقرار.",
+    aboutTitle:"لمحة عن التطبيق",
+    aboutSub:"بدّلها تطبيق مقايضة: تنشر حاجة تملكها، تختار تصنيفها ونوعها، وتقول عاوز تقايضها بإيه، وتتصفح إعلانات غيرك بالتصنيف.",
+    f1t:"قايض، ما تبيعش", f1p:"كل إعلان بيقول صاحبه عاوز إيه في المقابل، وطلب المقايضة بيربط إعلانك بإعلانه مباشرة.",
+    f2t:"تصنيفات وبحث", f2p:"٨ تصنيفات رئيسية و٢٧ تصنيفًا فرعيًا بالعربي والإنجليزي، مع بحث وفلترة وحالات فارغة صادقة.",
+    f3t:"مفضلة وإشعارات", f3p:"احفظ الإعلانات اللي تعجبك، ويوصلك إشعار داخل التطبيق لما حد يبعتلك طلب مقايضة أو يرد عليك.",
+    f4t:"صور متعددة", f4p:"حتى ٦ صور للإعلان مع معاينة وإعادة ترتيب بالضغط المطوّل والسحب، وصورة بروفايل كمان.",
+    f5t:"عربي وإنجليزي، فاتح وغامق", f5p:"اللغة والمظهر بيتبدّلوا من البروفايل وبيتخزّنوا على جهازك، والتطبيق عربي أولًا.",
+    f6t:"إعلاناتك تحت إيدك", f6p:"عدّل إعلانك أو احذفه بتأكيد، وتابع طلباتك الواردة والصادرة وحالتها من مكان واحد.",
+    shotsTitle:"لقطات من التطبيق", shotsSoon:"لقطات حقيقية قريبًا",
+    shotsNote:"مش هنحط صور مرسومة أو مولّدة — أول ما ناخد لقطات حقيقية من التطبيق على جهاز فعلي، هتظهر هنا.",
+    dataTitle:"بيانات التطبيق", dVersion:"الإصدار", dSize:"الحجم", dUpdated:"آخر تحديث",
+    dAtRelease:"يُحدَّث عند الإصدار", dAtRelease2:"يُحدَّث عند الإصدار",
+    dAndroid:"أقل نسخة أندرويد", dIos:"أقل نسخة iOS", dDownloads:"التنزيلات",
+    dNotPublished:"لسه مش منشور", dIap:"مشتريات داخل التطبيق", dAds:"إعلانات",
+    dNone:"لا يوجد", dNone2:"لا يوجد",
+    ratingTitle:"التقييمات",
+    ratingNone:"لا توجد تقييمات بعد — التطبيق لسه ما اتنشرش على أي متجر.",
+    honestTitle:"بكل وضوح", honestHead:"قبل ما تنزّله، اعرف ده:",
+    h1:"لازم حساب (بريد إلكتروني وكلمة مرور) عشان تنشر وتقايض — مفيش تصفح من غير تسجيل دخول.",
+    h2:"صور الإعلانات والبروفايل بتترفع على خدمة Cloudinary (الخطة المجانية) مش على خوادمنا، وبرفع غير موقّع (unsigned preset): اللي يستخرج اسم الحساب والـpreset من التطبيق ممكن يرفع صور على الحساب، والصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع لأن الرفع غير الموقّع ما يقدرش يحذف.",
+    h3:"بيانات الإعلانات والطلبات والإشعارات على Firebase (Firestore)، وقواعد الأمان بتمنع القراءة العامة: كل مستخدم يشوف ويعدّل بياناته بس.",
+    h4:"المقايضة اتفاق بينك وبين الطرف التاني بره التطبيق — بدّلها بيربطكم ببعض بس، ومفيش دفع أو شحن أو ضمان داخل التطبيق.",
+    h5:"أي نسخة APK تجريبية قبل النشر على المتجر هتكون موقّعة بمفتاح debug مؤقتًا، وده هيتقال صراحة مع رابطها.",
+    support:"للدعم والملاحظات:",
+    footerNote:"بدّلها | SWAP.ME — قايض حاجتك بحاجة تانية."
+  },
+  en: {
+    brand:"SWAP.ME | بدّلها", heroTitle:"SWAP.ME",
+    tagline:"Got something you no longer need? Post it, say what you want in return, and swap it with someone who actually needs it — no buying, no selling.",
+    comingSoon:"Coming soon",
+    ctaNote:"The app is not on any store yet — the download button will appear here as soon as it is.",
+    badgeLang:"Arabic + English", badgeTheme:"Light & dark", badgeAds:"No ads", badgeVersion:"Version 2.0.0",
+    whatsNewTitle:"What's new",
+    whatsNewSub:"Version 2.0.0 launches the new identity after rebuilding the app in phases:",
+    new1:"The full «بدّلها» identity: navy, blue and violet, custom icons, Arabic/English, light and dark.",
+    new2:"Real swap requests: send a request on an ad, its owner accepts or rejects, and both ads are marked swapped on accept.",
+    new3:"Up to 6 photos per ad, reorderable by dragging, the first one is the cover.",
+    new4:"Search, categories, favorites and in-app notifications with an unread counter.",
+    new5:"A remote update gate with maintenance messages, and optional crash reporting for stability.",
+    aboutTitle:"About the app",
+    aboutSub:"SWAP.ME is a barter app: post an item you own, pick its category and type, say what you want to swap it for, and browse other people's ads by category.",
+    f1t:"Swap, don't sell", f1p:"Every ad says what its owner wants in return, and a swap request links your ad to theirs directly.",
+    f2t:"Categories & search", f2p:"8 main categories and 27 sub-categories in Arabic and English, with search, filtering and honest empty states.",
+    f3t:"Favorites & notifications", f3p:"Save ads you like, and get an in-app notification when someone sends you a swap request or replies.",
+    f4t:"Multiple photos", f4p:"Up to 6 photos per ad with preview and long-press-drag reordering, plus a profile photo.",
+    f5t:"Arabic & English, light & dark", f5p:"Language and theme switch from the profile and are stored on your device; the app is Arabic-first.",
+    f6t:"Your ads, your control", f6p:"Edit or delete your ad with confirmation, and track incoming and outgoing requests and their status in one place.",
+    shotsTitle:"Screenshots", shotsSoon:"Real screenshots coming soon",
+    shotsNote:"We will not use drawn or generated images — as soon as we capture real screenshots from the app on a real device, they will appear here.",
+    dataTitle:"App data", dVersion:"Version", dSize:"Size", dUpdated:"Last updated",
+    dAtRelease:"Updated at release", dAtRelease2:"Updated at release",
+    dAndroid:"Minimum Android", dIos:"Minimum iOS", dDownloads:"Downloads",
+    dNotPublished:"Not published yet", dIap:"In-app purchases", dAds:"Ads",
+    dNone:"None", dNone2:"None",
+    ratingTitle:"Ratings",
+    ratingNone:"No ratings yet — the app is not published on any store.",
+    honestTitle:"In all honesty", honestHead:"Before you download, know this:",
+    h1:"An account (email and password) is required to post and swap — there is no browsing without signing in.",
+    h2:"Ad and profile photos are uploaded to Cloudinary (free tier), not to our servers, using an unsigned preset: anyone who extracts the cloud name and preset from the app could upload to the account, and photos removed from an ad stay on Cloudinary unreferenced because unsigned uploads cannot delete.",
+    h3:"Ads, requests and notifications live on Firebase (Firestore), and the security rules block public reads: each user only sees and edits their own data.",
+    h4:"The swap itself is an agreement between you and the other party outside the app — SWAP.ME only connects you; there is no payment, shipping or guarantee inside the app.",
+    h5:"Any pre-store APK build will be debug-signed for now, and that will be stated plainly next to its link.",
+    support:"Support and feedback:",
+    footerNote:"SWAP.ME | بدّلها — swap your stuff for something else."
+  }
+};
+let lang = "ar";
+function applyLang(next){
+  lang = next;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = lang === "ar"
+    ? "بدّلها | SWAP.ME — قايض حاجتك بحاجة تانية"
+    : "SWAP.ME | بدّلها — swap your stuff for something else";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+  document.getElementById("langToggle").textContent = lang === "ar" ? "English" : "العربية";
+}
+document.getElementById("langToggle").addEventListener("click", () => {
+  applyLang(lang === "ar" ? "en" : "ar");
+});
+</script>
+</body>
+</html>

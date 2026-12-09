@@ -28,7 +28,7 @@ the app's identity or adding features:
   was dropped in favour of a small in-house splash animation (it was
   only used through a transitive `page_transition` import).
 - Arabic + English localization (`lib/core/localization/app_ar.arb`,
-  `app_en.arb`, 120 keys each) wired through every screen, with a
+  `app_en.arb`, 168 keys each) wired through every screen, with a
   language + theme toggle in the profile tab (Phase 2 identity).
 - Removed hardcoded Firestore document IDs that the home screen
   depended on, and null-force-unwraps that crashed when data had not
@@ -130,6 +130,41 @@ Phase 4 (the swap core) made barter real:
   plus the narrow accepted-swap ad-marking update. The updated
   rules were published in the Firebase console.
 
+Phase 6 (release readiness) prepared the first public release,
+**2.0.0+2** — a major bump because phases 1-5 replaced the app's
+identity, backend, image pipeline and core swap flow, so this is
+effectively a new app under the «بدّلها» name, not a patch of the
+2023 build:
+
+- Firebase Remote Config (`firebase_remote_config`) version gate:
+  `latest_version`, `min_supported_version`, `force_update`,
+  `maintenance_message_ar`, `maintenance_message_en`. Safe in-app
+  defaults (2.0.0 / 2.0.0 / false / empty / empty) are installed
+  first, the startup fetch has a 4-second timeout, and any failure
+  fails open — the gate can only block when the console explicitly
+  forces an update or raises the minimum above the installed
+  version. Blocking shows a non-dismissible identity screen in
+  Arabic/English; a maintenance message alone shows a one-time
+  dismissible dialog. The owner still has to publish these five
+  parameters once in the Firebase console (Remote Config) for the
+  gate to be controllable remotely; until then defaults apply.
+- Sentry (`sentry_flutter`) crash reporting, wired in `main` but
+  **disabled unless a DSN is injected at build time**:
+  `flutter build apk --dart-define=SENTRY_DSN=<dsn>`. No DSN lives
+  in this repo. The owner creates the Sentry project and stores
+  the DSN as the `SENTRY_DSN` GitHub Actions secret.
+- Landing page at `docs/index.html` (Arabic/English toggle, real
+  logo, honest feature list, no invented ratings/size/screenshots;
+  real screenshots are still pending). Publish it by enabling
+  GitHub Pages from `master` / `docs` in the repo settings.
+- `.github/workflows/release.yml` (prepared locally; the GitHub
+  App cannot write workflow files, so the owner uploads it once
+  from the web UI): on a `v*` tag it builds the release APK on a
+  Linux runner and attaches it to the GitHub Release. The APK is
+  **debug-signed** until real release signing is configured on the
+  owner's machine — it installs and runs, but it is not a store
+  build, and updating over it later requires the same signature.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid
@@ -142,8 +177,12 @@ Known limitations, honestly:
   or uploaded before a later failure stay in Cloudinary
   unreferenced, because unsigned clients cannot delete. Signed
   uploads would need a backend and are out of scope.
-- Release builds still sign with the debug key; real signing is a
-  release-phase step.
+- Release builds still sign with the debug key (disclosed on the
+  landing page and in `release.yml`); real signing, real device
+  screenshots and store submission are owner steps on his machine.
+- Remote Config parameters and the Sentry project/DSN secret are
+  not created yet (owner steps above); the app runs safely on
+  defaults with Sentry off until they are.
 - Firestore rules and the category seed are files in this repo;
   publishing/entering them in the console is a one-time owner step
   (documented above), after which the app works against live data.

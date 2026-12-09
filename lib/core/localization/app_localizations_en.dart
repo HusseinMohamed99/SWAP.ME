@@ -510,4 +510,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhotoUpdated => 'Profile photo updated';
+
+  @override
+  String get forceUpdateTitle => 'Time to update بدّلها';
+
+  @override
+  String forceUpdateBody(String latestVersion) {
+    return 'A newer version ($latestVersion) is required to keep swapping safely. Please update the app to continue.';
+  }
+
+  @override
+  String forceUpdateCurrentVersion(String currentVersion) {
+    return 'Your version: $currentVersion';
+  }
+
+  @override
+  String get maintenanceTitle => 'Heads up';
+
+  @override
+  String get maintenanceDismiss => 'Got it';
 }

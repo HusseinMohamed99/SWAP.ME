@@ -1072,6 +1072,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile photo updated'**
   String get profilePhotoUpdated;
+
+  /// No description provided for @forceUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update بدّلها'**
+  String get forceUpdateTitle;
+
+  /// No description provided for @forceUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version ({latestVersion}) is required to keep swapping safely. Please update the app to continue.'**
+  String forceUpdateBody(String latestVersion);
+
+  /// No description provided for @forceUpdateCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version: {currentVersion}'**
+  String forceUpdateCurrentVersion(String currentVersion);
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads up'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get maintenanceDismiss;
 }
 
 class _AppLocalizationsDelegate

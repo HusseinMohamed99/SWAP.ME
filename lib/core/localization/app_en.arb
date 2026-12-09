@@ -171,5 +171,24 @@
     }
   },
   "photoUploadFailed": "Photo upload failed, nothing was saved. Check your connection and try again.",
-  "profilePhotoUpdated": "Profile photo updated"
+  "profilePhotoUpdated": "Profile photo updated",
+  "forceUpdateTitle": "Time to update بدّلها",
+  "forceUpdateBody": "A newer version ({latestVersion}) is required to keep swapping safely. Please update the app to continue.",
+  "@forceUpdateBody": {
+    "placeholders": {
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "forceUpdateCurrentVersion": "Your version: {currentVersion}",
+  "@forceUpdateCurrentVersion": {
+    "placeholders": {
+      "currentVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceTitle": "Heads up",
+  "maintenanceDismiss": "Got it"
 }
