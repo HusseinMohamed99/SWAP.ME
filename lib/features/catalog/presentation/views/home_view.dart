@@ -12,6 +12,7 @@ import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
+import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 
@@ -38,17 +39,48 @@ class HomeView extends StatelessWidget {
             title: context.l10n.noCategoriesYet,
           );
         }
-        return GridView.builder(
-          padding: const EdgeInsets.all(20),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 0.92,
-          ),
-          itemCount: cubit.category.length,
-          itemBuilder: (context, index) =>
-              CategoryItem(categoryMainModel: cubit.category[index]),
+        final matches = cubit.smartMatches;
+        return Column(
+          children: [
+            if (matches.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: Card(
+                  color: context.colors.background,
+                  child: ListTile(
+                    leading: AppIcon(
+                      AppAssets.iconMatch,
+                      color: context.colors.accent,
+                    ),
+                    title: Text(
+                      '${context.l10n.matchesForYou} (${matches.length})',
+                      style: context.textStyles.title,
+                    ),
+                    subtitle: Text(context.l10n.matchesForYouBody),
+                    trailing: AppIcon(
+                      AppAssets.iconChevronDown,
+                      color: context.colors.muted,
+                    ),
+                    onTap: () =>
+                        Navigator.pushNamed(context, MatchesView.routeName),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(20),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 0.92,
+                ),
+                itemCount: cubit.category.length,
+                itemBuilder: (context, index) =>
+                    CategoryItem(categoryMainModel: cubit.category[index]),
+              ),
+            ),
+          ],
         );
       },
     );

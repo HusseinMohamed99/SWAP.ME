@@ -977,4 +977,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get matchesForYou => 'Matches for you';
+
+  @override
+  String get matchesForYouBody =>
+      'Ads whose owners want what you offer, and offer what you want';
+
+  @override
+  String get noMatchesYet => 'No matches yet';
+
+  @override
+  String get noMatchesBody =>
+      'Post an available ad and say what you want in return. When someone offers that and wants yours, the match shows up here.';
+
+  @override
+  String matchScore(int score) {
+    return 'Match strength $score';
+  }
+
+  @override
+  String get matchReasonExact => 'You both want each other\'s exact item';
+
+  @override
+  String get matchReasonCategory => 'You both want each other\'s category';
+
+  @override
+  String get matchReasonSameCity => 'Same city';
+
+  @override
+  String get matchReasonPureSwap => 'Pure swap on both sides';
+
+  @override
+  String get yourAdWants => 'Your ad wants';
+
+  @override
+  String get theirAdWants => 'Their ad wants';
+
+  @override
+  String get savedSearches => 'Saved searches';
+
+  @override
+  String get saveSearch => 'Save this search';
+
+  @override
+  String get searchSaved =>
+      'Search saved. We will alert you here when a new matching ad appears.';
+
+  @override
+  String get searchAlreadySaved => 'This search is already saved';
+
+  @override
+  String get saveSearchEmpty => 'Write a word or choose a filter first';
+
+  @override
+  String get saveSearchFailed => 'Could not save the search, try again';
+
+  @override
+  String get noSavedSearchesYet => 'No saved searches yet';
+
+  @override
+  String get noSavedSearchesBody =>
+      'Save a search from the search screen and we will alert you in the app when a new matching ad is posted.';
+
+  @override
+  String get deleteSavedSearch => 'Delete saved search';
+
+  @override
+  String get savedSearchDeleted => 'Saved search deleted';
+
+  @override
+  String get savedSearchAny => 'Any';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get notifyRequests => 'Swap requests';
+
+  @override
+  String get notifyRequestsBody => 'New requests and accept/reject outcomes';
+
+  @override
+  String get notifyMessages => 'Chat messages';
+
+  @override
+  String get notifyMessagesBody => 'New messages in swap chats';
+
+  @override
+  String get notifyMatches => 'Matches and saved searches';
+
+  @override
+  String get notifyMatchesBody =>
+      'Smart matches and new ads matching your saved searches';
+
+  @override
+  String get pushPermissionGranted =>
+      'Push notifications are allowed on this device';
+
+  @override
+  String get pushPermissionDenied =>
+      'Push notifications are off for this device. Allow them from system settings to receive alerts outside the app.';
+
+  @override
+  String get pushPermissionNote =>
+      'In-app alerts always work here. Push delivery outside the app needs the server sender, which is not enabled yet.';
+
+  @override
+  String get notificationSettingsSaved => 'Notification settings saved';
+
+  @override
+  String get notificationSettingsFailed =>
+      'Could not save notification settings, try again';
 }

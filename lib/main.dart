@@ -22,6 +22,9 @@ import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
 import 'package:swap_me/features/moderation/presentation/views/blocked_users_view.dart';
 import 'package:swap_me/features/admin/presentation/views/admin_view.dart';
 import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
+import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
+import 'package:swap_me/features/ads/presentation/views/saved_searches_view.dart';
+import 'package:swap_me/core/notifications/push_payload.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/profile/presentation/views/profile_view.dart';
@@ -105,6 +108,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => AppPreferencesCubit()),
         BlocProvider(
           create: (context) => SwapCubit()
+            ..onPushTap = _handlePushTap
             ..getUserData()
             ..getCategoryData()
             ..getAdsData()
@@ -113,7 +117,9 @@ class MyApp extends StatelessWidget {
             ..getNotificationsData()
             ..getSwapRequestsData()
             ..getChatsData()
-            ..getBlockedData(),
+            ..getBlockedData()
+            ..getSavedSearchesData()
+            ..ensurePushRegistration(),
         ),
       ],
       child: BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
@@ -170,11 +176,48 @@ class MyApp extends StatelessWidget {
               ChatView.routeName: (_) => const ChatView(),
               BlockedUsersView.routeName: (_) => const BlockedUsersView(),
               AdminView.routeName: (_) => const AdminView(),
+              MatchesView.routeName: (_) => const MatchesView(),
+              SavedSearchesView.routeName: (_) => const SavedSearchesView(),
             },
             initialRoute: SplashView.routeName,
           );
         },
       ),
     );
+  }
+}
+
+/// Routes a push/local-notification tap to the right screen.
+/// Chat payloads open the conversation when the request is loaded
+/// and accepted/completed; otherwise the requests list. Match and
+/// saved-search payloads open their screens; anything else lands
+/// on the in-app notifications tab content.
+void _handlePushTap(PushPayload payload) {
+  final navigator = MyApp.navigatorKey.currentState;
+  final context = MyApp.navigatorKey.currentContext;
+  if (navigator == null || context == null) return;
+  switch (payload.destination) {
+    case PushDestination.chat:
+      final cubit = SwapCubit.get(context);
+      for (final request in [
+        ...cubit.incomingSwapRequests,
+        ...cubit.outgoingSwapRequests,
+      ]) {
+        if ((request.id == payload.swapRequestId ||
+                request.id == payload.chatId) &&
+            (request.isAccepted || request.isCompleted)) {
+          navigator.pushNamed(ChatView.routeName, arguments: request);
+          return;
+        }
+      }
+      navigator.pushNamed(ChatsView.routeName);
+    case PushDestination.swapRequests:
+      navigator.pushNamed(SwapRequestsView.routeName);
+    case PushDestination.matches:
+      navigator.pushNamed(MatchesView.routeName);
+    case PushDestination.savedSearches:
+      navigator.pushNamed(SavedSearchesView.routeName);
+    case PushDestination.notifications:
+      navigator.pushNamed(NotificationsView.routeName);
   }
 }

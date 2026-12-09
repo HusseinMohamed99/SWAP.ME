@@ -325,3 +325,43 @@ class GetAdminCategoriesErrorState extends SwapStates {
 
   GetAdminCategoriesErrorState(this.error);
 }
+
+// ---- Phase D: push settings, smart matching, saved searches ----
+
+class GetSavedSearchesLoadingState extends SwapStates {}
+
+class GetSavedSearchesSuccessState extends SwapStates {}
+
+class GetSavedSearchesErrorState extends SwapStates {
+  final String error;
+
+  GetSavedSearchesErrorState(this.error);
+}
+
+class SaveSearchSuccessState extends SwapStates {}
+
+class SaveSearchErrorState extends SwapStates {
+  final String error;
+
+  SaveSearchErrorState(this.error);
+}
+
+class DeleteSavedSearchSuccessState extends SwapStates {}
+
+class DeleteSavedSearchErrorState extends SwapStates {
+  final String error;
+
+  DeleteSavedSearchErrorState(this.error);
+}
+
+class NotificationPreferencesChangedState extends SwapStates {}
+
+class NotificationPreferencesErrorState extends SwapStates {
+  final String error;
+
+  NotificationPreferencesErrorState(this.error);
+}
+
+class PushRegistrationChangedState extends SwapStates {}
+
+class DiscoveryAlertsCheckedState extends SwapStates {}

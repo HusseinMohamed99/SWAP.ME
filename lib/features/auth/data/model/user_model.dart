@@ -1,3 +1,5 @@
+import 'package:swap_me/features/notifications/data/notification_preferences.dart';
+
 class UserModel {
   String email;
   String firstName;
@@ -7,6 +9,16 @@ class UserModel {
   String phone;
   bool isEmailVerified;
 
+  /// Phase D FCM registration tokens for this user's devices
+  /// (`users/{uid}.fcmTokens`). Written by the app on permission
+  /// grant/refresh; read only by a future trusted push sender —
+  /// the profile document stays owner-only in the rules, and no
+  /// client ever sends a push (that would need a server key).
+  List<String> fcmTokens;
+
+  /// Phase D per-type notification settings.
+  NotificationPreferences notificationPreferences;
+
   UserModel({
     this.uId = '',
     required this.firstName,
@@ -15,6 +27,8 @@ class UserModel {
     required this.image,
     required this.phone,
     required this.isEmailVerified,
+    this.fcmTokens = const [],
+    this.notificationPreferences = const NotificationPreferences(),
   });
 
   UserModel.fromFireStore(Map<String, dynamic> data)
@@ -26,6 +40,12 @@ class UserModel {
           image: data['image']?.toString() ?? '',
           phone: data['phone']?.toString() ?? '',
           isEmailVerified: data['isEmailVerified'] == true,
+          fcmTokens: (data['fcmTokens'] as List<dynamic>? ?? const [])
+              .map((token) => token.toString())
+              .toList(),
+          notificationPreferences: NotificationPreferences.fromFireStore(
+            data['notificationPreferences'],
+          ),
         );
 
   String get fullName => '$firstName $lastName'.trim();
@@ -39,6 +59,8 @@ class UserModel {
       'image': image,
       'phone': phone,
       'isEmailVerified': isEmailVerified,
+      'notificationPreferences': notificationPreferences.toFireStore(),
+      if (fcmTokens.isNotEmpty) 'fcmTokens': fcmTokens,
     };
   }
 }

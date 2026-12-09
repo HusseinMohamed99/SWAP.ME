@@ -967,4 +967,116 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreActions => 'إجراءات إضافية';
+
+  @override
+  String get matchesForYou => 'مطابقات لك';
+
+  @override
+  String get matchesForYouBody =>
+      'إعلانات أصحابها عايزين اللي عندك وبيعرضوا اللي انت عايزه';
+
+  @override
+  String get noMatchesYet => 'لا توجد مطابقات بعد';
+
+  @override
+  String get noMatchesBody =>
+      'انشر إعلانًا متاحًا وحدّد اللي عايزه في المقابل. لما حد يعرض اللي عايزه ويكون عايز اللي عندك، المطابقة هتظهر هنا.';
+
+  @override
+  String matchScore(int score) {
+    return 'قوة المطابقة $score';
+  }
+
+  @override
+  String get matchReasonExact => 'كل واحد فيكم عايز منتج التاني بالظبط';
+
+  @override
+  String get matchReasonCategory => 'كل واحد فيكم عايز قسم التاني';
+
+  @override
+  String get matchReasonSameCity => 'نفس المدينة';
+
+  @override
+  String get matchReasonPureSwap => 'مقايضة صافية من الطرفين';
+
+  @override
+  String get yourAdWants => 'إعلانك عايز';
+
+  @override
+  String get theirAdWants => 'إعلانهم عايز';
+
+  @override
+  String get savedSearches => 'البحوث المحفوظة';
+
+  @override
+  String get saveSearch => 'احفظ البحث ده';
+
+  @override
+  String get searchSaved =>
+      'تم حفظ البحث. هننبّهك هنا لما ينزل إعلان جديد مطابق.';
+
+  @override
+  String get searchAlreadySaved => 'البحث ده محفوظ بالفعل';
+
+  @override
+  String get saveSearchEmpty => 'اكتب كلمة أو اختر فلترًا الأول';
+
+  @override
+  String get saveSearchFailed => 'تعذّر حفظ البحث، حاول تاني';
+
+  @override
+  String get noSavedSearchesYet => 'لا توجد بحوث محفوظة بعد';
+
+  @override
+  String get noSavedSearchesBody =>
+      'احفظ بحثًا من شاشة البحث وهننبّهك داخل التطبيق لما ينزل إعلان جديد مطابق.';
+
+  @override
+  String get deleteSavedSearch => 'حذف البحث المحفوظ';
+
+  @override
+  String get savedSearchDeleted => 'تم حذف البحث المحفوظ';
+
+  @override
+  String get savedSearchAny => 'الكل';
+
+  @override
+  String get notificationSettings => 'إعدادات الإشعارات';
+
+  @override
+  String get notifyRequests => 'طلبات المقايضة';
+
+  @override
+  String get notifyRequestsBody => 'الطلبات الجديدة ونتائج القبول والرفض';
+
+  @override
+  String get notifyMessages => 'رسائل المحادثة';
+
+  @override
+  String get notifyMessagesBody => 'الرسائل الجديدة في محادثات المقايضة';
+
+  @override
+  String get notifyMatches => 'المطابقات والبحوث المحفوظة';
+
+  @override
+  String get notifyMatchesBody =>
+      'المطابقات الذكية والإعلانات الجديدة المطابقة لبحوثك المحفوظة';
+
+  @override
+  String get pushPermissionGranted => 'إشعارات Push مسموحة على الجهاز ده';
+
+  @override
+  String get pushPermissionDenied =>
+      'إشعارات Push مقفولة على الجهاز ده. اسمح بيها من إعدادات النظام عشان توصلك تنبيهات بره التطبيق.';
+
+  @override
+  String get pushPermissionNote =>
+      'التنبيهات داخل التطبيق شغالة دايمًا هنا. توصيل Push بره التطبيق محتاج خادم إرسال ولسه مش مفعّل.';
+
+  @override
+  String get notificationSettingsSaved => 'تم حفظ إعدادات الإشعارات';
+
+  @override
+  String get notificationSettingsFailed =>
+      'تعذّر حفظ إعدادات الإشعارات، حاول تاني';
 }

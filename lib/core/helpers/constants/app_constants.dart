@@ -67,6 +67,11 @@ abstract final class AppConstants {
   /// other. Consumed by: SwapCubit blocking.
   static const String blockedSubcollection = 'blocked';
 
+  /// Subcollection of a user's saved searches (phase D):
+  /// `users/{uid}/savedSearches/{id}`. Owner-only.
+  /// Consumed by: SwapCubit saved-search loading/saving/alerts.
+  static const String savedSearchesSubcollection = 'savedSearches';
+
   /// Cloudinary cloud/preset for ad and profile images live in
   /// `CloudinaryImageService` (unsigned preset, no secret in app).
 

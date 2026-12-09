@@ -25,6 +25,9 @@ import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_
 import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
 import 'package:swap_me/features/moderation/presentation/views/blocked_users_view.dart';
 import 'package:swap_me/features/admin/presentation/views/admin_view.dart';
+import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
+import 'package:swap_me/features/ads/presentation/views/saved_searches_view.dart';
+import 'package:swap_me/features/notifications/data/notification_preferences.dart';
 import 'package:swap_me/features/ratings/presentation/widgets/rate_swap_sheet.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -94,6 +97,18 @@ class _ProfileViewState extends State<ProfileView> {
           showAppToast(
             text: l10n.profilePhotoUpdated,
             state: AppToastState.success,
+          );
+        }
+        if (state is NotificationPreferencesChangedState) {
+          showAppToast(
+            text: l10n.notificationSettingsSaved,
+            state: AppToastState.success,
+          );
+        }
+        if (state is NotificationPreferencesErrorState) {
+          showAppToast(
+            text: l10n.notificationSettingsFailed,
+            state: AppToastState.error,
           );
         }
         if (state is UpdateProfileImageErrorState) {
@@ -362,6 +377,114 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
             ],
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconMatch,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.matchesForYou),
+                trailing: cubit.smartMatches.isNotEmpty
+                    ? Badge(
+                        label: Text('${cubit.smartMatches.length}'),
+                        child: AppIcon(
+                          AppAssets.iconChevronDown,
+                          color: context.colors.muted,
+                        ),
+                      )
+                    : AppIcon(
+                        AppAssets.iconChevronDown,
+                        color: context.colors.muted,
+                      ),
+                onTap: () =>
+                    Navigator.pushNamed(context, MatchesView.routeName),
+              ),
+            ),
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconBookmark,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.savedSearches),
+                trailing: cubit.savedSearches.isNotEmpty
+                    ? Badge(
+                        label: Text('${cubit.savedSearches.length}'),
+                        child: AppIcon(
+                          AppAssets.iconChevronDown,
+                          color: context.colors.muted,
+                        ),
+                      )
+                    : AppIcon(
+                        AppAssets.iconChevronDown,
+                        color: context.colors.muted,
+                      ),
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  SavedSearchesView.routeName,
+                ),
+              ),
+            ),
+            if (user != null) ...[
+              Gaps.h20,
+              Text(l10n.notificationSettings, style: context.textStyles.title),
+              Gaps.h12,
+              Card(
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: AppIcon(AppAssets.iconSwap),
+                      title: Text(l10n.notifyRequests),
+                      subtitle: Text(l10n.notifyRequestsBody),
+                      value: cubit.notificationPreferences.requests,
+                      onChanged: (value) => cubit.updateNotificationPreference(
+                        NotificationCategory.requests,
+                        value,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: AppIcon(AppAssets.iconChat),
+                      title: Text(l10n.notifyMessages),
+                      subtitle: Text(l10n.notifyMessagesBody),
+                      value: cubit.notificationPreferences.messages,
+                      onChanged: (value) => cubit.updateNotificationPreference(
+                        NotificationCategory.messages,
+                        value,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: AppIcon(AppAssets.iconMatch),
+                      title: Text(l10n.notifyMatches),
+                      subtitle: Text(l10n.notifyMatchesBody),
+                      value: cubit.notificationPreferences.matches,
+                      onChanged: (value) => cubit.updateNotificationPreference(
+                        NotificationCategory.matches,
+                        value,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconBell,
+                        color: context.colors.muted,
+                      ),
+                      title: Text(
+                        cubit.pushPermissionStatus == 'authorized' ||
+                                cubit.pushPermissionStatus == 'provisional'
+                            ? l10n.pushPermissionGranted
+                            : l10n.pushPermissionDenied,
+                        style: context.textStyles.body,
+                      ),
+                      subtitle: Text(l10n.pushPermissionNote),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             Gaps.h20,
             Text(l10n.settings, style: context.textStyles.title),
             Gaps.h12,
@@ -444,6 +567,8 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   void _logOut(BuildContext context) {
+    // Stop pushes to this device for the signed-out account first.
+    SwapCubit.get(context).removeCurrentPushToken();
     CachingHelper.remove(AppConstants.userIdCacheKey).then((value) {
       if (value && context.mounted) {
         AppSession.clear();

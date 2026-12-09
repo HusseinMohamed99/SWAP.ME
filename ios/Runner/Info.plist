@@ -45,6 +45,15 @@
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<!-- Phase D: receive FCM/APNs remote notifications.
+		     The Push Notifications capability + APNs key are owner
+		     steps in Xcode/Firebase console (see README); no
+		     entitlements file is added here so signing never breaks
+		     before that capability exists. -->
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>

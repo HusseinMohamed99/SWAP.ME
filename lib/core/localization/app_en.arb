@@ -345,5 +345,46 @@
   "add": "Add",
   "blockedUserFallback": "Blocked user",
   "swapBlockedNote": "You blocked this user, so swap requests are disabled.",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "matchesForYou": "Matches for you",
+  "matchesForYouBody": "Ads whose owners want what you offer, and offer what you want",
+  "noMatchesYet": "No matches yet",
+  "noMatchesBody": "Post an available ad and say what you want in return. When someone offers that and wants yours, the match shows up here.",
+  "matchScore": "Match strength {score}",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "matchReasonExact": "You both want each other's exact item",
+  "matchReasonCategory": "You both want each other's category",
+  "matchReasonSameCity": "Same city",
+  "matchReasonPureSwap": "Pure swap on both sides",
+  "yourAdWants": "Your ad wants",
+  "theirAdWants": "Their ad wants",
+  "savedSearches": "Saved searches",
+  "saveSearch": "Save this search",
+  "searchSaved": "Search saved. We will alert you here when a new matching ad appears.",
+  "searchAlreadySaved": "This search is already saved",
+  "saveSearchEmpty": "Write a word or choose a filter first",
+  "saveSearchFailed": "Could not save the search, try again",
+  "noSavedSearchesYet": "No saved searches yet",
+  "noSavedSearchesBody": "Save a search from the search screen and we will alert you in the app when a new matching ad is posted.",
+  "deleteSavedSearch": "Delete saved search",
+  "savedSearchDeleted": "Saved search deleted",
+  "savedSearchAny": "Any",
+  "notificationSettings": "Notification settings",
+  "notifyRequests": "Swap requests",
+  "notifyRequestsBody": "New requests and accept/reject outcomes",
+  "notifyMessages": "Chat messages",
+  "notifyMessagesBody": "New messages in swap chats",
+  "notifyMatches": "Matches and saved searches",
+  "notifyMatchesBody": "Smart matches and new ads matching your saved searches",
+  "pushPermissionGranted": "Push notifications are allowed on this device",
+  "pushPermissionDenied": "Push notifications are off for this device. Allow them from system settings to receive alerts outside the app.",
+  "pushPermissionNote": "In-app alerts always work here. Push delivery outside the app needs the server sender, which is not enabled yet.",
+  "notificationSettingsSaved": "Notification settings saved",
+  "notificationSettingsFailed": "Could not save notification settings, try again"
 }
