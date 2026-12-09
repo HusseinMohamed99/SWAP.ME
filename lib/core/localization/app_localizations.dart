@@ -2374,6 +2374,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening the shared ad…'**
   String get openingSharedAd;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account and data'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account permanently?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your profile and photo, all your ads, your favorites, saved searches, blocked list, notifications, and the sign-in account itself. Pending swap requests will be cancelled or rejected. This account cannot be restored.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'In all honesty, what may remain: your photos on Cloudinary (unsigned uploads cannot delete them), accepted/completed swap records, ratings and chats on the other party\'s side, snapshots of your ads saved in other users\' favorites, and reports you filed with the admin.'**
+  String get deleteAccountLimits;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account permanently'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your password'**
+  String get deleteAccountPasswordTitle;
+
+  /// No description provided for @deleteAccountPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to delete your account. If your data is already deleted, this step deletes the sign-in account itself.'**
+  String get deleteAccountPasswordBody;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password, try again'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account and data…'**
+  String get deletingAccount;
+
+  /// No description provided for @deleteAccountPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion did not finish: some of your data may already be deleted. Try again and it will resume where it stopped.'**
+  String get deleteAccountPartial;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and data were deleted'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not delete the account, try again'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

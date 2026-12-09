@@ -85,6 +85,20 @@ rules_version = '2';
 //   saved-search alerts are owner-created notifications under
 //   deterministic ids, covered by the notifications rule below.
 //
+// - Phase F account deletion needs no new write paths: the owner
+//   can already delete their ads, their user document and every
+//   subcollection under it (favorites/blocked/savedSearches/
+//   notifications), cancel their pending sent requests, reject
+//   pending incoming ones, and cancel a pending chain leg once
+//   its sibling is broken. Nobody can delete anyone else's data,
+//   and the shared records (accepted/completed requests, chats and
+//   messages, completedSwaps, ratings, reports) stay undeletable
+//   by clients — they remain as the other party's / admin's
+//   history after an account is deleted, which the app states
+//   honestly before confirming. The Firebase Auth account itself
+//   is deleted by its owner through Firebase Auth (recent login
+//   required), after the Firestore data above.
+//
 // Deploy: Firebase console > Firestore Database > Rules > paste this
 // file > Publish. Or with the Firebase CLI: `firebase deploy
 // --only firestore:rules` (firebase.json in this repo points here).
