@@ -21,8 +21,10 @@ class AdsModel {
   String swapProductName;
   String dateTime;
 
-  /// 'available' or 'swapped'. Ads created before phase 4 have no
-  /// stored status and read back as available.
+  /// 'available', 'swapped', or 'hidden' (phase C: hidden by the
+  /// admin after a report; visible only to its owner and the admin,
+  /// filtered out of every public list/search). Ads created before
+  /// phase 4 have no stored status and read back as available.
   String status;
 
   /// Phase B location: city id from `AdOptions.cities` ('' on legacy
@@ -94,7 +96,8 @@ class AdsModel {
   List<String> get allImages => normalizeImages(images, image);
 
   bool get isSwapped => status == 'swapped';
-  bool get isAvailable => !isSwapped;
+  bool get isHidden => status == 'hidden';
+  bool get isAvailable => !isSwapped && !isHidden;
 
   bool get hasCity => cityId.isNotEmpty;
   bool get hasCoordinates =>

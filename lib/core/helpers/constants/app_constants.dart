@@ -55,6 +55,18 @@ abstract final class AppConstants {
   /// Consumed by: SwapCubit rating submission and user stats.
   static const String ratingsCollection = 'ratings';
 
+  /// Firestore collection of user reports (phase C):
+  /// `reports/{reporterId}_{targetType}_{targetId}`, create-once by
+  /// the reporter, readable/updatable only by the admin account.
+  /// Consumed by: SwapCubit report submission + admin panel.
+  static const String reportsCollection = 'reports';
+
+  /// Subcollection of users I blocked (phase C):
+  /// `users/{uid}/blocked/{blockedUid}`. Owner-only; the rules also
+  /// refuse swap requests between two users when either blocked the
+  /// other. Consumed by: SwapCubit blocking.
+  static const String blockedSubcollection = 'blocked';
+
   /// Cloudinary cloud/preset for ad and profile images live in
   /// `CloudinaryImageService` (unsigned preset, no secret in app).
 

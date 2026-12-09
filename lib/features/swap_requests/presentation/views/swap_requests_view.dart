@@ -63,9 +63,10 @@ class _SwapRequestsViewState extends State<SwapRequestsView> {
         },
         builder: (context, state) {
           final cubit = SwapCubit.get(context);
+          // Phase C: requests from/to a blocked user are hidden.
           final requests = _incoming
-              ? cubit.incomingSwapRequests
-              : cubit.outgoingSwapRequests;
+              ? cubit.visibleIncomingSwapRequests
+              : cubit.visibleOutgoingSwapRequests;
           return Column(
             children: [
               Padding(

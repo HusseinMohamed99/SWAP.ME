@@ -23,6 +23,8 @@ import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
 import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
+import 'package:swap_me/features/moderation/presentation/views/blocked_users_view.dart';
+import 'package:swap_me/features/admin/presentation/views/admin_view.dart';
 import 'package:swap_me/features/ratings/presentation/widgets/rate_swap_sheet.dart';
 import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -316,6 +318,50 @@ class _ProfileViewState extends State<ProfileView> {
                 onTap: () => Navigator.pushNamed(context, ChatsView.routeName),
               ),
             ),
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconBan,
+                  color: context.colors.accent,
+                ),
+                title: Text(l10n.blockedUsers),
+                trailing: cubit.blockedUsers.isNotEmpty
+                    ? Badge(
+                        label: Text('${cubit.blockedUsers.length}'),
+                        child: AppIcon(
+                          AppAssets.iconChevronDown,
+                          color: context.colors.muted,
+                        ),
+                      )
+                    : AppIcon(
+                        AppAssets.iconChevronDown,
+                        color: context.colors.muted,
+                      ),
+                onTap: () =>
+                    Navigator.pushNamed(context, BlockedUsersView.routeName),
+              ),
+            ),
+            // Phase C: the admin panel entry exists only for the
+            // admin account (rules enforce the same email server-side).
+            if (cubit.isAdmin) ...[
+              Gaps.h12,
+              Card(
+                child: ListTile(
+                  leading: AppIcon(
+                    AppAssets.iconShield,
+                    color: context.colors.accent,
+                  ),
+                  title: Text(l10n.adminPanel),
+                  trailing: AppIcon(
+                    AppAssets.iconChevronDown,
+                    color: context.colors.muted,
+                  ),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AdminView.routeName),
+                ),
+              ),
+            ],
             Gaps.h20,
             Text(l10n.settings, style: context.textStyles.title),
             Gaps.h12,

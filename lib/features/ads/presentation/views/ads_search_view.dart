@@ -197,8 +197,8 @@ class _AdsSearchViewState extends State<AdsSearchView> {
     if (resultCount == 0) {
       return AppEmptyView(
         iconPath: AppAssets.iconSearch,
-        title: cubit.ads.isEmpty ? l10n.noAdsYet : l10n.noSearchResults,
-        body: cubit.ads.isEmpty ? null : l10n.noSearchResultsBody,
+        title: cubit.visibleAds.isEmpty ? l10n.noAdsYet : l10n.noSearchResults,
+        body: cubit.visibleAds.isEmpty ? null : l10n.noSearchResultsBody,
       );
     }
     final results = cubit.filteredAds;

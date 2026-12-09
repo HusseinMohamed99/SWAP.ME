@@ -92,7 +92,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// No description provided for @appTitle.
@@ -1558,6 +1558,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ad coordinates (hand-entered)'**
   String get adCoordinates;
+
+  /// No description provided for @reportAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this ad'**
+  String get reportAd;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this user'**
+  String get reportUser;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a report'**
+  String get reportTitle;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or repeated ads'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonFraud.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud or scam'**
+  String get reportReasonFraud;
+
+  /// No description provided for @reportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportReasonInappropriate;
+
+  /// No description provided for @reportReasonWrongInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong or misleading info'**
+  String get reportReasonWrongInfo;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or abuse'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDetailsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reportDetailsOptional;
+
+  /// No description provided for @reportDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened…'**
+  String get reportDetailsHint;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get sendReport;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Thank you — it will be reviewed.'**
+  String get reportSent;
+
+  /// No description provided for @reportAlreadySent.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reported this, or reporting is not allowed here.'**
+  String get reportAlreadySent;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report. Check your connection and try again.'**
+  String get reportFailed;
+
+  /// No description provided for @chooseReportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason first'**
+  String get chooseReportReason;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this user'**
+  String get blockUser;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblockUser;
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this user?'**
+  String get blockConfirmTitle;
+
+  /// No description provided for @blockConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their ads and swap requests will be hidden from you, and neither of you can send the other a swap request. They can still see your public ads.'**
+  String get blockConfirmBody;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked'**
+  String get userBlocked;
+
+  /// No description provided for @userUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User unblocked'**
+  String get userUnblocked;
+
+  /// No description provided for @blockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockedUsers;
+
+  /// No description provided for @noBlockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocked users'**
+  String get noBlockedUsers;
+
+  /// No description provided for @noBlockedUsersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Users you block will appear here so you can unblock them anytime.'**
+  String get noBlockedUsersBody;
+
+  /// No description provided for @blockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking hides their ads and requests from you and stops swap requests between you.'**
+  String get blockedNote;
+
+  /// No description provided for @adHiddenByAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by admin'**
+  String get adHiddenByAdmin;
+
+  /// No description provided for @adHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This ad was hidden by the admin and no longer appears in lists or search. Only you and the admin can see it.'**
+  String get adHiddenNote;
+
+  /// No description provided for @spamActiveLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the limit of 20 active ads. Swap or delete an ad before publishing a new one.'**
+  String get spamActiveLimit;
+
+  /// No description provided for @spamDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached today\'s limit of 5 new ads. You can publish again tomorrow.'**
+  String get spamDailyLimit;
+
+  /// No description provided for @adminPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin panel'**
+  String get adminPanel;
+
+  /// No description provided for @adminOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This panel is only for the admin account.'**
+  String get adminOnlyNote;
+
+  /// No description provided for @adminReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get adminReports;
+
+  /// No description provided for @adminHiddenAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden ads'**
+  String get adminHiddenAds;
+
+  /// No description provided for @adminCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get adminCategories;
+
+  /// No description provided for @noReports.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports'**
+  String get noReports;
+
+  /// No description provided for @noReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New reports will appear here for review.'**
+  String get noReportsBody;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reportOpen;
+
+  /// No description provided for @reportReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get reportReviewed;
+
+  /// No description provided for @reportDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get reportDismissed;
+
+  /// No description provided for @markReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
+  String get markReviewed;
+
+  /// No description provided for @dismissReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissReport;
+
+  /// No description provided for @hideAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide ad'**
+  String get hideAd;
+
+  /// No description provided for @unhideAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhide'**
+  String get unhideAd;
+
+  /// No description provided for @adHiddenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad hidden'**
+  String get adHiddenDone;
+
+  /// No description provided for @adUnhiddenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad is visible again'**
+  String get adUnhiddenDone;
+
+  /// No description provided for @noHiddenAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No hidden ads'**
+  String get noHiddenAds;
+
+  /// No description provided for @reportOnAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report on an ad'**
+  String get reportOnAd;
+
+  /// No description provided for @reportOnUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Report on a user'**
+  String get reportOnUser;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @addSubCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sub-category'**
+  String get addSubCategory;
+
+  /// No description provided for @categoryNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Arabic)'**
+  String get categoryNameAr;
+
+  /// No description provided for @categoryNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (English, optional)'**
+  String get categoryNameEn;
+
+  /// No description provided for @renameCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameCategory;
+
+  /// No description provided for @deleteCategoryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this category?'**
+  String get deleteCategoryConfirmTitle;
+
+  /// No description provided for @deleteCategoryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The category and its sub-categories will be deleted. Existing ads keep their stored category names.'**
+  String get deleteCategoryConfirmBody;
+
+  /// No description provided for @deleteSubCategoryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sub-category?'**
+  String get deleteSubCategoryConfirmTitle;
+
+  /// No description provided for @categorySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get categorySaved;
+
+  /// No description provided for @categoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get categoryDeleted;
+
+  /// No description provided for @adminCategoriesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming a category does not rename it on existing ads; they keep the name stored when published.'**
+  String get adminCategoriesNote;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @blockedUserFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked user'**
+  String get blockedUserFallback;
+
+  /// No description provided for @swapBlockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this user, so swap requests are disabled.'**
+  String get swapBlockedNote;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate
@@ -1587,9 +1977,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
