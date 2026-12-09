@@ -46,17 +46,23 @@ class GetProductDataErrorState extends SwapStates {
   GetProductDataErrorState(this.error);
 }
 
-class GetAdsImagePickedSuccessState extends SwapStates {}
-
-class GetAdsImagePickedErrorState extends SwapStates {}
-
 class CreateAdsLoadingState extends SwapStates {}
+
+/// Photo upload progress while publishing/editing an ad.
+class AdImagesUploadProgressState extends SwapStates {
+  final int done;
+  final int total;
+
+  AdImagesUploadProgressState(this.done, this.total);
+}
 
 class CreateAdsSuccessState extends SwapStates {}
 
-class CreateAdsErrorState extends SwapStates {}
+class CreateAdsErrorState extends SwapStates {
+  final String? error;
 
-class RemoveAdsImageSuccessState extends SwapStates {}
+  CreateAdsErrorState([this.error]);
+}
 
 class GetCategoryDataSuccessState extends SwapStates {}
 
@@ -182,4 +188,16 @@ class DeleteAdErrorState extends SwapStates {
   final String error;
 
   DeleteAdErrorState(this.error);
+}
+
+// ---- Phase 5: Cloudinary images ----
+
+class UpdateProfileImageLoadingState extends SwapStates {}
+
+class UpdateProfileImageSuccessState extends SwapStates {}
+
+class UpdateProfileImageErrorState extends SwapStates {
+  final String error;
+
+  UpdateProfileImageErrorState(this.error);
 }

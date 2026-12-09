@@ -487,5 +487,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get imageUnchangedNote => 'The photo stays as it is for now.';
+  String get adPhotos => 'Ad photos';
+
+  @override
+  String get adPhotosHint =>
+      'Up to 6 photos. The first is the cover — long-press and drag to reorder.';
+
+  @override
+  String get coverPhoto => 'Cover';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String uploadingPhotos(int done, int total) {
+    return 'Uploading photos $done/$total…';
+  }
+
+  @override
+  String get photoUploadFailed =>
+      'Photo upload failed, nothing was saved. Check your connection and try again.';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated';
 }

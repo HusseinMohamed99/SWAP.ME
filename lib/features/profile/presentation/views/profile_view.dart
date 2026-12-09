@@ -78,6 +78,18 @@ class _ProfileViewState extends State<ProfileView> {
             state: AppToastState.error,
           );
         }
+        if (state is UpdateProfileImageSuccessState) {
+          showAppToast(
+            text: l10n.profilePhotoUpdated,
+            state: AppToastState.success,
+          );
+        }
+        if (state is UpdateProfileImageErrorState) {
+          showAppToast(
+            text: l10n.photoUploadFailed,
+            state: AppToastState.error,
+          );
+        }
       },
       builder: (context, state) {
         final cubit = SwapCubit.get(context);
@@ -100,14 +112,50 @@ class _ProfileViewState extends State<ProfileView> {
                 padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
-                    ClipOval(
-                      child: user != null && user.image.isNotEmpty
-                          ? AppNetworkImage(
-                              imageUrl: user.image,
-                              width: 72,
-                              height: 72,
-                            )
-                          : const AppLogo(size: 72, radius: 36),
+                    InkWell(
+                      onTap: user == null || cubit.profileImageUploading
+                          ? null
+                          : cubit.updateProfileImage,
+                      customBorder: const CircleBorder(),
+                      child: Stack(
+                        children: [
+                          ClipOval(
+                            child: user != null && user.image.isNotEmpty
+                                ? AppNetworkImage(
+                                    imageUrl: user.image,
+                                    width: 72,
+                                    height: 72,
+                                  )
+                                : const AppLogo(size: 72, radius: 36),
+                          ),
+                          if (user != null)
+                            PositionedDirectional(
+                              end: 0,
+                              bottom: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: context.colors.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: cubit.profileImageUploading
+                                    ? SizedBox(
+                                        width: 14,
+                                        height: 14,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: context.colors.onPrimary,
+                                        ),
+                                      )
+                                    : AppIcon(
+                                        AppAssets.iconCamera,
+                                        size: 14,
+                                        color: context.colors.onPrimary,
+                                      ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     Gaps.w16,
                     Expanded(

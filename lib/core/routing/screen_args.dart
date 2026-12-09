@@ -10,9 +10,13 @@ class ScreenArgs {
   final ProductModel? productModel;
   final AdsModel? adsModel;
 
+  /// Which ad photo the full-screen gallery opens on.
+  final int imageIndex;
+
   const ScreenArgs({
     required this.categoryMainModel,
     this.productModel,
     this.adsModel,
+    this.imageIndex = 0,
   });
 }

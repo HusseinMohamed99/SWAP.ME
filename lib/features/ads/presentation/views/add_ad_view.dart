@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,6 +13,9 @@ import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/core/network/cloudinary_image_service.dart';
+import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_images_editor.dart';
 
 class AddAdView extends StatefulWidget {
   const AddAdView({super.key});
@@ -33,6 +34,8 @@ class _AddAdViewState extends State<AddAdView> {
   String? dropdownValue4;
 
   final formKey = GlobalKey<FormState>();
+  List<AdImageItem> _imageItems = [];
+  bool _publishing = false;
   final productController = TextEditingController();
   final descController = TextEditingController();
 
@@ -51,15 +54,15 @@ class _AddAdViewState extends State<AddAdView> {
           showAppToast(
               text: context.l10n.adCreatedSuccess,
               state: AppToastState.success);
+          Navigator.pop(context);
         }
         if (state is CreateAdsErrorState) {
           showAppToast(
-              text: context.l10n.checkSomeData, state: AppToastState.error);
+              text: context.l10n.photoUploadFailed, state: AppToastState.error);
         }
       },
       builder: (context, state) {
         var cubit = SwapCubit.get(context);
-        File? adsImage = SwapCubit.get(context).adsImagePicked;
         return Scaffold(
           backgroundColor: context.colors.background,
           appBar: AppBar(
@@ -67,10 +70,11 @@ class _AddAdViewState extends State<AddAdView> {
             automaticallyImplyLeading: false,
             actions: [
               IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  cubit.removePostImage();
-                },
+                onPressed: _publishing
+                    ? null
+                    : () {
+                        Navigator.pop(context);
+                      },
                 icon: AppIcon(
                   AppAssets.iconBack,
                 ),
@@ -100,42 +104,48 @@ class _AddAdViewState extends State<AddAdView> {
                       ),
                     ),
                     SizedBox(height: 10),
-                    Container(
-                      alignment: Alignment.center,
-                      width: double.infinity,
-                      height: 147,
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: BorderRadius.circular(10),
+                    AdImagesEditor(
+                      items: _imageItems,
+                      enabled: !_publishing,
+                      onChanged: (items) => setState(() => _imageItems = items),
+                      onAdd: () async {
+                        final picked = await cubit.pickAdImages(
+                          CloudinaryImageService.maxImagesPerAd -
+                              _imageItems.length,
+                        );
+                        if (!mounted || picked.isEmpty) return;
+                        setState(() {
+                          _imageItems = AdImageItem.capped(
+                            [
+                              ..._imageItems,
+                              ...picked.map(AdImageItem.picked),
+                            ],
+                            CloudinaryImageService.maxImagesPerAd,
+                          );
+                        });
+                      },
+                    ),
+                    if (cubit.adImagesUploading) ...[
+                      Gaps.h12,
+                      LinearProgressIndicator(
+                        value: cubit.imagesUploadTotal == 0
+                            ? null
+                            : cubit.imagesUploadedCount /
+                                cubit.imagesUploadTotal,
+                        color: context.colors.accent,
                       ),
-                      child: InkWell(
-                        onTap: () {
-                          cubit.getAdsImage();
-                        },
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (adsImage == null)
-                              AppIcon(AppAssets.iconUpload,
-                                  size: 56, color: context.colors.secondary),
-                            if (adsImage != null)
-                              CircleAvatar(
-                                backgroundImage: FileImage(adsImage),
-                                radius: 45,
-                                backgroundColor: Colors.transparent,
-                              ),
-                            Text(
-                              context.l10n.addPhoto,
-                              style: GoogleFonts.cairo(
-                                color: context.colors.muted,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
+                      Gaps.h4,
+                      Text(
+                        context.l10n.uploadingPhotos(
+                          cubit.imagesUploadedCount,
+                          cubit.imagesUploadTotal,
+                        ),
+                        style: GoogleFonts.cairo(
+                          color: context.colors.muted,
+                          fontSize: 13,
                         ),
                       ),
-                    ),
+                    ],
                     Gaps.h16,
                     AppTextField(
                       controller: productController,
@@ -377,28 +387,40 @@ class _AddAdViewState extends State<AddAdView> {
                     AppButton.accent(
                       iconPath: AppAssets.iconAdd,
                       label: context.l10n.publishAd,
-                      onPressed: () {
-                        if (formKey.currentState?.validate() ?? false) {
-                          if (cubit.adsImagePicked == null) {
-                            showAppToast(
-                              text: context.l10n.addAdPhotoPlease,
-                              state: AppToastState.error,
-                            );
-                            return;
-                          }
-                          cubit.uploadAdsImage(
-                            dateTime: DateTime.now().toString(),
-                            name: productController.text,
-                            desc: descController.text,
-                            categoryName: dropdownValue2 ?? '',
-                            productName: dropdownValue1 ?? '',
-                            swapCategoryName: dropdownValue4 ?? '',
-                            swapProductName: dropdownValue3 ?? '',
-                          );
-                          cubit.removePostImage();
-                          Navigator.pop(context);
-                        }
-                      },
+                      isLoading: _publishing,
+                      onPressed: _publishing
+                          ? null
+                          : () async {
+                              if (!(formKey.currentState?.validate() ??
+                                  false)) {
+                                return;
+                              }
+                              if (_imageItems.isEmpty) {
+                                showAppToast(
+                                  text: context.l10n.addAdPhotoPlease,
+                                  state: AppToastState.error,
+                                );
+                                return;
+                              }
+                              setState(() => _publishing = true);
+                              final published = await cubit.publishAd(
+                                dateTime: DateTime.now().toString(),
+                                name: productController.text,
+                                desc: descController.text,
+                                categoryName: dropdownValue2 ?? '',
+                                productName: dropdownValue1 ?? '',
+                                swapCategoryName: dropdownValue4 ?? '',
+                                swapProductName: dropdownValue3 ?? '',
+                                imageItems: _imageItems,
+                              );
+                              if (!mounted) return;
+                              // On failure stay here with the photos
+                              // intact so the user can retry; success
+                              // pops via the listener above.
+                              if (!published) {
+                                setState(() => _publishing = false);
+                              }
+                            },
                     )
                   ],
                 ),

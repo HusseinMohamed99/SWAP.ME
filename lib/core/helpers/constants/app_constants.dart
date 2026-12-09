@@ -35,9 +35,8 @@ abstract final class AppConstants {
   /// Consumed by: SwapCubit swap-request loading/sending/responding.
   static const String swapRequestsCollection = 'swapRequests';
 
-  /// Firebase Storage folder for ad images.
-  /// Consumed by: SwapCubit image upload.
-  static const String adsImagesFolder = 'adsImage';
+  /// Cloudinary cloud/preset for ad and profile images live in
+  /// `CloudinaryImageService` (unsigned preset, no secret in app).
 
   /// Cache key for the signed-in user's id.
   /// Consumed by: bootstrap, sign-in/sign-up, splash gate, logout.

@@ -155,5 +155,21 @@
   "adDeleted": "تم حذف الإعلان",
   "save": "حفظ",
   "cancel": "إلغاء",
-  "imageUnchangedNote": "الصورة هتفضل زي ما هي دلوقتي."
+  "adPhotos": "صور الإعلان",
+  "adPhotosHint": "حتى ٦ صور، والأولى هي الغلاف — اضغط مطولًا واسحب للترتيب.",
+  "coverPhoto": "الغلاف",
+  "removePhoto": "حذف الصورة",
+  "uploadingPhotos": "جارٍ رفع الصور {done}/{total}…",
+  "@uploadingPhotos": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photoUploadFailed": "فشل رفع الصور ومفيش حاجة اتحفظت. اتأكد من النت وحاول تاني.",
+  "profilePhotoUpdated": "تم تحديث صورة البروفايل"
 }

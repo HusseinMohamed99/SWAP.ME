@@ -1031,11 +1031,47 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @imageUnchangedNote.
+  /// No description provided for @adPhotos.
   ///
   /// In en, this message translates to:
-  /// **'The photo stays as it is for now.'**
-  String get imageUnchangedNote;
+  /// **'Ad photos'**
+  String get adPhotos;
+
+  /// No description provided for @adPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 6 photos. The first is the cover — long-press and drag to reorder.'**
+  String get adPhotosHint;
+
+  /// No description provided for @coverPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get coverPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @uploadingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photos {done}/{total}…'**
+  String uploadingPhotos(int done, int total);
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo upload failed, nothing was saved. Check your connection and try again.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePhotoUpdated;
 }
 
 class _AppLocalizationsDelegate
