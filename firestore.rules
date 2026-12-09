@@ -19,6 +19,21 @@ rules_version = '2';
 //   Accepting marks both ads `swapped`; the ad update below allows
 //   exactly that (status + swapRequestId only) when the named
 //   request is really accepted and names this ad and this user.
+// - Phase A chat (`chats/{swapRequestId}` + `messages`): exists only
+//   for an accepted/completed request, readable/writable by its two
+//   parties only. A message names its sender honestly, is text, an
+//   https image, or a hand-typed meeting place, and can never be
+//   edited or deleted by anyone. The chat summary may only move by
+//   sending (other party's unread +1) or by marking my own read.
+// - Phase A completion: each party stamps only their own
+//   confirmation on an accepted request; the second confirmation
+//   completes it. `completedSwaps/{swapRequestId}` and
+//   `ratings/{swapRequestId}_{raterId}` are then create-once,
+//   public-read (signed-in) records verified against the completed
+//   request — one rating per party, about the other party, 1-5
+//   stars — and can never be edited or deleted. They power the
+//   average rating and successful-swap history, since profile
+//   documents themselves stay owner-only.
 //
 // Deploy: Firebase console > Firestore Database > Rules > paste this
 // file > Publish. Or with the Firebase CLI: `firebase deploy
@@ -79,7 +94,7 @@ service cloud.firestore {
         && request.resource.data.status == 'swapped'
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'swapRequestId'])
-        && get(/databases/$(database)/documents/swapRequests/$(requestId)).data.status == 'accepted'
+        && get(/databases/$(database)/documents/swapRequests/$(requestId)).data.status in ['accepted', 'completed']
         && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderAdId == adId
             || get(/databases/$(database)/documents/swapRequests/$(requestId)).data.receiverAdId == adId)
         && (get(/databases/$(database)/documents/swapRequests/$(requestId)).data.senderId == request.auth.uid
@@ -96,16 +111,215 @@ service cloud.firestore {
         && request.resource.data.receiverId != request.auth.uid
         && request.resource.data.status == 'pending';
       allow update: if signedIn()
-        && resource.data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'updatedAt'])
         && (
-          (resource.data.receiverId == request.auth.uid
-            && request.resource.data.status in ['accepted', 'rejected'])
-          || (resource.data.senderId == request.auth.uid
-            && request.resource.data.status == 'cancelled')
+          // Pending decisions: receiver accepts/rejects, sender cancels.
+          (resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'updatedAt'])
+            && (
+              (resource.data.receiverId == request.auth.uid
+                && request.resource.data.status in ['accepted', 'rejected'])
+              || (resource.data.senderId == request.auth.uid
+                && request.resource.data.status == 'cancelled')
+            ))
+          // Completion confirmation: a party stamps only their own
+          // confirmation on an accepted request; when the other
+          // party already confirmed, the same write completes it.
+          || confirmsCompletion()
         );
       allow delete: if false;
+
+      function confirmsCompletion() {
+        let mine = resource.data.senderId == request.auth.uid
+          ? 'senderConfirmedAt' : 'receiverConfirmedAt';
+        let theirs = resource.data.senderId == request.auth.uid
+          ? 'receiverConfirmedAt' : 'senderConfirmedAt';
+        return resource.data.status == 'accepted'
+          && (resource.data.senderId == request.auth.uid
+              || resource.data.receiverId == request.auth.uid)
+          && resource.data.get(mine, '') == ''
+          && request.resource.data.get(mine, '') is string
+          && request.resource.data.get(mine, '') != ''
+          && request.resource.data.get(theirs, '')
+               == resource.data.get(theirs, '')
+          && (
+            // First confirmation: status stays accepted.
+            (request.resource.data.status == 'accepted'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly([mine, 'updatedAt']))
+            // Second confirmation: completes the swap.
+            || (resource.data.get(theirs, '') != ''
+              && request.resource.data.status == 'completed'
+              && request.resource.data.get('completedAt', '') is string
+              && request.resource.data.get('completedAt', '') != ''
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly([mine, 'status', 'completedAt', 'updatedAt']))
+          );
+      }
+    }
+
+    // The swap request a chat/record belongs to, for cross-checks.
+    function swapRequestData(requestId) {
+      return get(/databases/$(database)/documents/swapRequests/$(requestId)).data;
+    }
+
+    function swapRequestExists(requestId) {
+      return exists(/databases/$(database)/documents/swapRequests/$(requestId));
+    }
+
+    function isSwapParty(requestId) {
+      return signedIn()
+        && swapRequestExists(requestId)
+        && (swapRequestData(requestId).senderId == request.auth.uid
+            || swapRequestData(requestId).receiverId == request.auth.uid);
+    }
+
+    // Chat for one accepted/completed swap. The document id IS the
+    // swap request id, so a request can never grow two chats.
+    match /chats/{chatId} {
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+      allow create: if isSwapParty(chatId)
+        && request.resource.data.swapRequestId == chatId
+        && swapRequestData(chatId).status in ['accepted', 'completed']
+        && request.resource.data.senderId == swapRequestData(chatId).senderId
+        && request.resource.data.receiverId == swapRequestData(chatId).receiverId
+        && request.resource.data.participantIds.size() == 2
+        && swapRequestData(chatId).senderId in request.resource.data.participantIds
+        && swapRequestData(chatId).receiverId in request.resource.data.participantIds
+        && request.resource.data.unreadCounts.get(swapRequestData(chatId).senderId, -1) == 0
+        && request.resource.data.unreadCounts.get(swapRequestData(chatId).receiverId, -1) == 0
+        && request.resource.data.lastMessageSenderId == '';
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participantIds
+        && request.resource.data.swapRequestId == resource.data.swapRequestId
+        && request.resource.data.senderId == resource.data.senderId
+        && request.resource.data.receiverId == resource.data.receiverId
+        && request.resource.data.participantIds == resource.data.participantIds
+        && (marksChatRead() || movesChatSummary());
+      allow delete: if false;
+
+      function otherPartyId() {
+        return resource.data.senderId == request.auth.uid
+          ? resource.data.receiverId : resource.data.senderId;
+      }
+
+      // Marking read: only my unread counter goes to zero.
+      function marksChatRead() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['unreadCounts', 'updatedAt'])
+          && request.resource.data.unreadCounts.get(request.auth.uid, -1) == 0
+          && request.resource.data.unreadCounts.get(otherPartyId(), -1)
+               == resource.data.unreadCounts.get(otherPartyId(), 0);
+      }
+
+      // Sending: the summary names me as last sender and the other
+      // party's unread counter grows by exactly one; mine is kept.
+      function movesChatSummary() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['lastMessageText', 'lastMessageType',
+                           'lastMessageSenderId', 'lastMessageAt',
+                           'unreadCounts', 'updatedAt'])
+          && request.resource.data.lastMessageSenderId == request.auth.uid
+          && request.resource.data.lastMessageType
+               in ['text', 'image', 'location']
+          && request.resource.data.lastMessageText is string
+          && request.resource.data.lastMessageText.size() <= 2000
+          && request.resource.data.lastMessageAt is string
+          && request.resource.data.lastMessageAt != ''
+          && request.resource.data.unreadCounts.get(request.auth.uid, -1)
+               == resource.data.unreadCounts.get(request.auth.uid, 0)
+          && request.resource.data.unreadCounts.get(otherPartyId(), -1)
+               == resource.data.unreadCounts.get(otherPartyId(), 0) + 1;
+      }
+
+      // Messages: parties only, honest sender, never edited/deleted
+      // (by anyone, including the sender).
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && request.auth.uid in
+               get(/databases/$(database)/documents/chats/$(chatId))
+                 .data.participantIds;
+        allow create: if signedIn()
+          && request.auth.uid in
+               get(/databases/$(database)/documents/chats/$(chatId))
+                 .data.participantIds
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.createdAt is string
+          && request.resource.data.createdAt != ''
+          && validMessage();
+        allow update, delete: if false;
+
+        function validMessage() {
+          let data = request.resource.data;
+          return (data.type == 'text'
+              && data.text is string
+              && data.text.size() > 0
+              && data.text.size() <= 2000)
+            || (data.type == 'image'
+              && data.imageUrl is string
+              && data.imageUrl.matches('https://.*')
+              && data.imageUrl.size() <= 1000)
+            || (data.type == 'location'
+              && data.locationText is string
+              && data.locationText.size() > 0
+              && data.locationText.size() <= 300
+              && validCoordinates());
+        }
+
+        function validCoordinates() {
+          let data = request.resource.data;
+          return (!('latitude' in data) && !('longitude' in data))
+            || (data.latitude is number
+              && data.latitude >= -90 && data.latitude <= 90
+              && data.longitude is number
+              && data.longitude >= -180 && data.longitude <= 180);
+        }
+      }
+    }
+
+    // Successful-swap record: create-once by a party of a completed
+    // swap, readable by any signed-in user (profile/ad stats).
+    match /completedSwaps/{requestId} {
+      allow read: if signedIn();
+      allow create: if isSwapParty(requestId)
+        && request.resource.data.swapRequestId == requestId
+        && swapRequestData(requestId).status == 'completed'
+        && request.resource.data.senderId == swapRequestData(requestId).senderId
+        && request.resource.data.receiverId == swapRequestData(requestId).receiverId
+        && request.resource.data.participantIds.size() == 2
+        && swapRequestData(requestId).senderId in request.resource.data.participantIds
+        && swapRequestData(requestId).receiverId in request.resource.data.participantIds
+        && request.resource.data.completedAt is string
+        && request.resource.data.completedAt != '';
+      allow update, delete: if false;
+    }
+
+    // Star ratings: one per party per completed swap. The document
+    // id pins rater + request, create-only rules reject a second
+    // rating, and the ratee must be the other party.
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && ratingId == request.resource.data.swapRequestId
+             + '_' + request.auth.uid
+        && request.resource.data.raterId == request.auth.uid
+        && isSwapParty(request.resource.data.swapRequestId)
+        && swapRequestData(request.resource.data.swapRequestId).status
+             == 'completed'
+        && request.resource.data.rateeId
+             == (swapRequestData(request.resource.data.swapRequestId).senderId
+                   == request.auth.uid
+                 ? swapRequestData(request.resource.data.swapRequestId).receiverId
+                 : swapRequestData(request.resource.data.swapRequestId).senderId)
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt != '';
+      allow update, delete: if false;
     }
 
     // User profile and everything under it.

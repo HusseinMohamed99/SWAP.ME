@@ -165,6 +165,35 @@ effectively a new app under the «بدّلها» name, not a patch of the
   owner's machine — it installs and runs, but it is not a store
   build, and updating over it later requires the same signature.
 
+Phase A (chat, completion, ratings) closes the swap loop:
+
+- In-app chat between the two parties of an **accepted** swap only:
+  `chats/{swapRequestId}` (one per request; last-message summary and
+  per-user unread counters) with `messages` underneath. Text, photo
+  (the existing Cloudinary unsigned upload) and meeting-place
+  messages (hand-typed place/time plus optional hand-entered
+  coordinates — no maps or location packages). Conversations list
+  with unread badges, an in-app notification to the other party on
+  every message, and honest shimmer/empty/error states. Messages
+  can never be edited or deleted, by anyone.
+- Completion: after acceptance each party confirms «تمت المقايضة»;
+  the second confirmation moves the request to `completed` and
+  writes the public-read `completedSwaps/{swapRequestId}` record.
+- Ratings: each party then rates the other once (1-5 stars plus an
+  optional comment) at `ratings/{swapRequestId}_{raterId}` — the
+  deterministic id and create-only rules reject duplicates and
+  non-parties. Average rating, ratings count, successful-swap count
+  and history show on the profile, and the ad owner's average/count
+  shows on ad details (computed from those public records, since
+  profile documents stay owner-only; no invented numbers, honest
+  "no ratings yet").
+- `firestore.rules` covers all of it (parties-only chat, own-stamp
+  confirmations, create-once verified records). **The updated rules
+  must be published in the Firebase console** (Firestore Database >
+  Rules > paste `firestore.rules` > Publish) before chat/completion/
+  ratings work against live data; until then the server still runs
+  the phase 4 rules and will deny the new writes.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid

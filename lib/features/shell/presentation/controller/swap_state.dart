@@ -201,3 +201,65 @@ class UpdateProfileImageErrorState extends SwapStates {
 
   UpdateProfileImageErrorState(this.error);
 }
+
+// ---- Phase A: chat, completion confirmation, ratings ----
+
+class GetChatsLoadingState extends SwapStates {}
+
+class GetChatsSuccessState extends SwapStates {}
+
+class GetChatsErrorState extends SwapStates {
+  final String error;
+
+  GetChatsErrorState(this.error);
+}
+
+class GetChatMessagesLoadingState extends SwapStates {}
+
+class GetChatMessagesSuccessState extends SwapStates {}
+
+class GetChatMessagesErrorState extends SwapStates {
+  final String error;
+
+  GetChatMessagesErrorState(this.error);
+}
+
+class SendChatMessageLoadingState extends SwapStates {}
+
+class SendChatMessageSuccessState extends SwapStates {}
+
+class SendChatMessageErrorState extends SwapStates {
+  final String error;
+
+  SendChatMessageErrorState(this.error);
+}
+
+class ConfirmSwapLoadingState extends SwapStates {}
+
+class ConfirmSwapSuccessState extends SwapStates {}
+
+class ConfirmSwapErrorState extends SwapStates {
+  final String error;
+
+  ConfirmSwapErrorState(this.error);
+}
+
+class SubmitRatingLoadingState extends SwapStates {}
+
+class SubmitRatingSuccessState extends SwapStates {}
+
+class SubmitRatingErrorState extends SwapStates {
+  final String error;
+
+  SubmitRatingErrorState(this.error);
+}
+
+class GetUserStatsLoadingState extends SwapStates {}
+
+class GetUserStatsSuccessState extends SwapStates {}
+
+class GetUserStatsErrorState extends SwapStates {
+  final String error;
+
+  GetUserStatsErrorState(this.error);
+}

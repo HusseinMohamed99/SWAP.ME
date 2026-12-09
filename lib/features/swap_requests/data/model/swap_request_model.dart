@@ -1,5 +1,5 @@
 /// Lifecycle of a swap request. Stored in Firestore by [name].
-enum SwapRequestStatus { pending, accepted, rejected, cancelled }
+enum SwapRequestStatus { pending, accepted, rejected, cancelled, completed }
 
 /// One swap request, stored at `swapRequests/{id}`.
 ///
@@ -7,7 +7,9 @@ enum SwapRequestStatus { pending, accepted, rejected, cancelled }
 /// receiver's ad ([receiverAdId]). Ad names/images are snapshotted so
 /// the requests list renders without re-reading both ad documents.
 /// Only the receiver may accept/reject a pending request and only the
-/// sender may cancel it; the Firestore rules enforce the same
+/// sender may cancel it. After acceptance the two parties chat, each
+/// confirms the swap happened, and the second confirmation completes
+/// it and opens star ratings. The Firestore rules enforce the same
 /// transitions server-side.
 class SwapRequestModel {
   final String id;
@@ -21,6 +23,13 @@ class SwapRequestModel {
   final String receiverAdImage;
   final String message;
   final SwapRequestStatus status;
+
+  /// ISO-8601 time each party confirmed "the swap happened"
+  /// ('' until they do). The second confirmation completes the
+  /// swap: [status] becomes [SwapRequestStatus.completed].
+  final String senderConfirmedAt;
+  final String receiverConfirmedAt;
+  final String completedAt;
 
   /// ISO-8601 timestamps, matching how ads store `dateTime`.
   final String createdAt;
@@ -38,6 +47,9 @@ class SwapRequestModel {
     this.receiverAdImage = '',
     this.message = '',
     this.status = SwapRequestStatus.pending,
+    this.senderConfirmedAt = '',
+    this.receiverConfirmedAt = '',
+    this.completedAt = '',
     this.createdAt = '',
     this.updatedAt = '',
   });
@@ -49,10 +61,7 @@ class SwapRequestModel {
     );
   }
 
-  factory SwapRequestModel.fromFireStore(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory SwapRequestModel.fromFireStore(String id, Map<String, dynamic> data) {
     return SwapRequestModel(
       id: id,
       senderId: data['senderId']?.toString() ?? '',
@@ -65,6 +74,9 @@ class SwapRequestModel {
       receiverAdImage: data['receiverAdImage']?.toString() ?? '',
       message: data['message']?.toString() ?? '',
       status: statusFromName(data['status']?.toString()),
+      senderConfirmedAt: data['senderConfirmedAt']?.toString() ?? '',
+      receiverConfirmedAt: data['receiverConfirmedAt']?.toString() ?? '',
+      completedAt: data['completedAt']?.toString() ?? '',
       createdAt: data['createdAt']?.toString() ?? '',
       updatedAt: data['updatedAt']?.toString() ?? '',
     );
@@ -82,12 +94,68 @@ class SwapRequestModel {
       'receiverAdImage': receiverAdImage,
       'message': message,
       'status': status.name,
+      'senderConfirmedAt': senderConfirmedAt,
+      'receiverConfirmedAt': receiverConfirmedAt,
+      'completedAt': completedAt,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
     };
   }
 
   bool get isPending => status == SwapRequestStatus.pending;
+
+  bool get isAccepted => status == SwapRequestStatus.accepted;
+
+  bool get isCompleted => status == SwapRequestStatus.completed;
+
+  bool isParty(String? uid) =>
+      uid != null && uid.isNotEmpty && (senderId == uid || receiverId == uid);
+
+  /// The other party's uid, relative to [uid].
+  String otherPartyId(String? uid) => uid == senderId ? receiverId : senderId;
+
+  /// Chat opens once the request is accepted and stays open after
+  /// completion (to arrange rating / follow-up). Parties only.
+  bool canChatBy(String? uid) => (isAccepted || isCompleted) && isParty(uid);
+
+  bool confirmedBy(String? uid) {
+    if (uid == senderId) return senderConfirmedAt.isNotEmpty;
+    if (uid == receiverId) return receiverConfirmedAt.isNotEmpty;
+    return false;
+  }
+
+  bool get bothConfirmed =>
+      senderConfirmedAt.isNotEmpty && receiverConfirmedAt.isNotEmpty;
+
+  /// A party who has not confirmed yet may confirm an accepted swap.
+  bool canConfirmBy(String? uid) =>
+      isAccepted && isParty(uid) && !confirmedBy(uid);
+
+  /// Rating opens only after completion, once per party; whether
+  /// this party already rated is checked against the ratings
+  /// collection (deterministic document id) by the caller.
+  bool canRateBy(String? uid, {required bool alreadyRated}) =>
+      isCompleted && isParty(uid) && !alreadyRated;
+
+  /// The Firestore fields [uid]'s confirmation writes at [now]:
+  /// only their own confirmation stamp, plus — when the other party
+  /// already confirmed — the completion itself. Empty when [uid]
+  /// may not confirm. Mirrors the Firestore rules exactly.
+  Map<String, dynamic> confirmationUpdate(String? uid, String now) {
+    if (!canConfirmBy(uid)) return const {};
+    final completes = confirmedBy(otherPartyId(uid));
+    return {
+      if (uid == senderId)
+        'senderConfirmedAt': now
+      else
+        'receiverConfirmedAt': now,
+      if (completes) ...{
+        'status': SwapRequestStatus.completed.name,
+        'completedAt': now,
+      },
+      'updatedAt': now,
+    };
+  }
 
   bool isIncomingFor(String? uid) => uid != null && receiverId == uid;
 
@@ -109,11 +177,18 @@ class SwapRequestModel {
       SwapRequestStatus.rejected =>
         isIncomingFor(uid),
       SwapRequestStatus.cancelled => isOutgoingFor(uid),
-      SwapRequestStatus.pending => false,
+      // Completion happens through confirmation, never directly.
+      SwapRequestStatus.pending || SwapRequestStatus.completed => false,
     };
   }
 
-  SwapRequestModel copyWith({SwapRequestStatus? status, String? updatedAt}) {
+  SwapRequestModel copyWith({
+    SwapRequestStatus? status,
+    String? senderConfirmedAt,
+    String? receiverConfirmedAt,
+    String? completedAt,
+    String? updatedAt,
+  }) {
     return SwapRequestModel(
       id: id,
       senderId: senderId,
@@ -126,6 +201,9 @@ class SwapRequestModel {
       receiverAdImage: receiverAdImage,
       message: message,
       status: status ?? this.status,
+      senderConfirmedAt: senderConfirmedAt ?? this.senderConfirmedAt,
+      receiverConfirmedAt: receiverConfirmedAt ?? this.receiverConfirmedAt,
+      completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

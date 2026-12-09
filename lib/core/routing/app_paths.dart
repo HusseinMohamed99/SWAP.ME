@@ -25,4 +25,6 @@ abstract final class AppPaths {
   static const String favorites = 'favorites';
   static const String swapRequests = 'swap-requests';
   static const String editAd = 'edit-ad';
+  static const String chats = 'chats';
+  static const String chat = 'chat';
 }

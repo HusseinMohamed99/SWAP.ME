@@ -7,6 +7,7 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
 import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
+import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
@@ -45,6 +46,19 @@ class LayoutView extends StatelessWidget {
               child: const AppLogo(size: 40, radius: 12),
             ),
             actions: [
+              IconButton(
+                tooltip: l10n.chats,
+                onPressed: () =>
+                    Navigator.pushNamed(context, ChatsView.routeName),
+                icon: Badge(
+                  isLabelVisible: cubit.unreadChatsCount > 0,
+                  label: Text('${cubit.unreadChatsCount}'),
+                  child: AppIcon(
+                    AppAssets.iconChat,
+                    color: context.colors.primary,
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: l10n.searchAds,
                 onPressed: () =>
