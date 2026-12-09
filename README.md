@@ -194,6 +194,39 @@ Phase A (chat, completion, ratings) closes the swap loop:
   ratings work against live data; until then the server still runs
   the phase 4 rules and will deny the new writes.
 
+Phase B (ad location, condition/cash terms, ad stats):
+
+- Every ad carries a city from a fixed list of 30 Egyptian
+  cities/governorates (`cityId`, bilingual labels in
+  `lib/features/ads/data/ad_options.dart`), an optional free-text
+  district/area, and optional hand-entered coordinates (no location
+  package). Location shows on cards, product lists, my ads and
+  details; search filters by city (and the product ads list too),
+  and text search also matches area and city names in Arabic and
+  English. Legacy ads without a city say «المدينة غير محددة»
+  honestly. An approximate distance is shown only when both this ad
+  and one of my ads have hand-entered coordinates — never guessed.
+- Item condition (`new`, `used_excellent`, `used_good`, `used_fair`)
+  and cash-difference terms (`pure_swap`, or `cash_allowed` with an
+  optional approximate EGP amount) are set on publish/edit, shown as
+  chips on cards/details, and filterable in search. Legacy ads say
+  unspecified instead of inventing values; editing a legacy ad asks
+  for city and condition.
+- My-ad stats are real: `viewsCount` grows by one per detail-page
+  open by another user (my own opens never count), `favoritesCount`
+  follows other users adding/removing the ad from favorites, and
+  incoming swap requests are counted from the loaded requests. They
+  show in «إعلاناتي» and on my ad's details, replacing the old
+  placeholder numbers. Counting starts at zero when phase B ships —
+  nothing is backfilled, and removing a pre-phase-B favorite cannot
+  decrement below zero. Rules let a non-owner move exactly one
+  counter by exactly one and forbid the owner from rewriting their
+  own counters; metadata values are validated server-side too.
+  **The updated `firestore.rules` must be published in the Firebase
+  console** before counters/metadata validation apply live; until
+  then view/favorite counter writes fail silently (favorites and
+  browsing keep working) and shown counts stay as stored.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid

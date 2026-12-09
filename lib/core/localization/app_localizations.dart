@@ -92,7 +92,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// No description provided for @appTitle.
@@ -448,18 +448,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ads:'**
   String get adsLabel;
-
-  /// No description provided for @anHourAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'An hour ago'**
-  String get anHourAgo;
-
-  /// No description provided for @cairoEgypt.
-  ///
-  /// In en, this message translates to:
-  /// **'Cairo, Egypt'**
-  String get cairoEgypt;
 
   /// No description provided for @edit.
   ///
@@ -1384,6 +1372,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ad owner rating'**
   String get ownerRating;
+
+  /// No description provided for @allLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allLabel;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @chooseCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the city'**
+  String get chooseCity;
+
+  /// No description provided for @allCities.
+  ///
+  /// In en, this message translates to:
+  /// **'All cities'**
+  String get allCities;
+
+  /// No description provided for @cityUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'City unspecified'**
+  String get cityUnspecified;
+
+  /// No description provided for @areaOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'District / area (optional)'**
+  String get areaOptional;
+
+  /// No description provided for @areaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nasr City, Smouha…'**
+  String get areaHint;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @itemCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Item condition'**
+  String get itemCondition;
+
+  /// No description provided for @chooseCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the item condition'**
+  String get chooseCondition;
+
+  /// No description provided for @conditionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get conditionNew;
+
+  /// No description provided for @conditionUsedExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Used — excellent'**
+  String get conditionUsedExcellent;
+
+  /// No description provided for @conditionUsedGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Used — good'**
+  String get conditionUsedGood;
+
+  /// No description provided for @conditionUsedFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Used — fair'**
+  String get conditionUsedFair;
+
+  /// No description provided for @conditionUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition unspecified'**
+  String get conditionUnspecified;
+
+  /// No description provided for @allConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'All conditions'**
+  String get allConditions;
+
+  /// No description provided for @cashDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash difference'**
+  String get cashDifference;
+
+  /// No description provided for @pureSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure swap, no cash difference'**
+  String get pureSwap;
+
+  /// No description provided for @cashDifferenceAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash difference allowed'**
+  String get cashDifferenceAllowed;
+
+  /// No description provided for @cashDifferenceUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash difference unspecified'**
+  String get cashDifferenceUnspecified;
+
+  /// No description provided for @cashDifferenceAmountOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate difference amount (optional)'**
+  String get cashDifferenceAmountOptional;
+
+  /// No description provided for @cashDifferenceAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 500'**
+  String get cashDifferenceAmountHint;
+
+  /// No description provided for @cashAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount or leave it empty'**
+  String get cashAmountInvalid;
+
+  /// No description provided for @approxCashDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Approx. cash difference {amount} EGP'**
+  String approxCashDifference(String amount);
+
+  /// No description provided for @adStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad stats'**
+  String get adStats;
+
+  /// No description provided for @viewsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get viewsLabel;
+
+  /// No description provided for @favoritesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorited'**
+  String get favoritesCountLabel;
+
+  /// No description provided for @requestsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming requests'**
+  String get requestsLabel;
+
+  /// No description provided for @adStatsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Views and favorites count from when stats were enabled; your own views of your ad are not counted.'**
+  String get adStatsNote;
+
+  /// No description provided for @approxDistanceFromYourAd.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km from your ad\'s location (approximate)'**
+  String approxDistanceFromYourAd(String km);
+
+  /// No description provided for @adCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad coordinates (hand-entered)'**
+  String get adCoordinates;
 }
 
 class _AppLocalizationsDelegate
@@ -1413,8 +1587,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

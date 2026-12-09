@@ -15,7 +15,13 @@ import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
+import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
+import 'package:swap_me/core/routing/screen_args.dart';
+import 'package:swap_me/features/ads/presentation/views/ad_details_view.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
+import 'package:swap_me/features/catalog/data/model/category_model.dart';
+import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 
 class MyAdsView extends StatelessWidget {
@@ -100,71 +106,78 @@ class MyAdsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: AppNetworkImage(
-                              imageUrl: adsModel.image,
-                              width: 105,
-                              height: 100,
-                              fit: BoxFit.fill,
-                            ),
+                    InkWell(
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AdDetailsView.routeName,
+                        arguments: ScreenArgs(
+                          adsModel: adsModel,
+                          categoryMainModel: CategoryMainModel(
+                            cId: '',
+                            name: adsModel.categoryName,
+                            image: '',
+                          ),
+                          productModel: ProductModel(
+                            pId: '',
+                            name: adsModel.productName,
+                            image: '',
                           ),
                         ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  adsModel.name,
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
+                      ),
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: AppNetworkImage(
+                                imageUrl: adsModel.image,
+                                width: 105,
+                                height: 100,
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    adsModel.name,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: 6),
-                                AdStatusChip(ad: adsModel),
-                                SizedBox(height: 6),
-                                Row(
-                                  children: [
-                                    AppIcon(
-                                      AppAssets.iconClock,
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      context.l10n.anHourAgo,
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w400,
+                                  SizedBox(height: 6),
+                                  AdStatusChip(ad: adsModel),
+                                  SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      AppIcon(AppAssets.iconClock),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        '${context.l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(adsModel.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    AppIcon(
-                                      AppAssets.iconLocation,
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      context.l10n.cairoEgypt,
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                    ],
+                                  ),
+                                  AdLocationLine(ad: adsModel),
+                                  SizedBox(height: 4),
+                                  AdMetaChips(ad: adsModel),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const AppDivider(),
                     Padding(
@@ -189,8 +202,10 @@ class MyAdsView extends StatelessWidget {
                               ),
                               child: Column(
                                 children: [
-                                  AppIcon(AppAssets.iconEdit,
-                                      color: context.colors.muted),
+                                  AppIcon(
+                                    AppAssets.iconEdit,
+                                    color: context.colors.muted,
+                                  ),
                                   Text(
                                     context.l10n.edit,
                                     style: GoogleFonts.cairo(
@@ -228,79 +243,18 @@ class MyAdsView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Container(
-                            width: 60,
-                            padding: const EdgeInsets.all(2),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: context.colors.background,
-                            ),
-                            child: Column(
-                              children: [
-                                AppIcon(
-                                  AppAssets.iconEye,
-                                  color: context.colors.muted,
-                                ),
-                                Text(
-                                  '10',
-                                  style: GoogleFonts.cairo(
-                                    color: context.colors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            width: 60,
-                            padding: const EdgeInsets.all(2),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: context.colors.background,
-                            ),
-                            child: Column(
-                              children: [
-                                AppIcon(
-                                  AppAssets.iconShare,
-                                  color: context.colors.muted,
-                                ),
-                                Text(
-                                  context.l10n.share,
-                                  style: GoogleFonts.cairo(
-                                    color: context.colors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                     ),
                     const AppDivider(),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          AppIcon(
-                            AppAssets.iconStar,
-                          ),
-                          AppIcon(
-                            AppAssets.iconStar,
-                          ),
-                          AppIcon(
-                            AppAssets.iconStar,
-                          ),
-                          AppIcon(
-                            AppAssets.iconStar,
-                          ),
-                          AppIcon(
-                            AppAssets.iconStar,
-                          ),
-                        ],
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: AdStatsRow(
+                        ad: adsModel,
+                        incomingRequestsCount: SwapCubit.get(context)
+                            .incomingRequestsCountForAd(adsModel.adId),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),

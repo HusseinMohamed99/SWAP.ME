@@ -263,3 +263,7 @@ class GetUserStatsErrorState extends SwapStates {
 
   GetUserStatsErrorState(this.error);
 }
+
+// ---- Phase B: ad location/condition/cash terms + stats ----
+
+class AdStatsChangedState extends SwapStates {}

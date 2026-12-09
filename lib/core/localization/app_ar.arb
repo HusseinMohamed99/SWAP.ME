@@ -58,8 +58,6 @@
   "didntReceiveCode": "لم تستلم الرمز؟",
   "homePage": "الصفحة الرئيسية",
   "adsLabel": "الإعلانات:",
-  "anHourAgo": "منذ ساعة",
-  "cairoEgypt": "القاهرة، مصر",
   "edit": "تعديل",
   "delete": "حذف",
   "share": "مشاركة",
@@ -237,5 +235,50 @@
   "noSuccessfulSwapsYet": "لسه مفيش مقايضات ناجحة",
   "noSuccessfulSwapsBody": "لما مقايضة تكتمل بتأكيد الطرفين هتظهر هنا.",
   "receivedRatings": "التقييمات اللي وصلتك",
-  "ownerRating": "تقييم صاحب الإعلان"
+  "ownerRating": "تقييم صاحب الإعلان",
+  "allLabel": "الكل",
+  "city": "المدينة",
+  "chooseCity": "اختر المدينة",
+  "allCities": "كل المدن",
+  "cityUnspecified": "المدينة غير محددة",
+  "areaOptional": "الحي / المنطقة (اختياري)",
+  "areaHint": "مثال: مدينة نصر، سموحة…",
+  "locationLabel": "الموقع",
+  "itemCondition": "حالة المنتج",
+  "chooseCondition": "اختر حالة المنتج",
+  "conditionNew": "جديد",
+  "conditionUsedExcellent": "مستعمل — ممتازة",
+  "conditionUsedGood": "مستعمل — جيدة",
+  "conditionUsedFair": "مستعمل — مقبولة",
+  "conditionUnspecified": "الحالة غير محددة",
+  "allConditions": "كل الحالات",
+  "cashDifference": "الفرق النقدي",
+  "pureSwap": "مقايضة صافية من غير فرق",
+  "cashDifferenceAllowed": "فرق نقدي مسموح",
+  "cashDifferenceUnspecified": "الفرق النقدي غير محدد",
+  "cashDifferenceAmountOptional": "مبلغ الفرق التقريبي (اختياري)",
+  "cashDifferenceAmountHint": "مثال: 500",
+  "cashAmountInvalid": "اكتب مبلغًا صحيحًا أو سيبه فاضي",
+  "approxCashDifference": "فرق نقدي تقريبي {amount} جنيه",
+  "@approxCashDifference": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adStats": "إحصائيات الإعلان",
+  "viewsLabel": "مشاهدات",
+  "favoritesCountLabel": "في المفضلة",
+  "requestsLabel": "طلبات واردة",
+  "adStatsNote": "المشاهدات والمفضلة بتتحسب من وقت تفعيل الإحصائيات، ومشاهداتك لإعلانك مش بتتحسب.",
+  "approxDistanceFromYourAd": "حوالي {km} كم من موقع إعلانك (تقريبي)",
+  "@approxDistanceFromYourAd": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "adCoordinates": "إحداثيات الإعلان (يدوية)"
 }

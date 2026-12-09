@@ -11,6 +11,7 @@ import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/ads/presentation/views/ad_details_view.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -68,8 +69,10 @@ class AdStatusChip extends StatelessWidget {
           Gaps.w4,
           Text(
             swapped ? context.l10n.adSwapped : context.l10n.adAvailable,
-            style: context.textStyles.caption
-                .copyWith(color: color, fontWeight: FontWeight.bold),
+            style: context.textStyles.caption.copyWith(
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),
@@ -138,6 +141,10 @@ class AdCard extends StatelessWidget {
                     Gaps.h4,
                     AdStatusChip(ad: ad),
                     Gaps.h4,
+                    AdLocationLine(ad: ad),
+                    Gaps.h4,
+                    AdMetaChips(ad: ad),
+                    Gaps.h4,
                     if (ad.categoryName.isNotEmpty || ad.productName.isNotEmpty)
                       Row(
                         children: [
@@ -155,8 +162,9 @@ class AdCard extends StatelessWidget {
                               ].where((s) => s.isNotEmpty).join(' • '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: context.textStyles.caption
-                                  .copyWith(color: context.colors.muted),
+                              style: context.textStyles.caption.copyWith(
+                                color: context.colors.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -172,8 +180,9 @@ class AdCard extends StatelessWidget {
                         Gaps.w4,
                         Text(
                           '${l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ad.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
-                          style: context.textStyles.caption
-                              .copyWith(color: context.colors.muted),
+                          style: context.textStyles.caption.copyWith(
+                            color: context.colors.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -192,8 +201,9 @@ class AdCard extends StatelessWidget {
                               '${l10n.wantsToSwapWith} ${ad.swapProductName}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: context.textStyles.caption
-                                  .copyWith(color: context.colors.accent),
+                              style: context.textStyles.caption.copyWith(
+                                color: context.colors.accent,
+                              ),
                             ),
                           ),
                         ],

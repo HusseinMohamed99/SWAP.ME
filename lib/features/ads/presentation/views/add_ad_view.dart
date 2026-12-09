@@ -16,6 +16,7 @@ import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/network/cloudinary_image_service.dart';
 import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_images_editor.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 
 class AddAdView extends StatefulWidget {
   const AddAdView({super.key});
@@ -36,6 +37,7 @@ class _AddAdViewState extends State<AddAdView> {
   final formKey = GlobalKey<FormState>();
   List<AdImageItem> _imageItems = [];
   bool _publishing = false;
+  final AdMetaSelection _meta = AdMetaSelection();
   final productController = TextEditingController();
   final descController = TextEditingController();
 
@@ -52,13 +54,16 @@ class _AddAdViewState extends State<AddAdView> {
       listener: (context, state) {
         if (state is CreateAdsSuccessState) {
           showAppToast(
-              text: context.l10n.adCreatedSuccess,
-              state: AppToastState.success);
+            text: context.l10n.adCreatedSuccess,
+            state: AppToastState.success,
+          );
           Navigator.pop(context);
         }
         if (state is CreateAdsErrorState) {
           showAppToast(
-              text: context.l10n.photoUploadFailed, state: AppToastState.error);
+            text: context.l10n.photoUploadFailed,
+            state: AppToastState.error,
+          );
         }
       },
       builder: (context, state) {
@@ -75,9 +80,7 @@ class _AddAdViewState extends State<AddAdView> {
                     : () {
                         Navigator.pop(context);
                       },
-                icon: AppIcon(
-                  AppAssets.iconBack,
-                ),
+                icon: AppIcon(AppAssets.iconBack),
               ),
             ],
             title: Text(
@@ -115,13 +118,10 @@ class _AddAdViewState extends State<AddAdView> {
                         );
                         if (!mounted || picked.isEmpty) return;
                         setState(() {
-                          _imageItems = AdImageItem.capped(
-                            [
-                              ..._imageItems,
-                              ...picked.map(AdImageItem.picked),
-                            ],
-                            CloudinaryImageService.maxImagesPerAd,
-                          );
+                          _imageItems = AdImageItem.capped([
+                            ..._imageItems,
+                            ...picked.map(AdImageItem.picked),
+                          ], CloudinaryImageService.maxImagesPerAd);
                         });
                       },
                     ),
@@ -163,11 +163,10 @@ class _AddAdViewState extends State<AddAdView> {
                       height: 55,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: context.colors.muted,
-                          )),
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.muted),
+                      ),
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
@@ -211,11 +210,10 @@ class _AddAdViewState extends State<AddAdView> {
                       height: 55,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: context.colors.muted,
-                          )),
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.muted),
+                      ),
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
@@ -268,16 +266,17 @@ class _AddAdViewState extends State<AddAdView> {
                       hintText: context.l10n.description,
                     ),
                     Gaps.h16,
+                    AdMetaFormFields(selection: _meta),
+                    Gaps.h16,
                     Row(
                       children: [
-                        const AppDivider(
-                          width: 150,
+                        const AppDivider(width: 150),
+                        AppIcon(
+                          AppAssets.iconSwap,
+                          size: 32,
+                          color: context.colors.accent,
                         ),
-                        AppIcon(AppAssets.iconSwap,
-                            size: 32, color: context.colors.accent),
-                        const AppDivider(
-                          width: 150,
-                        ),
+                        const AppDivider(width: 150),
                       ],
                     ),
                     Text(
@@ -292,11 +291,10 @@ class _AddAdViewState extends State<AddAdView> {
                       height: 55,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: context.colors.muted,
-                          )),
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.muted),
+                      ),
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
@@ -340,11 +338,10 @@ class _AddAdViewState extends State<AddAdView> {
                       height: 55,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: context.colors.muted,
-                          )),
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.muted),
+                      ),
                       alignment: Alignment.center,
                       child: DropdownButtonFormField<String>(
                         validator: (value) =>
@@ -412,6 +409,13 @@ class _AddAdViewState extends State<AddAdView> {
                                 swapCategoryName: dropdownValue4 ?? '',
                                 swapProductName: dropdownValue3 ?? '',
                                 imageItems: _imageItems,
+                                cityId: _meta.cityId ?? '',
+                                area: _meta.area,
+                                latitude: _meta.coordinates?.$1,
+                                longitude: _meta.coordinates?.$2,
+                                condition: _meta.condition ?? '',
+                                cashDifferenceMode: _meta.cashDifferenceMode,
+                                cashDifferenceAmount: _meta.cashAmount,
                               );
                               if (!mounted) return;
                               // On failure stay here with the photos
@@ -421,7 +425,7 @@ class _AddAdViewState extends State<AddAdView> {
                                 setState(() => _publishing = false);
                               }
                             },
-                    )
+                    ),
                   ],
                 ),
               ),

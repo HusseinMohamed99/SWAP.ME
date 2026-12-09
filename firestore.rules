@@ -25,6 +25,12 @@ rules_version = '2';
 //   https image, or a hand-typed meeting place, and can never be
 //   edited or deleted by anyone. The chat summary may only move by
 //   sending (other party's unread +1) or by marking my own read.
+// - Phase B ad metadata/stats: city/condition/cash-difference fields
+//   are validated on create and owner update; the owner can never
+//   rewrite viewsCount/favoritesCount. A signed-in non-owner may
+//   touch exactly one counter: viewsCount +1 (a detail-page open),
+//   or favoritesCount +/-1 (favorite added/removed, never below 0).
+//   Nothing else on someone else's ad is writable that way.
 // - Phase A completion: each party stamps only their own
 //   confirmation on an accepted request; the second confirmation
 //   completes it. `completedSwaps/{swapRequestId}` and
@@ -69,22 +75,94 @@ service cloud.firestore {
     }
 
     // Ads: signed-in read; only the owner writes, and ownership can
-    // never be transferred by an update. The one exception is the
-    // accepted-swap marking: a party to an accepted swap request may
+    // never be transferred by an update. Two narrow exceptions: the
+    // accepted-swap marking (a party to an accepted swap request may
     // flip an ad named by that request to `swapped`, touching only
-    // `status` and `swapRequestId`.
+    // `status` and `swapRequestId`), and the phase B stats counters
+    // (a non-owner may move exactly one counter by exactly one).
     match /ADS/{adId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.iD == request.auth.uid;
+        && request.resource.data.iD == request.auth.uid
+        && validAdMetadata(request.resource.data)
+        && request.resource.data.get('viewsCount', 0) == 0
+        && request.resource.data.get('favoritesCount', 0) == 0;
       allow update: if signedIn()
         && (
           (resource.data.iD == request.auth.uid
-            && request.resource.data.iD == resource.data.iD)
+            && request.resource.data.iD == resource.data.iD
+            && validAdMetadata(request.resource.data)
+            && countersUnchanged())
           || marksSwappedByAcceptedRequest(adId)
+          || movesAdCounter()
         );
       allow delete: if signedIn()
         && resource.data.iD == request.auth.uid;
+
+      // The owner edits content, never their own stats.
+      function countersUnchanged() {
+        return request.resource.data.get('viewsCount', 0)
+                 == resource.data.get('viewsCount', 0)
+          && request.resource.data.get('favoritesCount', 0)
+                 == resource.data.get('favoritesCount', 0);
+      }
+
+      // Phase B counters: a non-owner moves exactly one counter by
+      // exactly one step. Views only grow; favorites grow/shrink
+      // but never below zero. No other field may change.
+      function movesAdCounter() {
+        let views = resource.data.get('viewsCount', 0);
+        let favorites = resource.data.get('favoritesCount', 0);
+        return resource.data.iD != request.auth.uid
+          && (
+            (request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['viewsCount'])
+             && request.resource.data.viewsCount == views + 1)
+            || (request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['favoritesCount'])
+                && (request.resource.data.favoritesCount == favorites + 1
+                    || (favorites > 0
+                        && request.resource.data.favoritesCount
+                             == favorites - 1)))
+          );
+      }
+    }
+
+    // Phase B metadata validation. Empty/absent means a legacy ad
+    // (unspecified); any present value must be a real option.
+    function validAdMetadata(data) {
+      return data.get('cityId', '') in [
+               '', 'cairo', 'giza', 'alexandria', 'mansoura', 'tanta',
+               'asyut', 'zagazig', 'ismailia', 'port_said', 'suez',
+               'fayoum', 'beni_suef', 'minya', 'sohag', 'qena',
+               'luxor', 'aswan', 'damietta', 'kafr_el_sheikh',
+               'beheira_damanhour', 'gharbia', 'sharqia', 'qalyubia',
+               'menoufia', 'red_sea', 'south_sinai', 'north_sinai',
+               'matrouh', 'new_valley', 'other']
+        && data.get('area', '') is string
+        && data.get('area', '').size() <= 80
+        && data.get('condition', '') in [
+             '', 'new', 'used_excellent', 'used_good', 'used_fair']
+        && data.get('cashDifferenceMode', '') in [
+             '', 'pure_swap', 'cash_allowed']
+        && validCashAmount(data)
+        && validAdCoordinates(data);
+    }
+
+    function validCashAmount(data) {
+      return !('cashDifferenceAmount' in data)
+        || (data.get('cashDifferenceMode', '') == 'cash_allowed'
+            && data.cashDifferenceAmount is number
+            && data.cashDifferenceAmount > 0
+            && data.cashDifferenceAmount <= 10000000);
+    }
+
+    function validAdCoordinates(data) {
+      return (!('latitude' in data) && !('longitude' in data))
+        || (data.latitude is number
+            && data.latitude >= -90 && data.latitude <= 90
+            && data.longitude is number
+            && data.longitude >= -180 && data.longitude <= 180);
     }
 
     function marksSwappedByAcceptedRequest(adId) {
