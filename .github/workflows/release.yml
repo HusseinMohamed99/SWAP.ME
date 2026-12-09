@@ -65,7 +65,7 @@ jobs:
           files: baddilha-*.apk
           generate_release_notes: true
           body: |
-            بدّلها | SWAP.ME ${{ github.ref_name }}
+            بدّلها | Baddilha ${{ github.ref_name }}
             هذا الـAPK موقّع بمفتاح إصدار حقيقي. النشر على المتاجر مؤجل بقرار صاحب التطبيق.
             This APK is signed with the real release key. Store publishing is deferred by the owner's decision.
       - name: Upload APK artifact (manual runs)
