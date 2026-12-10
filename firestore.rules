@@ -258,6 +258,14 @@ service cloud.firestore {
         && data.get('swapProductName', '').size() <= 80
         && data.get('dateTime', '') is string
         && data.get('dateTime', '').size() <= 40
+        // Ad expiry (publication/renewal + 30 days). Absent on
+        // legacy ads, which the app ages from dateTime. Renewal
+        // is an owner update of this field only and already fits
+        // the owner-update rule above; this clause only bounds
+        // the value. Publishing this file to the Firebase
+        // console is an owner step — the app works either way.
+        && data.get('expiresAt', '') is string
+        && data.get('expiresAt', '').size() <= 40
         && data.get('image', '') is string
         && data.get('image', '').size() <= 1000
         && data.get('images', []) is list

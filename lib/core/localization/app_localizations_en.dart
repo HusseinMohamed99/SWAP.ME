@@ -1281,4 +1281,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortOldest => 'Oldest';
+
+  @override
+  String get adExpired => 'Expired';
+
+  @override
+  String get adRenewed => 'Ad renewed for 30 more days';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get draftRestored => 'We restored your unfinished ad draft';
+
+  @override
+  String get renewAd => 'Renew';
+
+  @override
+  String get renewAdFailed => 'Could not renew the ad, try again';
+
+  @override
+  String get safetyTipInspect => 'Inspect the item carefully before swapping';
+
+  @override
+  String get safetyTipNoAdvancePayment => 'Never send money in advance';
+
+  @override
+  String get safetyTipPublicPlace => 'Meet in a public, busy place';
+
+  @override
+  String get safetyTipsTitle => 'Stay safe when you meet';
 }

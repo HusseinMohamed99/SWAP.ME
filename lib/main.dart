@@ -1,4 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,6 +80,16 @@ Future<void> _bootstrap() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  // Offline-first reads: explicit persistence with a bounded
+  // cache. On web, persistence needs a separate opt-in flow and
+  // multi-tab handling, so it stays off there rather than
+  // breaking startup; mobile/desktop get the offline cache.
+  if (!kIsWeb) {
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+      cacheSizeBytes: 40 * 1024 * 1024,
+    );
+  }
   await CachingHelper.init();
 
   AppSession.userId = CachingHelper.getString(AppConstants.userIdCacheKey);

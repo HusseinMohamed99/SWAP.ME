@@ -1266,4 +1266,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sortOldest => 'الأقدم';
+
+  @override
+  String get adExpired => 'منتهي';
+
+  @override
+  String get adRenewed => 'تم تجديد الإعلان 30 يومًا أخرى';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get draftRestored => 'استرجعنا مسودة إعلانك اللي ما كملتهاش';
+
+  @override
+  String get renewAd => 'تجديد';
+
+  @override
+  String get renewAdFailed => 'ما قدرناش نجدد الإعلان، جرّب تاني';
+
+  @override
+  String get safetyTipInspect => 'عاين الحاجة كويس قبل التبديل';
+
+  @override
+  String get safetyTipNoAdvancePayment => 'لا تحوّل أي فلوس مقدمًا';
+
+  @override
+  String get safetyTipPublicPlace => 'قابل في مكان عام ومزدحم';
+
+  @override
+  String get safetyTipsTitle => 'خليك في أمان وقت المقابلة';
 }

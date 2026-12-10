@@ -1,3 +1,4 @@
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 
 /// Phase D smart matching, computed entirely in the app from the
@@ -76,6 +77,10 @@ abstract final class SmartMatching {
     if (viewerId == null || viewerId.isEmpty) return null;
     if (myAd.iD != viewerId || theirAd.iD == viewerId) return null;
     if (!myAd.isAvailable || !theirAd.isAvailable) return null;
+    final now = DateTime.now();
+    if (AdExpiry.isExpired(myAd, now) || AdExpiry.isExpired(theirAd, now)) {
+      return null;
+    }
     if (blockedIds.contains(theirAd.iD)) return null;
     if (myAd.adId.isEmpty || theirAd.adId.isEmpty) return null;
 

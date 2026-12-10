@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/core/widgets/app_divider.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
@@ -32,7 +34,20 @@ class MyAdsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = SwapCubit.get(context);
     return BlocConsumer<SwapCubit, SwapStates>(
-      listener: (context, state) {},
+      listener: (context, state) {
+        if (state is RenewAdSuccessState) {
+          showAppToast(
+            text: context.l10n.adRenewed,
+            state: AppToastState.success,
+          );
+        }
+        if (state is RenewAdErrorState) {
+          showAppToast(
+            text: context.l10n.renewAdFailed,
+            state: AppToastState.error,
+          );
+        }
+      },
       builder: (context, state) {
         return Padding(
           padding: const EdgeInsets.all(8.0),
@@ -154,7 +169,35 @@ class MyAdsView extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(height: 6),
-                                  AdStatusChip(ad: adsModel),
+                                  Row(
+                                    children: [
+                                      AdStatusChip(ad: adsModel),
+                                      if (AdExpiry.isExpired(
+                                          adsModel, DateTime.now())) ...[
+                                        SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: context.colors.error
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            context.l10n.adExpired,
+                                            style: context.textStyles.caption
+                                                .copyWith(
+                                              color: context.colors.error,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                   SizedBox(height: 6),
                                   Row(
                                     children: [
@@ -216,6 +259,37 @@ class MyAdsView extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (adsModel.isAvailable &&
+                              AdExpiry.isExpired(adsModel, DateTime.now()))
+                            InkWell(
+                              onTap: () =>
+                                  SwapCubit.get(context).renewAd(adsModel),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                width: 60,
+                                padding: const EdgeInsets.all(2),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: context.colors.background,
+                                ),
+                                child: Column(
+                                  children: [
+                                    AppIcon(
+                                      AppAssets.iconClock,
+                                      color: context.colors.accent,
+                                    ),
+                                    Text(
+                                      context.l10n.renewAd,
+                                      style: GoogleFonts.cairo(
+                                        color: context.colors.accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           InkWell(
                             onTap: () => _confirmDelete(context, adsModel),
                             borderRadius: BorderRadius.circular(8),

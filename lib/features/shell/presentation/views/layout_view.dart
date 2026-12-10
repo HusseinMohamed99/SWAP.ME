@@ -94,6 +94,7 @@ class _LayoutViewState extends State<LayoutView> {
             ],
           ),
           floatingActionButton: FloatingActionButton(
+            tooltip: l10n.addAd,
             shape: const CircleBorder(),
             onPressed: () {
               SwapCubit.get(context).getDataPro();

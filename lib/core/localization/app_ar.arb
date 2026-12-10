@@ -450,5 +450,15 @@
   "sortMostFavorited": "الأكثر مفضلة",
   "sortMostViewed": "الأكثر مشاهدة",
   "sortNewest": "الأحدث",
-  "sortOldest": "الأقدم"
+  "sortOldest": "الأقدم",
+  "adExpired": "منتهي",
+  "adRenewed": "تم تجديد الإعلان 30 يومًا أخرى",
+  "back": "رجوع",
+  "draftRestored": "استرجعنا مسودة إعلانك اللي ما كملتهاش",
+  "renewAd": "تجديد",
+  "renewAdFailed": "ما قدرناش نجدد الإعلان، جرّب تاني",
+  "safetyTipInspect": "عاين الحاجة كويس قبل التبديل",
+  "safetyTipNoAdvancePayment": "لا تحوّل أي فلوس مقدمًا",
+  "safetyTipPublicPlace": "قابل في مكان عام ومزدحم",
+  "safetyTipsTitle": "خليك في أمان وقت المقابلة"
 }

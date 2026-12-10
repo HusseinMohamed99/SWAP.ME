@@ -87,6 +87,10 @@ abstract final class AppConstants {
   /// newest first, max 20). Consumed by SwapCubit + home.
   static const String recentlyViewedCacheKey = 'recently_viewed_ads';
 
+  /// Cache key for the local add-ad draft (JSON string).
+  /// Consumed by SwapCubit draft save/restore.
+  static const String adDraftCacheKey = 'ad_draft';
+
   /// Cache key for the chosen language code ('ar'/'en').
   /// Consumed by: AppPreferencesCubit.
   static const String languageCacheKey = 'language_code';

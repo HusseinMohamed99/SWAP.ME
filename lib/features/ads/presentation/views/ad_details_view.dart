@@ -268,6 +268,53 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                             ),
                           ],
                         ),
+                        if (ads.iD != AppSession.userId) ...[
+                          Gaps.h16,
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: context.colors.secondary
+                                  .withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.safetyTipsTitle,
+                                  style: context.textStyles.title,
+                                ),
+                                Gaps.h8,
+                                for (final tip in [
+                                  context.l10n.safetyTipPublicPlace,
+                                  context.l10n.safetyTipInspect,
+                                  context.l10n.safetyTipNoAdvancePayment,
+                                ])
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        AppIcon(
+                                          AppAssets.iconCheck,
+                                          size: 18,
+                                          color: context.colors.secondary,
+                                        ),
+                                        Gaps.w8,
+                                        Expanded(
+                                          child: Text(
+                                            tip,
+                                            style: context.textStyles.body,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                         SizedBox(height: 130),
                         if (ads.iD == AppSession.userId) ...[
                           Row(
@@ -540,6 +587,7 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                 left: 10,
 
                 child: IconButton(
+                  tooltip: context.l10n.back,
                   onPressed: () {
                     Navigator.pop(context);
                   },
@@ -585,6 +633,7 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                 child: Column(
                   children: [
                     IconButton(
+                      tooltip: context.l10n.moreActions,
                       onPressed: ads.iD == AppSession.userId
                           ? null
                           : () => _showAdActionsSheet(context, ads),

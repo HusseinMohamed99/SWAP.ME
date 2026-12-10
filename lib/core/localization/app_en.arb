@@ -450,5 +450,15 @@
   "sortMostFavorited": "Most favorited",
   "sortMostViewed": "Most viewed",
   "sortNewest": "Newest",
-  "sortOldest": "Oldest"
+  "sortOldest": "Oldest",
+  "adExpired": "Expired",
+  "adRenewed": "Ad renewed for 30 more days",
+  "back": "Back",
+  "draftRestored": "We restored your unfinished ad draft",
+  "renewAd": "Renew",
+  "renewAdFailed": "Could not renew the ad, try again",
+  "safetyTipInspect": "Inspect the item carefully before swapping",
+  "safetyTipNoAdvancePayment": "Never send money in advance",
+  "safetyTipPublicPlace": "Meet in a public, busy place",
+  "safetyTipsTitle": "Stay safe when you meet"
 }

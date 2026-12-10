@@ -30,14 +30,20 @@ class FavoriteButton extends StatelessWidget {
       builder: (context, state) {
         final cubit = SwapCubit.get(context);
         final favorite = cubit.isFavorite(ad);
-        return IconButton(
-          tooltip: favorite
+        return Semantics(
+          button: true,
+          label: favorite
               ? context.l10n.removeFromFavorites
               : context.l10n.addToFavorites,
-          onPressed: () => cubit.toggleFavorite(ad),
-          icon: AppIcon(
-            AppAssets.iconHeart,
-            color: favorite ? context.colors.accent : context.colors.muted,
+          child: IconButton(
+            tooltip: favorite
+                ? context.l10n.removeFromFavorites
+                : context.l10n.addToFavorites,
+            onPressed: () => cubit.toggleFavorite(ad),
+            icon: AppIcon(
+              AppAssets.iconHeart,
+              color: favorite ? context.colors.accent : context.colors.muted,
+            ),
           ),
         );
       },
@@ -108,130 +114,144 @@ class AdCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          onTap?.call();
-          Navigator.pushNamed(
-            context,
-            AdDetailsView.routeName,
-            arguments: ScreenArgs(
-              adsModel: ad,
-              categoryMainModel: CategoryMainModel(
-                cId: '',
-                name: ad.categoryName,
-                image: '',
-              ),
-              productModel: ProductModel(
-                pId: '',
-                name: ad.productName,
-                image: '',
-              ),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AppNetworkImage(
-                  imageUrl: ad.image,
-                  width: 84,
-                  height: 84,
-                  fit: BoxFit.cover,
+    return Semantics(
+      button: true,
+      label: [
+        ad.name,
+        if (ad.categoryName.isNotEmpty) ad.categoryName,
+        if (ad.productName.isNotEmpty) ad.productName,
+        ad.isSwapped
+            ? l10n.adSwapped
+            : ad.isHidden
+                ? l10n.adHiddenByAdmin
+                : l10n.adAvailable,
+      ].join(', '),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            onTap?.call();
+            Navigator.pushNamed(
+              context,
+              AdDetailsView.routeName,
+              arguments: ScreenArgs(
+                adsModel: ad,
+                categoryMainModel: CategoryMainModel(
+                  cId: '',
+                  name: ad.categoryName,
+                  image: '',
+                ),
+                productModel: ProductModel(
+                  pId: '',
+                  name: ad.productName,
+                  image: '',
                 ),
               ),
-              Gaps.w12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ad.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textStyles.title,
-                    ),
-                    Gaps.h4,
-                    AdStatusChip(ad: ad),
-                    Gaps.h4,
-                    AdLocationLine(ad: ad),
-                    Gaps.h4,
-                    AdMetaChips(ad: ad),
-                    Gaps.h4,
-                    if (ad.categoryName.isNotEmpty || ad.productName.isNotEmpty)
-                      Row(
-                        children: [
-                          AppIcon(
-                            AppAssets.iconTag,
-                            size: 18,
-                            color: context.colors.secondary,
-                          ),
-                          Gaps.w4,
-                          Expanded(
-                            child: Text(
-                              [
-                                ad.categoryName,
-                                ad.productName,
-                              ].where((s) => s.isNotEmpty).join(' • '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textStyles.caption.copyWith(
-                                color: context.colors.muted,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AppNetworkImage(
+                    imageUrl: ad.image,
+                    width: 84,
+                    height: 84,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Gaps.w12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ad.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.title,
+                      ),
+                      Gaps.h4,
+                      AdStatusChip(ad: ad),
+                      Gaps.h4,
+                      AdLocationLine(ad: ad),
+                      Gaps.h4,
+                      AdMetaChips(ad: ad),
+                      Gaps.h4,
+                      if (ad.categoryName.isNotEmpty ||
+                          ad.productName.isNotEmpty)
+                        Row(
+                          children: [
+                            AppIcon(
+                              AppAssets.iconTag,
+                              size: 18,
+                              color: context.colors.secondary,
+                            ),
+                            Gaps.w4,
+                            Expanded(
+                              child: Text(
+                                [
+                                  ad.categoryName,
+                                  ad.productName,
+                                ].where((s) => s.isNotEmpty).join(' • '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textStyles.caption.copyWith(
+                                  color: context.colors.muted,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    Gaps.h4,
-                    Row(
-                      children: [
-                        AppIcon(
-                          AppAssets.iconClock,
-                          size: 18,
-                          color: context.colors.secondary,
+                          ],
                         ),
-                        Gaps.w4,
-                        Text(
-                          '${l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ad.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
-                          style: context.textStyles.caption.copyWith(
-                            color: context.colors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (ad.swapProductName.isNotEmpty) ...[
                       Gaps.h4,
                       Row(
                         children: [
                           AppIcon(
-                            AppAssets.iconSwap,
+                            AppAssets.iconClock,
                             size: 18,
-                            color: context.colors.accent,
+                            color: context.colors.secondary,
                           ),
                           Gaps.w4,
-                          Expanded(
-                            child: Text(
-                              '${l10n.wantsToSwapWith} ${ad.swapProductName}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textStyles.caption.copyWith(
-                                color: context.colors.accent,
-                              ),
+                          Text(
+                            '${l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ad.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
+                            style: context.textStyles.caption.copyWith(
+                              color: context.colors.muted,
                             ),
                           ),
                         ],
                       ),
+                      if (ad.swapProductName.isNotEmpty) ...[
+                        Gaps.h4,
+                        Row(
+                          children: [
+                            AppIcon(
+                              AppAssets.iconSwap,
+                              size: 18,
+                              color: context.colors.accent,
+                            ),
+                            Gaps.w4,
+                            Expanded(
+                              child: Text(
+                                '${l10n.wantsToSwapWith} ${ad.swapProductName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textStyles.caption.copyWith(
+                                  color: context.colors.accent,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              FavoriteButton(ad: ad),
-            ],
+                FavoriteButton(ad: ad),
+              ],
+            ),
           ),
         ),
       ),
