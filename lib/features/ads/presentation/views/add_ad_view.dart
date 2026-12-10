@@ -9,11 +9,14 @@ import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
+import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/network/cloudinary_image_service.dart';
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
+import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_images_editor.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
@@ -40,9 +43,72 @@ class _AddAdViewState extends State<AddAdView> {
   final AdMetaSelection _meta = AdMetaSelection();
   final productController = TextEditingController();
   final descController = TextEditingController();
+  bool _draftRestored = false;
+  bool _draftLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_draftLoaded) return;
+    _draftLoaded = true;
+    // Restore the local draft (text + selections; photos are not
+    // drafted) and tell the user it happened.
+    final draft = SwapCubit.get(context).adDraft;
+    if (draft != null) {
+      _draftRestored = true;
+      productController.text = draft.name;
+      descController.text = draft.desc;
+      dropdownValue1 = draft.productName.isEmpty ? null : draft.productName;
+      dropdownValue2 = draft.categoryName.isEmpty ? null : draft.categoryName;
+      dropdownValue3 =
+          draft.swapProductName.isEmpty ? null : draft.swapProductName;
+      dropdownValue4 =
+          draft.swapCategoryName.isEmpty ? null : draft.swapCategoryName;
+      _meta.cityId =
+          AdOptions.isValidCityId(draft.cityId) ? draft.cityId : null;
+      _meta.area = draft.area;
+      _meta.condition =
+          AdOptions.isValidCondition(draft.condition) ? draft.condition : null;
+      if (AdOptions.isValidCashDifferenceMode(draft.cashDifferenceMode)) {
+        _meta.cashDifferenceMode = draft.cashDifferenceMode;
+      }
+      _meta.cashAmountText = draft.cashAmountText;
+      _meta.coordinatesText = draft.coordinatesText;
+    }
+    productController.addListener(_saveDraft);
+    descController.addListener(_saveDraft);
+  }
+
+  void _saveDraft() {
+    if (!mounted) return;
+    SwapCubit.get(context).saveAdDraft(
+      AdDraft(
+        name: productController.text,
+        desc: descController.text,
+        productName: dropdownValue1 ?? '',
+        categoryName: dropdownValue2 ?? '',
+        swapProductName: dropdownValue3 ?? '',
+        swapCategoryName: dropdownValue4 ?? '',
+        cityId: _meta.cityId ?? '',
+        area: _meta.area,
+        condition: _meta.condition ?? '',
+        cashDifferenceMode: _meta.cashDifferenceMode,
+        cashAmountText: _meta.cashAmountText,
+        coordinatesText: _meta.coordinatesText,
+      ),
+    );
+  }
+
+  /// A restored dropdown value is only shown once its item has
+  /// loaded; until then the field stays empty instead of crashing
+  /// on a value with no matching item.
+  String? _validDropdownValue(String? value, Iterable<String> names) =>
+      value != null && names.contains(value) ? value : null;
 
   @override
   void dispose() {
+    productController.removeListener(_saveDraft);
+    descController.removeListener(_saveDraft);
     productController.dispose();
     descController.dispose();
     super.dispose();
@@ -111,6 +177,32 @@ class _AddAdViewState extends State<AddAdView> {
                         fontSize: 14,
                       ),
                     ),
+                    if (_draftRestored) ...[
+                      SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color:
+                              context.colors.secondary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            AppIcon(
+                              AppAssets.iconCheck,
+                              color: context.colors.secondary,
+                            ),
+                            Gaps.w8,
+                            Expanded(
+                              child: Text(
+                                context.l10n.draftRestored,
+                                style: context.textStyles.body,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     SizedBox(height: 10),
                     AdImagesEditor(
                       items: _imageItems,
@@ -206,8 +298,12 @@ class _AddAdViewState extends State<AddAdView> {
                           setState(() {
                             dropdownValue1 = newValue;
                           });
+                          _saveDraft();
                         },
-                        initialValue: dropdownValue1,
+                        initialValue: _validDropdownValue(
+                          dropdownValue1,
+                          cubit.newProduct.map((e) => e.name),
+                        ),
                       ),
                     ),
                     Gaps.h16,
@@ -253,8 +349,12 @@ class _AddAdViewState extends State<AddAdView> {
                           setState(() {
                             dropdownValue2 = newValue;
                           });
+                          _saveDraft();
                         },
-                        initialValue: dropdownValue2,
+                        initialValue: _validDropdownValue(
+                          dropdownValue2,
+                          cubit.category.map((e) => e.name),
+                        ),
                       ),
                     ),
                     Gaps.h16,
@@ -271,7 +371,7 @@ class _AddAdViewState extends State<AddAdView> {
                       hintText: context.l10n.description,
                     ),
                     Gaps.h16,
-                    AdMetaFormFields(selection: _meta),
+                    AdMetaFormFields(selection: _meta, onChanged: _saveDraft),
                     Gaps.h16,
                     Row(
                       children: [
@@ -334,8 +434,12 @@ class _AddAdViewState extends State<AddAdView> {
                           setState(() {
                             dropdownValue3 = newValue;
                           });
+                          _saveDraft();
                         },
-                        initialValue: dropdownValue3,
+                        initialValue: _validDropdownValue(
+                          dropdownValue3,
+                          cubit.newProduct.map((e) => e.name),
+                        ),
                       ),
                     ),
                     Gaps.h16,
@@ -381,8 +485,12 @@ class _AddAdViewState extends State<AddAdView> {
                           setState(() {
                             dropdownValue4 = newValue;
                           });
+                          _saveDraft();
                         },
-                        initialValue: dropdownValue4,
+                        initialValue: _validDropdownValue(
+                          dropdownValue4,
+                          cubit.category.map((e) => e.name),
+                        ),
                       ),
                     ),
                     Gaps.h20,

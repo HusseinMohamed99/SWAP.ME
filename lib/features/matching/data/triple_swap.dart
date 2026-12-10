@@ -1,3 +1,4 @@
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/matching/data/smart_matching.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
@@ -155,9 +156,11 @@ abstract final class TripleSwap {
     int limit = 20,
   }) {
     if (viewerId == null || viewerId.isEmpty) return const [];
+    final now = DateTime.now();
     final others = allAds
         .where((ad) =>
             ad.isAvailable &&
+            !AdExpiry.isExpired(ad, now) &&
             ad.adId.isNotEmpty &&
             ad.iD.isNotEmpty &&
             ad.iD != viewerId &&
@@ -165,7 +168,10 @@ abstract final class TripleSwap {
         .toList();
     final bestBySecondThird = <String, TripleChainProposal>{};
     for (final myAd in myAds) {
-      if (!myAd.isAvailable || myAd.iD != viewerId || myAd.adId.isEmpty) {
+      if (!myAd.isAvailable ||
+          AdExpiry.isExpired(myAd, now) ||
+          myAd.iD != viewerId ||
+          myAd.adId.isEmpty) {
         continue;
       }
       for (final secondAd in others) {

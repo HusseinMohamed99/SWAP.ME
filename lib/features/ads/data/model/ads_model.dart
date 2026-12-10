@@ -52,6 +52,10 @@ class AdsModel {
   int viewsCount;
   int favoritesCount;
 
+  /// ISO expiry stamp (publication/renewal + 30 days). '' on
+  /// legacy ads, which `AdExpiry` ages from [dateTime] instead.
+  String expiresAt;
+
   AdsModel({
     this.adId = '',
     this.iD = '',
@@ -74,6 +78,7 @@ class AdsModel {
     this.cashDifferenceAmount,
     this.viewsCount = 0,
     this.favoritesCount = 0,
+    this.expiresAt = '',
   }) : images = normalizeImages(images, image);
 
   /// Non-empty, de-duplicated photo URLs in order. Falls back to the
@@ -135,6 +140,7 @@ class AdsModel {
               (data['cashDifferenceAmount'] as num?)?.toDouble(),
           viewsCount: (data['viewsCount'] as num?)?.toInt() ?? 0,
           favoritesCount: (data['favoritesCount'] as num?)?.toInt() ?? 0,
+          expiresAt: data['expiresAt']?.toString() ?? '',
         );
 
   Map<String, dynamic> toFireStore() {
@@ -163,6 +169,7 @@ class AdsModel {
         'cashDifferenceAmount': cashDifferenceAmount,
       'viewsCount': viewsCount,
       'favoritesCount': favoritesCount,
+      if (expiresAt.isNotEmpty) 'expiresAt': expiresAt,
     };
   }
 

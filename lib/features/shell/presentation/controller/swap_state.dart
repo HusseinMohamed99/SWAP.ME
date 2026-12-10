@@ -397,3 +397,17 @@ class AdsSortChangedState extends SwapStates {}
 class SearchHistoryChangedState extends SwapStates {}
 
 class RecentlyViewedChangedState extends SwapStates {}
+
+// ---- Lifecycle: expiry/renewal, draft ----
+
+class RenewAdLoadingState extends SwapStates {}
+
+class RenewAdSuccessState extends SwapStates {}
+
+class RenewAdErrorState extends SwapStates {
+  final String error;
+
+  RenewAdErrorState(this.error);
+}
+
+class AdDraftChangedState extends SwapStates {}

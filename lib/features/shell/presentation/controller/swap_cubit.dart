@@ -11,6 +11,7 @@ import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/auth/data/model/user_model.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/ads_filter.dart';
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
 import 'package:swap_me/features/ads/data/discovery.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
@@ -496,8 +497,12 @@ class SwapCubit extends Cubit<SwapStates> {
         cashDifferenceAmount: cashDifferenceMode == AdOptions.cashAllowed
             ? cashDifferenceAmount
             : null,
+        expiresAt: AdExpiry.expiryFrom(
+          DateTime.tryParse(dateTime) ?? DateTime.now(),
+        ).toIso8601String(),
       );
       await docRef.set(model.toFireStore());
+      await clearAdDraft();
       emit(CreateAdsSuccessState());
       getMyAdsData(owner.uId);
       return true;
@@ -1755,6 +1760,60 @@ class SwapCubit extends Cubit<SwapStates> {
       emit(DeleteAdErrorState(error.toString()));
       return false;
     }
+  }
+
+  /// Renews one of my ads for another 30 days from now. A plain
+  /// owner update of `expiresAt` only — allowed by the current
+  /// Firestore rules (owner, status/counters untouched), so this
+  /// works before the tightened rules file is published.
+  Future<bool> renewAd(AdsModel ad) async {
+    final id = AppSession.userId;
+    if (id == null || id.isEmpty || ad.adId.isEmpty || ad.iD != id) {
+      emit(RenewAdErrorState('Not your ad'));
+      return false;
+    }
+    emit(RenewAdLoadingState());
+    try {
+      final renewed = AdExpiry.renewedExpiresAt(DateTime.now());
+      await FirebaseFirestore.instance
+          .collection(AppConstants.adsCollection)
+          .doc(ad.adId)
+          .update({'expiresAt': renewed});
+      for (final list in [ads, adsNewModel, userAds, favorites]) {
+        for (final item in list) {
+          if (item.adId == ad.adId) item.expiresAt = renewed;
+        }
+      }
+      ad.expiresAt = renewed;
+      emit(RenewAdSuccessState());
+      return true;
+    } catch (error) {
+      AppLogs.error('ad renewal failed', error);
+      emit(RenewAdErrorState(error.toString()));
+      return false;
+    }
+  }
+
+  /// The saved add-ad draft, if any (local only).
+  AdDraft? get adDraft =>
+      AdDraft.tryDecode(CachingHelper.getString(AppConstants.adDraftCacheKey));
+
+  /// Autosaves the add-ad draft locally. An empty draft clears
+  /// the stored one instead of saving blanks.
+  Future<void> saveAdDraft(AdDraft draft) async {
+    if (draft.isEmpty) {
+      await CachingHelper.remove(AppConstants.adDraftCacheKey);
+    } else {
+      await CachingHelper.saveString(
+        AppConstants.adDraftCacheKey,
+        draft.encode(),
+      );
+    }
+  }
+
+  Future<void> clearAdDraft() async {
+    await CachingHelper.remove(AppConstants.adDraftCacheKey);
+    emit(AdDraftChangedState());
   }
 
   // ---- Phase B: ad stats (views / favorites / requests) ----

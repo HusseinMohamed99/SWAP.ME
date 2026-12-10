@@ -2494,6 +2494,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Oldest'**
   String get sortOldest;
+
+  /// No description provided for @adExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get adExpired;
+
+  /// No description provided for @adRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad renewed for 30 more days'**
+  String get adRenewed;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @draftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'We restored your unfinished ad draft'**
+  String get draftRestored;
+
+  /// No description provided for @renewAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renewAd;
+
+  /// No description provided for @renewAdFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not renew the ad, try again'**
+  String get renewAdFailed;
+
+  /// No description provided for @safetyTipInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect the item carefully before swapping'**
+  String get safetyTipInspect;
+
+  /// No description provided for @safetyTipNoAdvancePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Never send money in advance'**
+  String get safetyTipNoAdvancePayment;
+
+  /// No description provided for @safetyTipPublicPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet in a public, busy place'**
+  String get safetyTipPublicPlace;
+
+  /// No description provided for @safetyTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay safe when you meet'**
+  String get safetyTipsTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 
 /// Phase C moderation: reports, blocking, spam limits, admin access
@@ -260,6 +261,8 @@ abstract final class SpamLimits {
 /// - The admin sees everything (the panel needs hidden ads to
 ///   unhide them).
 /// - A hidden ad never shows to anyone else.
+/// - An expired ad never shows to anyone else (the owner still
+///   sees it in My Ads, with a renew action).
 /// - An ad whose owner I blocked never shows to me.
 abstract final class AdVisibility {
   static bool isVisibleTo(
@@ -267,12 +270,14 @@ abstract final class AdVisibility {
     required String? viewerId,
     required Set<String> blockedIds,
     required bool viewerIsAdmin,
+    DateTime? now,
   }) {
     if (viewerId != null && viewerId.isNotEmpty && ad.iD == viewerId) {
       return true;
     }
     if (viewerIsAdmin) return true;
     if (ad.isHidden) return false;
+    if (AdExpiry.isExpired(ad, now ?? DateTime.now())) return false;
     if (blockedIds.contains(ad.iD)) return false;
     return true;
   }
@@ -282,6 +287,7 @@ abstract final class AdVisibility {
     required String? viewerId,
     required Set<String> blockedIds,
     required bool viewerIsAdmin,
+    DateTime? now,
   }) {
     return ads
         .where(
@@ -290,6 +296,7 @@ abstract final class AdVisibility {
             viewerId: viewerId,
             blockedIds: blockedIds,
             viewerIsAdmin: viewerIsAdmin,
+            now: now,
           ),
         )
         .toList();

@@ -251,9 +251,12 @@ class AdMetaSelection {
 /// add-ad and edit-ad forms. City and condition are required; area,
 /// cash amount and coordinates are optional.
 class AdMetaFormFields extends StatefulWidget {
-  const AdMetaFormFields({super.key, required this.selection});
+  const AdMetaFormFields({super.key, required this.selection, this.onChanged});
 
   final AdMetaSelection selection;
+
+  /// Called after any selection change (add-ad draft autosave).
+  final VoidCallback? onChanged;
 
   @override
   State<AdMetaFormFields> createState() => _AdMetaFormFieldsState();
@@ -302,7 +305,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
             for (final city in AdOptions.cities)
               (city.id, languageCode == 'ar' ? city.nameAr : city.nameEn),
           ],
-          onChanged: (value) => setState(() => selection.cityId = value),
+          onChanged: (value) {
+            setState(() => selection.cityId = value);
+            widget.onChanged?.call();
+          },
         ),
         Gaps.h12,
         AppTextField(
@@ -310,7 +316,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
           hintText: l10n.areaHint,
           labelText: l10n.areaOptional,
           maxLength: 80,
-          onChanged: (value) => selection.area = value,
+          onChanged: (value) {
+            selection.area = value;
+            widget.onChanged?.call();
+          },
         ),
         Gaps.h8,
         AppTextField(
@@ -325,7 +334,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
                 ? l10n.coordinatesInvalid
                 : null;
           },
-          onChanged: (value) => selection.coordinatesText = value,
+          onChanged: (value) {
+            selection.coordinatesText = value;
+            widget.onChanged?.call();
+          },
         ),
         Gaps.h16,
         _sectionTitle(context, AppAssets.iconCondition, l10n.itemCondition),
@@ -338,7 +350,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
             for (final condition in AdOptions.conditions)
               (condition, conditionLabel(context, condition)),
           ],
-          onChanged: (value) => setState(() => selection.condition = value),
+          onChanged: (value) {
+            setState(() => selection.condition = value);
+            widget.onChanged?.call();
+          },
         ),
         Gaps.h16,
         _sectionTitle(context, AppAssets.iconCash, l10n.cashDifference),
@@ -355,8 +370,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
                       : l10n.cashDifferenceAllowed,
                 ),
                 selected: selection.cashDifferenceMode == mode,
-                onSelected: (_) =>
-                    setState(() => selection.cashDifferenceMode = mode),
+                onSelected: (_) {
+                  setState(() => selection.cashDifferenceMode = mode);
+                  widget.onChanged?.call();
+                },
                 selectedColor: context.colors.primary,
                 backgroundColor: context.colors.surface,
                 labelStyle: TextStyle(
@@ -388,7 +405,10 @@ class _AdMetaFormFieldsState extends State<AdMetaFormFields> {
                   ? l10n.cashAmountInvalid
                   : null;
             },
-            onChanged: (value) => selection.cashAmountText = value,
+            onChanged: (value) {
+              selection.cashAmountText = value;
+              widget.onChanged?.call();
+            },
           ),
         ],
       ],
