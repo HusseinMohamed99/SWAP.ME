@@ -2452,6 +2452,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not delete the account, try again'**
   String get deleteAccountFailed;
+
+  /// No description provided for @clearSearchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearSearchHistory;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// No description provided for @recentlyViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently viewed'**
+  String get recentlyViewed;
+
+  /// No description provided for @sortMostFavorited.
+  ///
+  /// In en, this message translates to:
+  /// **'Most favorited'**
+  String get sortMostFavorited;
+
+  /// No description provided for @sortMostViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most viewed'**
+  String get sortMostViewed;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortOldest;
 }
 
 class _AppLocalizationsDelegate

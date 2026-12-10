@@ -1,4 +1,5 @@
 import 'package:swap_me/features/ads/data/ad_options.dart';
+import 'package:swap_me/features/ads/data/discovery.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 
 /// Pure search/filter logic for ads, kept out of the cubit so it is
@@ -20,13 +21,14 @@ abstract final class AdsFilter {
     String? cityId,
     String? condition,
     String? cashDifferenceMode,
+    AdsSort sort = AdsSort.newest,
   }) {
-    final needle = query.trim().toLowerCase();
+    final needle = ArabicSearchNormalizer.normalize(query);
     final category = categoryName?.trim() ?? '';
     final city = cityId?.trim() ?? '';
     final wantedCondition = condition?.trim() ?? '';
     final cashMode = cashDifferenceMode?.trim() ?? '';
-    return ads.where((ad) {
+    final matches = ads.where((ad) {
       if (category.isNotEmpty && ad.categoryName != category) {
         return false;
       }
@@ -48,9 +50,10 @@ abstract final class AdsFilter {
         ad.area,
         AdOptions.cityLabel(ad.cityId, 'ar'),
         AdOptions.cityLabel(ad.cityId, 'en'),
-      ].join(' ').toLowerCase();
-      return haystack.contains(needle);
+      ].join(' ');
+      return ArabicSearchNormalizer.normalize(haystack).contains(needle);
     }).toList();
+    return AdsSorting.sort(matches, sort);
   }
 
   /// Distinct category names present in [ads], in first-seen order.

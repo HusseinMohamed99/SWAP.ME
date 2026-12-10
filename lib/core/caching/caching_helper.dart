@@ -26,5 +26,17 @@ abstract final class CachingHelper {
   static Future<bool> saveBool(String key, bool value) =>
       _prefs.setBool(key, value);
 
+  static List<String> getStringList(String key) {
+    try {
+      return _prefs.getStringList(key) ?? const [];
+    } catch (_) {
+      // A value written by an older shape must never crash startup.
+      return const [];
+    }
+  }
+
+  static Future<bool> saveStringList(String key, List<String> value) =>
+      _prefs.setStringList(key, value);
+
   static Future<bool> remove(String key) => _prefs.remove(key);
 }

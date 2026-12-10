@@ -12,6 +12,7 @@ import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
+import 'package:swap_me/features/ads/data/discovery.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -87,8 +88,56 @@ class _AdsSearchViewState extends State<AdsSearchView> {
                   hintText: l10n.searchHint,
                   suffixIconPath: AppAssets.iconSearch,
                   onChanged: cubit.setAdsSearchQuery,
+                  onFieldSubmitted: cubit.recordSearchQuery,
                 ),
               ),
+              if (_searchController.text.trim().isEmpty &&
+                  cubit.searchHistory.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.recentSearches,
+                          style: context.textStyles.title,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: cubit.clearSearchHistory,
+                        child: Text(l10n.clearSearchHistory),
+                      ),
+                    ],
+                  ),
+                ),
+                _chipRow(context, [
+                  for (final entry in cubit.searchHistory)
+                    _chip(
+                      context,
+                      label: entry,
+                      selected: false,
+                      onTap: () {
+                        _searchController.text = entry;
+                        cubit.setAdsSearchQuery(entry);
+                        cubit.recordSearchQuery(entry);
+                      },
+                    ),
+                ]),
+              ],
+              _chipRow(context, [
+                for (final sort in AdsSort.values)
+                  _chip(
+                    context,
+                    label: switch (sort) {
+                      AdsSort.newest => l10n.sortNewest,
+                      AdsSort.oldest => l10n.sortOldest,
+                      AdsSort.mostViewed => l10n.sortMostViewed,
+                      AdsSort.mostFavorited => l10n.sortMostFavorited,
+                    },
+                    selected: cubit.adsSort == sort,
+                    onTap: () => cubit.setAdsSort(sort),
+                  ),
+              ]),
               _chipRow(context, [
                 _chip(
                   context,
@@ -237,7 +286,10 @@ class _AdsSearchViewState extends State<AdsSearchView> {
         padding: const EdgeInsets.all(16),
         itemCount: results.length,
         separatorBuilder: (_, __) => Gaps.h12,
-        itemBuilder: (context, index) => AdCard(ad: results[index]),
+        itemBuilder: (context, index) => AdCard(
+          ad: results[index],
+          onTap: () => cubit.recordSearchQuery(cubit.adsSearchQuery),
+        ),
       ),
     );
   }
