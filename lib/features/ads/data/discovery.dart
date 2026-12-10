@@ -62,8 +62,7 @@ abstract final class AdsSorting {
           AdsSort.newest => dateOf(b).compareTo(dateOf(a)),
           AdsSort.oldest => dateOf(a).compareTo(dateOf(b)),
           AdsSort.mostViewed => b.viewsCount.compareTo(a.viewsCount),
-          AdsSort.mostFavorited =>
-            b.favoritesCount.compareTo(a.favoritesCount),
+          AdsSort.mostFavorited => b.favoritesCount.compareTo(a.favoritesCount),
         };
     indexed.sort((a, b) {
       final byKey = compare(a.$2, b.$2);

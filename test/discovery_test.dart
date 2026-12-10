@@ -170,7 +170,8 @@ void main() {
           'c',
           'missing',
           'a',
-        ], ads).map((e) => e.adId),
+        ], ads)
+            .map((e) => e.adId),
         ['c', 'a'],
       );
     });
