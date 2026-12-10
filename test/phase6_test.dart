@@ -137,14 +137,14 @@ void main() {
       final map = RemoteConfigValues.defaultsMap;
       expect(map[RemoteConfigKeys.latestVersion], AppConstants.appVersion);
       // Phase F: the minimum stays at the previous release so the
-      // defaults never force an update on 2.0.0 or 2.1.0.
+      // defaults never force an update on 2.0.0, 2.1.0 or 2.2.0.
       expect(map[RemoteConfigKeys.minSupportedVersion], '2.0.0');
       expect(map[RemoteConfigKeys.forceUpdate], isFalse);
       expect(map[RemoteConfigKeys.maintenanceMessageAr], '');
       expect(map[RemoteConfigKeys.maintenanceMessageEn], '');
     });
 
-    test('version constant matches pubspec 2.1.0+3', () async {
+    test('version constant matches pubspec 2.2.0+4', () async {
       final pubspec = await File('pubspec.yaml').readAsString();
       expect(
         pubspec,
@@ -152,8 +152,8 @@ void main() {
           'version: ${AppConstants.appVersion}+${AppConstants.appBuildNumber}',
         ),
       );
-      expect(AppConstants.appVersion, '2.1.0');
-      expect(AppConstants.appBuildNumber, '3');
+      expect(AppConstants.appVersion, '2.2.0');
+      expect(AppConstants.appBuildNumber, '4');
     });
 
     test('ar/en keys still match after phase 6 strings', () async {
@@ -186,7 +186,7 @@ void main() {
       await tester.pump();
       expect(find.text('HOME'), findsNothing);
       expect(find.textContaining('Time to update'), findsOneWidget);
-      expect(find.textContaining('2.2.0'), findsOneWidget);
+      expect(find.textContaining('2.2.0'), findsWidgets);
     });
 
     testWidgets('force update replaces the app (Arabic, maintenance shown)', (

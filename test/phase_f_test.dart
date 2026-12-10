@@ -225,19 +225,19 @@ void main() {
     });
   });
 
-  group('version 2.1.0+3', () {
+  group('version 2.2.0+4', () {
     test('constants and pubspec agree', () async {
-      expect(AppConstants.appVersion, '2.1.0');
-      expect(AppConstants.appBuildNumber, '3');
+      expect(AppConstants.appVersion, '2.2.0');
+      expect(AppConstants.appBuildNumber, '4');
       final pubspec = await File('pubspec.yaml').readAsString();
-      expect(pubspec, contains('version: 2.1.0+3'));
+      expect(pubspec, contains('version: 2.2.0+4'));
     });
 
-    test('RC defaults never force an update on 2.1.0 or 2.0.0', () {
-      expect(RemoteConfigValues.defaults.latestVersion, '2.1.0');
+    test('RC defaults never force an update on 2.2.0, 2.1.0 or 2.0.0', () {
+      expect(RemoteConfigValues.defaults.latestVersion, '2.2.0');
       expect(RemoteConfigValues.defaults.minSupportedVersion, '2.0.0');
       expect(RemoteConfigValues.defaults.forceUpdate, isFalse);
-      for (final current in ['2.1.0', '2.0.0']) {
+      for (final current in ['2.2.0', '2.1.0', '2.0.0']) {
         final decision = evaluateGate(
           currentVersion: current,
           values: RemoteConfigValues.defaults,
@@ -245,7 +245,7 @@ void main() {
         expect(decision.requiresUpdate, isFalse, reason: current);
       }
       final map = RemoteConfigValues.defaultsMap;
-      expect(map[RemoteConfigKeys.latestVersion], '2.1.0');
+      expect(map[RemoteConfigKeys.latestVersion], '2.2.0');
       expect(map[RemoteConfigKeys.minSupportedVersion], '2.0.0');
     });
 

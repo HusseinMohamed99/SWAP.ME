@@ -100,12 +100,12 @@ abstract final class AppConstants {
   static const String themeCacheKey = 'theme_mode';
 
   /// Current release version. Must match `version:` in pubspec.yaml
-  /// (2.1.0+3); consumed by the Remote Config version gate and the
+  /// (2.2.0+4); consumed by the Remote Config version gate and the
   /// Sentry release tag. No package_info dependency by design.
-  static const String appVersion = '2.1.0';
+  static const String appVersion = '2.2.0';
 
-  /// Current build number, the `+3` in pubspec's 2.1.0+3.
-  static const String appBuildNumber = '3';
+  /// Current build number, the `+4` in pubspec's 2.2.0+4.
+  static const String appBuildNumber = '4';
 
   /// Default language: the app is Arabic-first.
   /// Consumed by: AppPreferencesCubit initial state.

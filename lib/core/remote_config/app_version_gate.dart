@@ -26,14 +26,14 @@ class RemoteConfigValues {
     required this.maintenanceMessageEn,
   });
 
-  /// Safe in-app defaults (phase F, 2.1.0): the current release is
+  /// Safe in-app defaults (2.2.0): the current release is
   /// the latest, the previous release (2.0.0) is still supported,
   /// nothing is forced, no maintenance banner. With these values
   /// the gate lets both 2.1.0 and 2.0.0 in, so a failed fetch can
   /// never lock anyone out or force an update on its own. The
   /// console should publish the same latest/minimum/force values.
   static const RemoteConfigValues defaults = RemoteConfigValues(
-    latestVersion: '2.1.0',
+    latestVersion: '2.2.0',
     minSupportedVersion: '2.0.0',
     forceUpdate: false,
     maintenanceMessageAr: '',
@@ -42,7 +42,7 @@ class RemoteConfigValues {
 
   /// The same defaults as the map handed to `setDefaults`.
   static const Map<String, Object> defaultsMap = <String, Object>{
-    RemoteConfigKeys.latestVersion: '2.1.0',
+    RemoteConfigKeys.latestVersion: '2.2.0',
     RemoteConfigKeys.minSupportedVersion: '2.0.0',
     RemoteConfigKeys.forceUpdate: false,
     RemoteConfigKeys.maintenanceMessageAr: '',
