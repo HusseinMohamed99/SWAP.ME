@@ -439,6 +439,44 @@ Phase F (account deletion + 2.1.0) completes the feature bundle
   yet), and there
   are still no drawn/generated screenshots.
 
+Version 2.2.0+4 (discovery, lifecycle, trust, resilience):
+
+- Arabic-normalized search: tashkeel/tatweel are ignored and
+  أ/إ/آ, ة/ه, ي/ى, ؤ/ئ and Arabic-Indic digits fold together, so
+  «ايفون 15» finds «آيفون ١٥». Search results sort by newest,
+  oldest, most viewed or most favorited; the last 10 searches are
+  kept locally as chips (clearable), and the home screen shows a
+  local "Recently viewed" row (last 20 ad opens).
+- Ad expiry: ads live 30 days from publication or renewal, then
+  disappear from browsing, search and matching (never from My
+  Ads, where they carry an "Expired" badge and a Renew button
+  that extends them another 30 days). Legacy ads without
+  `expiresAt` age from their `dateTime`. Renewal is an owner
+  update of `expiresAt` only and already fits the published
+  Firestore rules; the bundled `firestore.rules` additionally
+  bounds the field — publishing that file in the Firebase
+  console remains an owner step, and the app works either way.
+- Meeting safety tips on every other user's ad (meet in a
+  public place, inspect before swapping, never send money in
+  advance), ar/en.
+- Firestore offline persistence is enabled explicitly with a
+  40 MB cache on mobile/desktop (web keeps its default, so
+  startup there is unchanged).
+- Add-ad draft: text fields and category/meta selections
+  autosave locally, restore with a notice when the form is
+  reopened, and clear on successful publish. Photos are not
+  drafted.
+- Semantics labels on ad cards and the main icon buttons
+  (favorite, add ad, back, more actions, share).
+- Version 2.2.0+4 in `pubspec.yaml` and `AppConstants`; Remote
+  Config in-app defaults now say `latest_version` 2.2.0
+  (`min_supported_version` stays 2.0.0, `force_update` false).
+  Publishing `latest_version` 2.2.0 in the Firebase console is
+  an owner step after the release APK exists. The landing page
+  describes 2.2.0 in "What's new"; its download button and APK
+  size are updated only once the signed 2.2.0 APK is actually
+  built and attached to the GitHub Release.
+
 Known limitations, honestly:
 
 - Firebase Cloud Storage is **not** enabled (it requires the paid
