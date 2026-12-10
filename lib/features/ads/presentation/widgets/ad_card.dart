@@ -97,9 +97,13 @@ class AdStatusChip extends StatelessWidget {
 /// identity. Tapping opens the ad details (category/product args are
 /// rebuilt from the ad's own names when the caller has none).
 class AdCard extends StatelessWidget {
-  const AdCard({super.key, required this.ad});
+  const AdCard({super.key, required this.ad, this.onTap});
 
   final AdsModel ad;
+
+  /// Optional hook run when the card is tapped, before navigation
+  /// (search uses it to record the chosen result in history).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +112,7 @@ class AdCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
+          onTap?.call();
           Navigator.pushNamed(
             context,
             AdDetailsView.routeName,

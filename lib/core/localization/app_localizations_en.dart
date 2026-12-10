@@ -1260,4 +1260,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'We could not delete the account, try again';
+
+  @override
+  String get clearSearchHistory => 'Clear all';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get recentlyViewed => 'Recently viewed';
+
+  @override
+  String get sortMostFavorited => 'Most favorited';
+
+  @override
+  String get sortMostViewed => 'Most viewed';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortOldest => 'Oldest';
 }

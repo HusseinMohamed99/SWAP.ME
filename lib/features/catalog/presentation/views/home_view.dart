@@ -10,6 +10,7 @@ import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
@@ -40,6 +41,7 @@ class HomeView extends StatelessWidget {
           );
         }
         final matches = cubit.smartMatches;
+        final recentlyViewed = cubit.recentlyViewedAds;
         final tripleCount = cubit.tripleChainProposals.length;
         return Column(
           children: [
@@ -67,6 +69,31 @@ class HomeView extends StatelessWidget {
                   ),
                 ),
               ),
+            if (recentlyViewed.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    context.l10n.recentlyViewed,
+                    style: context.textStyles.headline,
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 168,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: recentlyViewed.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) => SizedBox(
+                    width: 320,
+                    child: AdCard(ad: recentlyViewed[index]),
+                  ),
+                ),
+              ),
+            ],
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.all(20),

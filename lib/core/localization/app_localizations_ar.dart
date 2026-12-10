@@ -1245,4 +1245,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'ما قدرناش نحذف الحساب، جرّب تاني';
+
+  @override
+  String get clearSearchHistory => 'مسح الكل';
+
+  @override
+  String get recentSearches => 'عمليات بحث سابقة';
+
+  @override
+  String get recentlyViewed => 'شوهد مؤخرًا';
+
+  @override
+  String get sortMostFavorited => 'الأكثر مفضلة';
+
+  @override
+  String get sortMostViewed => 'الأكثر مشاهدة';
+
+  @override
+  String get sortNewest => 'الأحدث';
+
+  @override
+  String get sortOldest => 'الأقدم';
 }

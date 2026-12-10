@@ -79,6 +79,14 @@ abstract final class AppConstants {
   /// Consumed by: bootstrap, sign-in/sign-up, splash gate, logout.
   static const String userIdCacheKey = 'uId';
 
+  /// Cache key for the local recent-search history (string list,
+  /// newest first, max 10). Consumed by SwapCubit search.
+  static const String searchHistoryCacheKey = 'search_history';
+
+  /// Cache key for locally recently-viewed ad ids (string list,
+  /// newest first, max 20). Consumed by SwapCubit + home.
+  static const String recentlyViewedCacheKey = 'recently_viewed_ads';
+
   /// Cache key for the chosen language code ('ar'/'en').
   /// Consumed by: AppPreferencesCubit.
   static const String languageCacheKey = 'language_code';

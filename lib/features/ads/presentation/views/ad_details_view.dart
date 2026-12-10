@@ -56,6 +56,8 @@ class _AdDetailsViewState extends State<AdDetailsView> {
     if (ad != null) {
       // One view per open, other users only (cubit enforces).
       cubit.recordAdView(ad);
+      // Local recently-viewed shortcut (any ad, incl. my own).
+      cubit.recordRecentlyViewed(ad);
       if (ad.iD == AppSession.userId) {
         // Incoming-request count for my own ad stats.
         cubit.getSwapRequestsData();

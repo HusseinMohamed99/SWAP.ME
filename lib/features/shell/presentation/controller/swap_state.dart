@@ -389,3 +389,11 @@ class DeleteAccountErrorState extends SwapStates {
 
   DeleteAccountErrorState(this.error);
 }
+
+// ---- Discovery: sort, search history, recently viewed ----
+
+class AdsSortChangedState extends SwapStates {}
+
+class SearchHistoryChangedState extends SwapStates {}
+
+class RecentlyViewedChangedState extends SwapStates {}

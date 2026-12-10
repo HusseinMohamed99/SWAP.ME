@@ -11,6 +11,7 @@ import 'package:swap_me/features/catalog/data/model/product_model.dart';
 import 'package:swap_me/features/auth/data/model/user_model.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/ads_filter.dart';
+import 'package:swap_me/features/ads/data/discovery.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
 import 'package:swap_me/features/chat/data/model/chat_models.dart';
@@ -590,6 +591,9 @@ class SwapCubit extends Cubit<SwapStates> {
   String? adsConditionFilter;
   String? adsCashFilter;
 
+  /// Current ads ordering in search (newest by default).
+  AdsSort adsSort = AdsSort.newest;
+
   List<AdsModel> get filteredAds => AdsFilter.filter(
         visibleAds,
         query: adsSearchQuery,
@@ -597,7 +601,65 @@ class SwapCubit extends Cubit<SwapStates> {
         cityId: adsCityFilter,
         condition: adsConditionFilter,
         cashDifferenceMode: adsCashFilter,
+        sort: adsSort,
       );
+
+  void setAdsSort(AdsSort sort) {
+    adsSort = sort;
+    emit(AdsSortChangedState());
+  }
+
+  List<String>? _searchHistory;
+
+  /// Local recent searches, newest first (max 10), loaded lazily
+  /// from cache so constructing the cubit never depends on
+  /// bootstrap order.
+  List<String> get searchHistory => _searchHistory ??=
+      List.of(CachingHelper.getStringList(AppConstants.searchHistoryCacheKey));
+
+  /// Records a submitted search / chosen result in the local
+  /// history. Empty queries are ignored.
+  Future<void> recordSearchQuery(String query) async {
+    if (query.trim().isEmpty) return;
+    final updated = SearchHistoryLogic.add(searchHistory, query);
+    _searchHistory = updated;
+    await CachingHelper.saveStringList(
+      AppConstants.searchHistoryCacheKey,
+      updated,
+    );
+    emit(SearchHistoryChangedState());
+  }
+
+  Future<void> clearSearchHistory() async {
+    _searchHistory = [];
+    await CachingHelper.remove(AppConstants.searchHistoryCacheKey);
+    emit(SearchHistoryChangedState());
+  }
+
+  List<String>? _recentlyViewedIds;
+
+  /// Locally recently-viewed ad ids, newest first (max 20).
+  List<String> get recentlyViewedIds => _recentlyViewedIds ??= List.of(
+        CachingHelper.getStringList(AppConstants.recentlyViewedCacheKey),
+      );
+
+  /// Recently-viewed ads that are among the loaded visible ads,
+  /// most recent first. Empty until ads load / something is viewed.
+  List<AdsModel> get recentlyViewedAds =>
+      RecentlyViewedLogic.resolve(recentlyViewedIds, visibleAds);
+
+  /// Records opening an ad's details locally (any ad, including
+  /// my own — this is a personal shortcut, not a public counter).
+  Future<void> recordRecentlyViewed(AdsModel ad) async {
+    if (ad.adId.isEmpty) return;
+    final updated = RecentlyViewedLogic.add(recentlyViewedIds, ad.adId);
+    _recentlyViewedIds = updated;
+    await CachingHelper.saveStringList(
+      AppConstants.recentlyViewedCacheKey,
+      updated,
+    );
+    emit(RecentlyViewedChangedState());
+  }
 
   List<String> get adsFilterCategories => AdsFilter.categoriesOf(visibleAds);
 

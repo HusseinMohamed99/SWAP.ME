@@ -443,5 +443,12 @@
   "deletingAccount": "جارٍ حذف حسابك وبياناتك…",
   "deleteAccountPartial": "الحذف ما كمّلش: جزء من بياناتك ممكن يكون اتحذف خلاص. جرّب تاني وهيكمّل من حيث وقف.",
   "deleteAccountSuccess": "تم حذف حسابك وبياناتك",
-  "deleteAccountFailed": "ما قدرناش نحذف الحساب، جرّب تاني"
+  "deleteAccountFailed": "ما قدرناش نحذف الحساب، جرّب تاني",
+  "clearSearchHistory": "مسح الكل",
+  "recentSearches": "عمليات بحث سابقة",
+  "recentlyViewed": "شوهد مؤخرًا",
+  "sortMostFavorited": "الأكثر مفضلة",
+  "sortMostViewed": "الأكثر مشاهدة",
+  "sortNewest": "الأحدث",
+  "sortOldest": "الأقدم"
 }
